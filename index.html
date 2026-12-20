@@ -135,6 +135,14 @@
   .request-actions .btn{min-height:52px}
   .request-hint{color:#fbbf24;font-weight:700;margin:12px 0 0}
   .request-hint[hidden]{display:none}
+  .request-copy{margin-top:16px;background:#04101f;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .request-copy-head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .request-copy-head span{flex:1 1 240px;color:var(--muted);font-weight:700;font-size:.92rem}
+  .request-copy-btn{flex:none;min-height:44px;padding:9px 18px;border-radius:10px;border:1px solid #2b4566;background:var(--chip);color:var(--text);font-weight:800}
+  .request-copy-btn:hover{filter:brightness(1.25)}
+  .request-copy-text{margin:10px 0 0;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+  .request-copied{color:var(--green);font-weight:700;margin:8px 0 0}
+  .request-copied[hidden]{display:none}
   .contact-card .social-row{margin-top:12px}
   .contact-card .social-row .btn{width:auto}
   .contact-follow-label{font-weight:800;color:var(--text)!important;margin:22px 0 0!important}
@@ -694,7 +702,7 @@
             <input class="request-input" type="text" id="homeRequestName" data-en-ph="Type the software name — e.g. Photoshop, AutoCAD…" data-my-ph="Software နာမည် ရိုက်ထည့်ပါ — ဥပမာ Photoshop, AutoCAD…" placeholder="Software နာမည် ရိုက်ထည့်ပါ — ဥပမာ Photoshop, AutoCAD…" aria-label="လိုချင်တဲ့ software နာမည်" />
           </div>
           <div class="request-actions">
-            <a class="btn btn-telegram request-telegram" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fneotechcomputer2026" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-telegram request-telegram" href="https://t.me/kohtike1367" target="_blank" rel="noopener noreferrer">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.8Z"/></svg>
               <span data-en="Request on Telegram" data-my="Telegram ကနေ တောင်းဆိုရန်">Telegram ကနေ တောင်းဆိုရန်</span>
             </a>
@@ -704,6 +712,15 @@
             </a>
           </div>
         </form>
+        <div class="request-copy">
+          <div class="request-copy-head">
+            <span data-en="Copy this message first, then tap the Telegram button — paste it to @kohtike1367 and send."
+                  data-my="အရင် ဒီစာသားကို ကူးယူပါ။ ပြီးရင် Telegram ခလုတ်နှိပ်ပြီး @kohtike1367 ဆီမှာ paste လုပ်ပြီး ပို့ပါ။">အရင် ဒီစာသားကို ကူးယူပါ။ ပြီးရင် Telegram ခလုတ်နှိပ်ပြီး @kohtike1367 ဆီမှာ paste လုပ်ပြီး ပို့ပါ။</span>
+            <button class="request-copy-btn" type="button" data-en="Copy message" data-my="စာသား ကူးယူရန်">စာသား ကူးယူရန်</button>
+          </div>
+          <p class="request-copy-text" tabindex="0">မင်္ဂလာပါ NeoTech Computer၊ software တစ်ခု တောင်းဆိုချင်ပါတယ်။</p>
+          <p class="request-copied" role="status" hidden></p>
+        </div>
         <p class="request-hint" role="status" hidden></p>
       </div>
     </div>
@@ -764,7 +781,7 @@
             <input class="request-input" type="text" id="softwareRequestName" data-en-ph="Type the software name — e.g. Photoshop, AutoCAD…" data-my-ph="Software နာမည် ရိုက်ထည့်ပါ — ဥပမာ Photoshop, AutoCAD…" placeholder="Software နာမည် ရိုက်ထည့်ပါ — ဥပမာ Photoshop, AutoCAD…" aria-label="လိုချင်တဲ့ software နာမည်" />
           </div>
           <div class="request-actions">
-            <a class="btn btn-telegram request-telegram" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fneotechcomputer2026" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-telegram request-telegram" href="https://t.me/kohtike1367" target="_blank" rel="noopener noreferrer">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.8Z"/></svg>
               <span data-en="Request on Telegram" data-my="Telegram ကနေ တောင်းဆိုရန်">Telegram ကနေ တောင်းဆိုရန်</span>
             </a>
@@ -774,6 +791,15 @@
             </a>
           </div>
         </form>
+        <div class="request-copy">
+          <div class="request-copy-head">
+            <span data-en="Copy this message first, then tap the Telegram button — paste it to @kohtike1367 and send."
+                  data-my="အရင် ဒီစာသားကို ကူးယူပါ။ ပြီးရင် Telegram ခလုတ်နှိပ်ပြီး @kohtike1367 ဆီမှာ paste လုပ်ပြီး ပို့ပါ။">အရင် ဒီစာသားကို ကူးယူပါ။ ပြီးရင် Telegram ခလုတ်နှိပ်ပြီး @kohtike1367 ဆီမှာ paste လုပ်ပြီး ပို့ပါ။</span>
+            <button class="request-copy-btn" type="button" data-en="Copy message" data-my="စာသား ကူးယူရန်">စာသား ကူးယူရန်</button>
+          </div>
+          <p class="request-copy-text" tabindex="0">မင်္ဂလာပါ NeoTech Computer၊ software တစ်ခု တောင်းဆိုချင်ပါတယ်။</p>
+          <p class="request-copied" role="status" hidden></p>
+        </div>
         <p class="request-hint" role="status" hidden></p>
       </div>
     </div>
@@ -1761,8 +1787,9 @@
         : (lang === "my"
             ? "မင်္ဂလာပါ NeoTech Computer၊ software တစ်ခု တောင်းဆိုချင်ပါတယ်။"
             : "Hello NeoTech Computer, I would like to request a software.");
-      link.href = "https://t.me/share/url?url="+encodeURIComponent("https://t.me/neotechcomputer2026")
-        +"&text="+encodeURIComponent(text);
+      link.href = "https://t.me/kohtike1367";
+      var copyText = form.parentElement.querySelector(".request-copy-text");
+      if (copyText) copyText.textContent = text;
       if (hint && !hint.hidden){
         hint.textContent = lang === "my"
           ? "ကျေးဇူးပြု၍ software နာမည် အရင် ရိုက်ထည့်ပါ။"
@@ -1794,10 +1821,48 @@
       if (input.value.trim()) hint.hidden = true;
       updateRequestLinks();
     });
-    link.addEventListener("click", requireName);
+    var copyBtn2 = form.parentElement.querySelector(".request-copy-btn");
+    var copyTextEl = form.parentElement.querySelector(".request-copy-text");
+    var copiedEl = form.parentElement.querySelector(".request-copied");
+    function copyRequestText(done){
+      var text = copyTextEl ? copyTextEl.textContent : "";
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch(e){}
+        document.body.removeChild(ta);
+        if (done) done();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ if (done) done(); }, fallback);
+      } else { fallback(); }
+    }
+    if (copyBtn2) copyBtn2.addEventListener("click", function(){
+      if (!input.value.trim()){
+        hint.hidden = false;
+        updateRequestLinks();
+        input.focus();
+        return;
+      }
+      copyRequestText(function(){
+        if (copiedEl){
+          copiedEl.hidden = false;
+          copiedEl.textContent = lang === "my"
+            ? "ကူးယူပြီးပါပြီ — Telegram ခလုတ်နှိပ်ပြီး paste လုပ်ပို့ပါ။"
+            : "Copied — now tap the Telegram button, paste and send.";
+          setTimeout(function(){ copiedEl.hidden = true; }, 5000);
+        }
+      });
+    });
+    link.addEventListener("click", function(e){
+      if (requireName(e)) copyRequestText(null);
+    });
     form.addEventListener("submit", function(e){
       e.preventDefault();
-      if (requireName(e)) window.open(link.href, "_blank", "noopener");
+      if (requireName(e)){ copyRequestText(null); window.open(link.href, "_blank", "noopener"); }
     });
   });
 
