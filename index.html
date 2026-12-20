@@ -191,6 +191,46 @@ header{position:sticky;top:0;z-index:50;background:rgba(6,27,58,.9);backdrop-fil
 .btn svg{flex:none}
 .nav .btn{padding:9px 16px;min-height:44px;flex:none}
 .menu-btn{display:none;margin-left:auto;background:rgba(23,69,127,.55);border:1px solid var(--line);border-radius:10px;width:44px;height:44px;color:var(--text);font-size:1.1rem;flex:none}
+/* Google login (optional — guests browse freely, no login gate) */
+.auth-box{display:flex;align-items:center;gap:9px;flex:none}
+.auth-login{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1f2a37;border:1px solid rgba(255,255,255,.85);border-radius:999px;padding:8px 16px;min-height:42px;font-weight:800;font-size:.92rem;white-space:nowrap;box-shadow:0 10px 24px rgba(0,10,36,.35),inset 0 1px 0 #fff;transition:filter .15s ease,transform .15s ease}
+.auth-login:hover{filter:brightness(.96)}
+.auth-login:active{transform:scale(.98)}
+.auth-login[disabled]{opacity:.65;cursor:wait}
+.auth-login svg{flex:none}
+.auth-user{display:flex;align-items:center;gap:9px;min-width:0}
+.auth-user[hidden],.auth-login[hidden]{display:none}
+.auth-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--cyan);background:var(--chip);box-shadow:0 0 0 3px rgba(46,230,255,.16)}
+.auth-avatar-fallback{display:grid;place-items:center;font-weight:800;color:#fff;font-size:.95rem}
+.auth-name{font-weight:800;font-size:.92rem;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-logout{background:rgba(69,213,255,.08);border:1px solid #3a6ea8;color:var(--text);border-radius:999px;padding:7px 13px;min-height:38px;font-weight:700;font-size:.86rem;white-space:nowrap}
+.auth-logout:hover{background:rgba(69,213,255,.18);border-color:var(--cyan)}
+.auth-menu-row{display:none}
+.auth-toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);z-index:90;max-width:min(92vw,480px);background:linear-gradient(160deg,#17457f,#0c2c5c);border:1px solid var(--cyan);color:#fff;font-weight:700;text-align:center;border-radius:14px;padding:13px 20px;box-shadow:0 22px 48px rgba(0,10,36,.55);opacity:0;visibility:hidden;transition:opacity .25s ease,transform .25s ease,visibility .25s ease}
+.auth-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+header .wrap{max-width:1360px}
+.nav .search{flex:1 1 180px;min-width:140px;max-width:260px}
+.nav .search input{min-width:0}
+@media (max-width:1280px){.nav{gap:10px}
+.nav-links a{padding:10px 8px;font-size:.9rem}
+.nav .search{max-width:190px}
+.nav .btn{padding:9px 12px}
+.auth-name{max-width:84px}}
+@media (max-width:900px){.auth-menu-row{display:block;border-top:1px solid var(--line);margin-top:8px;padding:14px 12px 4px}
+.auth-menu-row .auth-login{width:100%;justify-content:center;min-height:50px;font-size:1rem}
+.auth-menu-row .auth-user{gap:12px}
+.auth-menu-row .auth-avatar{width:44px;height:44px}
+.auth-menu-row .auth-name{max-width:none;flex:1;font-size:1rem}
+.auth-menu-row .auth-logout{min-height:44px;padding:9px 16px}}
+@media (max-width:640px){.nav{gap:8px}
+.brand .nt-logo{width:38px;height:38px}
+.lang button{padding:0 8px;font-size:.8rem;min-height:36px}
+.menu-btn{width:42px;height:42px;margin-left:0}
+.auth-box .auth-login{padding:0;width:42px;height:42px;min-height:42px;justify-content:center;border-radius:50%}
+.auth-box .auth-login span{display:none}
+.auth-box .auth-name,.auth-box .auth-logout{display:none}
+.auth-box .auth-avatar{width:38px;height:38px}
+.auth-toast{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
 /* Search */
 .search{position:relative;flex:1 1 200px;max-width:300px;margin-left:auto}
 .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#aac8e6;pointer-events:none}
@@ -955,6 +995,13 @@ body.promo-open .promo-dock{opacity:0;transform:translateX(72px);pointer-events:
 (product cards,tool heads,banners) so the single file stays small. */
 .nt-logo{display:block;flex:none;background-image:url(data:image/webp;base64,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);background-size:cover;background-position:center;background-repeat:no-repeat}
 </style>
+<script>
+/* NeoTech Android app bridge: defined early so the native Google sign-in
+   callback always lands, even before the main auth script runs. */
+window.__neotechGoogleLoginResult = function(idToken, errorMessage){
+window.__neotechPendingGoogleLogin = [idToken || "", errorMessage || ""];
+};
+</script>
 </head>
 <body>
 <header>
@@ -971,6 +1018,7 @@ body.promo-open .promo-dock{opacity:0;transform:translateX(72px);pointer-events:
 <a href="#/news" data-route="news">Tech News</a>
 <a href="#/tools" data-route="tools">Tools</a>
 <a href="#/contact" data-route="contact">Contact</a>
+<div class="auth-menu-row" data-auth-slot></div>
 </nav>
 <form class="search" id="headerSearch" role="search" autocomplete="off">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -981,6 +1029,7 @@ body.promo-open .promo-dock{opacity:0;transform:translateX(72px);pointer-events:
 <button type="button" id="langEn" aria-pressed="false">EN</button>
 <button type="button" id="langMy" aria-pressed="true">မြန်မာ</button>
 </div>
+<div class="auth-box" data-auth-slot></div>
 <a class="btn btn-call" href="tel:+959692887691">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
 <span class="phone-num">09692887691</span>
@@ -9311,6 +9360,249 @@ scheduleNext(700);
 }
 }, { passive: true });
 start();
+})();
+</script>
+<script>
+/* Optional Google login (Firebase Auth). No login gate: everyone enters as a
+   guest with full access; the header / mobile-menu button signs customers in
+   with Google. Inside the NeoTech Android app, sign-in goes through the
+   native bridge (Google blocks OAuth inside WebViews). */
+(function(){
+"use strict";
+var FIREBASE_CONFIG = {
+apiKey: "AIzaSyB5xm2HpRNo_zW-z1t_phfgr2sMrH_sbws",
+authDomain: "neotech-computer.firebaseapp.com",
+projectId: "neotech-computer",
+storageBucket: "neotech-computer.firebasestorage.app",
+messagingSenderId: "784833121225",
+appId: "1:784833121225:web:7052c0cefc67d09bf1b618"
+};
+var SDK_BASE = "https://www.gstatic.com/firebasejs/10.14.1/";
+var GOOGLE_G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+function isMy(){ return document.documentElement.lang !== "en"; }
+function t(my, en){ return isMy() ? my : en; }
+
+/* Toast */
+var toastEl = document.createElement("div");
+toastEl.className = "auth-toast";
+toastEl.setAttribute("role", "status");
+toastEl.setAttribute("aria-live", "polite");
+document.body.appendChild(toastEl);
+var toastTimer = null;
+function toast(message){
+toastEl.textContent = message;
+toastEl.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 4200);
+}
+
+/* Build the login UI in the header slot and the mobile-menu slot */
+var slots = Array.prototype.slice.call(document.querySelectorAll("[data-auth-slot]"));
+if (!slots.length) return;
+var widgets = slots.map(function(slot){
+slot.innerHTML =
+'<button type="button" class="auth-login" data-auth-login aria-label="Google နဲ့ Login ဝင်ရန်">' + GOOGLE_G +
+'<span data-en="Login" data-my="Login ဝင်ရန်">Login ဝင်ရန်</span></button>' +
+'<div class="auth-user" data-auth-user hidden>' +
+'<span data-auth-avatar></span>' +
+'<span class="auth-name" data-auth-name></span>' +
+'<button type="button" class="auth-logout" data-auth-logout><span data-en="Logout" data-my="Logout ထွက်ရန်">Logout ထွက်ရန်</span></button>' +
+'</div>';
+return {
+loginBtn: slot.querySelector("[data-auth-login]"),
+userBox: slot.querySelector("[data-auth-user]"),
+avatar: slot.querySelector("[data-auth-avatar]"),
+name: slot.querySelector("[data-auth-name]"),
+logoutBtn: slot.querySelector("[data-auth-logout]")
+};
+});
+
+var currentUser = null;
+var busy = false;
+function render(){
+widgets.forEach(function(w){
+w.loginBtn.hidden = !!currentUser;
+w.loginBtn.disabled = busy;
+w.userBox.hidden = !currentUser;
+if (currentUser){
+var label = currentUser.displayName || currentUser.email || "Customer";
+w.name.textContent = label;
+w.name.title = label;
+if (currentUser.photoURL){
+var img = document.createElement("img");
+img.className = "auth-avatar";
+img.src = currentUser.photoURL;
+img.alt = label;
+img.referrerPolicy = "no-referrer";
+w.avatar.innerHTML = "";
+w.avatar.appendChild(img);
+} else {
+w.avatar.innerHTML = '<span class="auth-avatar auth-avatar-fallback" aria-hidden="true"></span>';
+w.avatar.firstChild.textContent = label.charAt(0).toUpperCase();
+}
+}
+});
+}
+function setBusy(next){ busy = next; render(); }
+
+/* Lazy-load the Firebase compat SDK; the site stays fully usable as guest
+   if the CDN cannot be reached. */
+var authPromise = null;
+function loadScript(src){
+return new Promise(function(resolve, reject){
+var s = document.createElement("script");
+s.src = src;
+s.async = true;
+s.onload = resolve;
+s.onerror = reject;
+document.head.appendChild(s);
+});
+}
+function ensureAuth(){
+if (authPromise) return authPromise;
+authPromise = loadScript(SDK_BASE + "firebase-app-compat.js")
+.then(function(){ return loadScript(SDK_BASE + "firebase-auth-compat.js"); })
+.then(function(){
+if (!window.firebase) throw new Error("firebase-unavailable");
+if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+var auth = firebase.auth();
+auth.onAuthStateChanged(function(user){
+var wasLoggedIn = !!currentUser;
+currentUser = user || null;
+setBusy(false);
+if (currentUser && !wasLoggedIn){
+toast(t("ကြိုဆိုပါတယ် " + (currentUser.displayName || "") + " — Login ဝင်ပြီးပါပြီ ✅",
+"Welcome " + (currentUser.displayName || "") + " — you are logged in ✅"));
+}
+});
+auth.getRedirectResult().catch(function(err){ handleAuthError(err, true); });
+return auth;
+})
+.catch(function(err){
+authPromise = null;
+throw err;
+});
+return authPromise;
+}
+function sdkUnavailable(){
+toast(t("Login စနစ်ကို ချိတ်ဆက်လို့ မရသေးပါ။ Internet စစ်ပြီး ခဏနေ ပြန်ကြိုးစားကြည့်ပါ။ Login မဝင်ဘဲလည်း ဆက်သုံးလို့ ရပါတယ်။",
+"Could not reach the login service. Check your internet and try again in a moment. You can keep browsing without logging in."));
+}
+function handleAuthError(err, fromRedirect){
+var code = err && err.code ? err.code : "";
+if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled"){
+toast(t("Login မဝင်ဖြစ်ပါ။ ဝင်ချင်ရင် Login ခလုတ်ကို ပြန်နှိပ်ပါ။",
+"Login was cancelled. Tap the Login button again whenever you are ready."));
+} else if (code === "auth/network-request-failed"){
+sdkUnavailable();
+} else if (!fromRedirect || code){
+toast(t("Login ဝင်လို့ မရပါ။ ခဏနေ ပြန်ကြိုးစားကြည့်ပါ။",
+"Login did not work. Please try again in a moment."));
+}
+}
+
+/* Login / logout */
+function hasBridge(){
+return !!(window.NeoTechAndroid && typeof window.NeoTechAndroid.googleLogin === "function");
+}
+function startLogin(){
+if (busy || currentUser) return;
+closeMobileMenu();
+if (hasBridge()){
+setBusy(true);
+try {
+window.NeoTechAndroid.googleLogin();
+} catch (e) {
+setBusy(false);
+toast(t("Login ဝင်လို့ မရပါ။ ခဏနေ ပြန်ကြိုးစားကြည့်ပါ။",
+"Login did not work. Please try again in a moment."));
+}
+/* Native side answers via window.__neotechGoogleLoginResult */
+setTimeout(function(){ if (busy && !currentUser) setBusy(false); }, 120000);
+return;
+}
+setBusy(true);
+ensureAuth().then(function(auth){
+var provider = new firebase.auth.GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
+return auth.signInWithPopup(provider).catch(function(err){
+var code = err && err.code ? err.code : "";
+if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/web-storage-unsupported"){
+return auth.signInWithRedirect(provider);
+}
+throw err;
+});
+}).then(function(){
+setBusy(false);
+}).catch(function(err){
+setBusy(false);
+if (err && err.code) handleAuthError(err, false);
+else sdkUnavailable();
+});
+}
+function startLogout(){
+closeMobileMenu();
+if (window.NeoTechAndroid && typeof window.NeoTechAndroid.googleLogout === "function"){
+try { window.NeoTechAndroid.googleLogout(); } catch (e) {}
+}
+var done = function(){
+currentUser = null;
+render();
+toast(t("Logout ထွက်ပြီးပါပြီ။ Login မဝင်ဘဲလည်း ဆက်သုံးလို့ ရပါတယ်။",
+"You have logged out. You can keep browsing without logging in."));
+};
+if (authPromise){
+ensureAuth().then(function(auth){ return auth.signOut(); }).then(done).catch(done);
+} else {
+done();
+}
+}
+function closeMobileMenu(){
+var nav = document.getElementById("navLinks");
+var menuBtn = document.getElementById("menuBtn");
+if (nav && nav.classList.contains("open")){
+nav.classList.remove("open");
+if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+}
+}
+widgets.forEach(function(w){
+w.loginBtn.addEventListener("click", startLogin);
+w.logoutBtn.addEventListener("click", startLogout);
+});
+render();
+
+/* Native app callback: idToken on success, errorMessage on failure */
+window.__neotechGoogleLoginResult = function(idToken, errorMessage){
+if (idToken){
+setBusy(true);
+ensureAuth().then(function(auth){
+var credential = firebase.auth.GoogleAuthProvider.credential(idToken);
+return auth.signInWithCredential(credential);
+}).then(function(){
+setBusy(false);
+}).catch(function(err){
+setBusy(false);
+if (err && err.code) handleAuthError(err, false);
+else sdkUnavailable();
+});
+} else {
+setBusy(false);
+toast(t("Login မဝင်ဖြစ်ပါ", "Login did not work") + (errorMessage ? " — " + errorMessage : t("။ ပြန်ကြိုးစားကြည့်ပါ။", ". Please try again.")));
+}
+};
+if (window.__neotechPendingGoogleLogin){
+var pending = window.__neotechPendingGoogleLogin;
+window.__neotechPendingGoogleLogin = null;
+window.__neotechGoogleLoginResult(pending[0], pending[1]);
+}
+
+/* Restore an existing session shortly after load, without blocking the page */
+function restoreSession(){ ensureAuth().catch(function(){}); }
+if ("requestIdleCallback" in window){
+requestIdleCallback(restoreSession, { timeout: 3000 });
+} else {
+setTimeout(restoreSession, 1200);
+}
 })();
 </script>
 </body>
