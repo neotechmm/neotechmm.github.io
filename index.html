@@ -305,6 +305,9 @@
     width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;
     display:grid;place-items:center;font-weight:800;font-size:.9rem;margin-top:2px;
   }
+  .install-help{margin:20px 0 0;color:var(--muted);font-size:.98rem}
+  .install-help a{color:var(--cyan-bright);font-weight:800;text-decoration:none;white-space:nowrap}
+  .install-help a:hover{text-decoration:underline}
 
   /* About / services preview */
   .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
@@ -1368,6 +1371,137 @@
       source:"code.visualstudio.com/download", url:"https://code.visualstudio.com/download", keywords:"vscode visual studio code editor programming developer" }
   ];
 
+  /* ---------- တပ်ဆင်နည်း (How to install) — step-by-step guide per software ---------- */
+  var INSTALL = {
+    psiphon:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — Psiphon 3 Portable RAR file (10.6 MB) download ကျလာပါမယ်။",
+          "Download ပြီးရင် Downloads folder ထဲက RAR file ကို right-click နှိပ်ပြီး 7-Zip > Extract Here ကို ရွေးကာ ဖြည်ပါ။ (7-Zip မရှိသေးရင် ဒီ website က 7-Zip ကို အရင် တပ်ဆင်ပါ။)",
+          "ဖြည်ပြီးသား folder ကို ဖွင့်ပြီး အထဲက Psiphon exe file ကို double-click နှိပ်ကာ ဖွင့်ပါ။",
+          "Windows က ခွင့်ပြုချက် မေးလာရင် Yes သို့မဟုတ် Run ကို နှိပ်ပါ။",
+          "Psiphon ပွင့်လာရင် Connect button ကို နှိပ်ပြီး ချိတ်ဆက်မှု ပြီးအောင် ခဏ စောင့်ပါ။",
+          "ဒါက portable version ဖြစ်လို့ install လုပ်စရာ လုံးဝ မလိုပါ — folder ကို မဖျက်ဘဲ ထားပြီး နောက်တစ်ခါ သုံးချင်ရင် exe file ကိုပဲ ပြန်ဖွင့်ပါ။ USB stick ထဲ ကူးထည့်ပြီးလည်း သုံးနိုင်ပါတယ်။"],
+      en:["Tap the big Download button above — the Psiphon 3 Portable RAR file (10.6 MB) will start downloading.",
+          "When it finishes, right-click the RAR file in your Downloads folder and choose 7-Zip > Extract Here. (If you do not have 7-Zip yet, install 7-Zip from this website first.)",
+          "Open the extracted folder and double-click the Psiphon exe file inside it.",
+          "If Windows asks for permission, click Yes or Run.",
+          "When Psiphon opens, click the Connect button and wait a moment for it to connect.",
+          "This is a portable version, so there is no installation at all — keep the folder and just open the exe file again next time. You can also copy it to a USB stick and run it from there."]},
+    chrome:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — Google ၏ တရားဝင် Chrome download page ပွင့်လာပါမယ်။",
+          "အဲ့ဒီ page မှာ Download Chrome button ကို နှိပ်ပြီး installer file ကို သိမ်းပါ။",
+          "Download ပြီးရင် Downloads folder ထဲက ChromeSetup file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။",
+          "Windows က ခွင့်ပြုချက် မေးလာရင် Yes ကို နှိပ်ပါ။",
+          "Chrome က အလိုအလျောက် install လုပ်ပြီး သူ့ဘာသာ ပွင့်လာပါမယ် — Next / Finish နှိပ်စရာ မလိုပါ၊ ခဏ စောင့်ပါ။",
+          "Chrome ပွင့်လာရင် Google account ဖြင့် sign in ဝင်နိုင်ပါတယ် (မဝင်လည်း ရပါတယ်)။ Default browser အဖြစ် သတ်မှတ်မလား မေးလာရင် ကြိုက်သလို ရွေးပါ။"],
+      en:["Tap the big Download button above — Google's official Chrome download page will open.",
+          "On that page, click the Download Chrome button and save the installer file.",
+          "When it finishes, double-click the ChromeSetup file in your Downloads folder.",
+          "If Windows asks for permission, click Yes.",
+          "Chrome installs automatically and opens by itself — there is no Next / Finish to click, just wait a moment.",
+          "When Chrome opens, you can sign in with your Google account (optional). If it asks to become your default browser, choose whichever you prefer."]},
+    vlc:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — VLC ၏ တရားဝင် download page ပွင့်လာပါမယ်။",
+          "Download VLC button ကို နှိပ်ပြီး Windows installer file (.exe) ကို သိမ်းပါ။",
+          "Download ပြီးရင် installer file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။ Windows က မေးလာရင် Yes ကို နှိပ်ပါ။",
+          "ဘာသာစကား ရွေးပြီး OK နှိပ်ပါ၊ ပြီးရင် Next ကို နှိပ်ပါ။",
+          "Licence စာမျက်နှာမှာ Next နှိပ်ပါ၊ components ရွေးတဲ့နေရာမှာလည်း default အတိုင်းထားပြီး Next နှိပ်ပါ။",
+          "Install button ကို နှိပ်ပြီး တပ်ဆင်မှု ပြီးအောင် စောင့်ပါ။",
+          "Finish ကို နှိပ်ပါ။ ပထမဆုံး ဖွင့်ချိန်မှာ privacy / network window ပေါ်လာရင် Continue ကို နှိပ်ပါ — VLC သုံးလို့ ရပါပြီ။"],
+      en:["Tap the big Download button above — VLC's official download page will open.",
+          "Click the Download VLC button and save the Windows installer file (.exe).",
+          "When it finishes, double-click the installer file. If Windows asks, click Yes.",
+          "Choose your language, click OK, then click Next.",
+          "Click Next on the licence page, and Next again on the components page (leave the defaults as they are).",
+          "Click Install and wait for the installation to finish.",
+          "Click Finish. The first time VLC opens, click Continue on the privacy / network window — VLC is ready to use."]},
+    obs:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — OBS Studio ၏ တရားဝင် download page ပွင့်လာပါမယ်။",
+          "Windows အတွက် installer ကို download လုပ်ပြီး file ကို သိမ်းပါ။",
+          "Download ပြီးရင် installer file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။ Windows က မေးလာရင် Yes ကို နှိပ်ပါ။",
+          "Next ကို နှိပ်ပါ၊ ပြီးရင် I Agree ကို နှိပ်ပါ။",
+          "တပ်ဆင်မည့် folder ကို default အတိုင်းထားပြီး Next ကို နှိပ်ပါ။",
+          "Install button ကို နှိပ်ပြီး တပ်ဆင်မှု ပြီးအောင် စောင့်ပါ။",
+          "Finish ကို နှိပ်ပါ — Desktop ပေါ်က OBS Studio icon ကနေ ဖွင့်ပြီး သုံးနိုင်ပါပြီ။"],
+      en:["Tap the big Download button above — the official OBS Studio download page will open.",
+          "Download the Windows installer and save the file.",
+          "When it finishes, double-click the installer file. If Windows asks, click Yes.",
+          "Click Next, then click I Agree.",
+          "Leave the install folder as the default and click Next.",
+          "Click Install and wait for the installation to finish.",
+          "Click Finish — open OBS Studio from the Desktop icon and start using it."]},
+    libreoffice:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — LibreOffice ၏ တရားဝင် download page ပွင့်လာပါမယ်။",
+          "Windows (64-bit) အတွက် download ကို ရွေးပါ။ File ကြီးလို့ download ကြာနိုင်ပါတယ် — ပြီးအောင် စောင့်ပါ။",
+          "Download ပြီးရင် installer file (.msi) ကို double-click နှိပ်ပြီး ဖွင့်ပါ။",
+          "Next ကို နှိပ်ပါ။",
+          "Typical ကို ရွေးပြီး Next ကို နှိပ်ပါ။",
+          "Install button ကို နှိပ်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes ကို နှိပ်ပြီး တပ်ဆင်မှု ပြီးအောင် စောင့်ပါ။",
+          "Finish ကို နှိပ်ပါ။ Restart လုပ်မလား မေးလာရင် Yes နှိပ်ပါ (သို့မဟုတ် နောက်မှ restart လုပ်လည်း ရပါတယ်)။ Start menu ကနေ Writer၊ Calc၊ Impress တို့ကို ဖွင့်သုံးနိုင်ပါပြီ။"],
+      en:["Tap the big Download button above — the official LibreOffice download page will open.",
+          "Choose the Windows (64-bit) download. The file is large, so the download may take a while — wait for it to finish.",
+          "When it finishes, double-click the installer file (.msi).",
+          "Click Next.",
+          "Choose Typical, then click Next.",
+          "Click Install. If Windows asks for permission, click Yes, and wait for the installation to finish.",
+          "Click Finish. If it asks to restart, click Yes (or restart later). Open Writer, Calc or Impress from the Start menu."]},
+    "7zip":{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — 7-Zip ၏ တရားဝင် website ပွင့်လာပါမယ်။",
+          "Windows 64-bit အတွက် .exe file ကို download လုပ်ပြီး သိမ်းပါ။",
+          "Download ပြီးရင် installer file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။ Windows က မေးလာရင် Yes ကို နှိပ်ပါ။",
+          "Install button ကို နှိပ်ပါ။",
+          "တပ်ဆင်မှု ပြီးရင် Close ကို နှိပ်ပါ။",
+          "သုံးနည်း — RAR သို့မဟုတ် ZIP file ကို right-click နှိပ်ပြီး 7-Zip > Extract Here ကို ရွေးရင် file ဖြည်ပြီးသား ဖြစ်ပါမယ်။"],
+      en:["Tap the big Download button above — the official 7-Zip website will open.",
+          "Download the .exe file for Windows 64-bit and save it.",
+          "When it finishes, double-click the installer file. If Windows asks, click Yes.",
+          "Click the Install button.",
+          "When the installation finishes, click Close.",
+          "To use it — right-click any RAR or ZIP file and choose 7-Zip > Extract Here to unpack it."]},
+    telegram:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — Telegram Desktop ၏ တရားဝင် download page ပွင့်လာပါမယ်။",
+          "Windows 64-bit အတွက် download ကို ရွေးပြီး installer file ကို သိမ်းပါ။",
+          "Download ပြီးရင် installer file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။",
+          "ဘာသာစကား ရွေးပြီး OK နှိပ်ပါ၊ ပြီးရင် Next ကို ဆက်နှိပ်ပါ။",
+          "တပ်ဆင်မည့် folder နှင့် shortcut များကို default အတိုင်းထားပြီး Next ကို ဆက်နှိပ်ပါ။",
+          "Install button ကို နှိပ်ပြီး တပ်ဆင်မှု ပြီးအောင် စောင့်ပါ။",
+          "Finish ကို နှိပ်ပါ — Telegram ပွင့်လာရင် ဖုန်းနံပါတ် ထည့်ပြီး ဖုန်းထဲ ကျလာသော code ဖြင့် sign in ဝင်ပါ။"],
+      en:["Tap the big Download button above — the official Telegram Desktop download page will open.",
+          "Choose the Windows 64-bit download and save the installer file.",
+          "When it finishes, double-click the installer file.",
+          "Choose your language, click OK, then keep clicking Next.",
+          "Leave the install folder and shortcuts as the defaults and keep clicking Next.",
+          "Click Install and wait for the installation to finish.",
+          "Click Finish — when Telegram opens, enter your phone number and sign in with the code sent to your phone."]},
+    zoom:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — Zoom ၏ တရားဝင် download page ပွင့်လာပါမယ်။",
+          "Zoom Workplace for Windows အတွက် Download button ကို နှိပ်ပြီး installer file ကို သိမ်းပါ။",
+          "Download ပြီးရင် ZoomInstaller file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။",
+          "Zoom က အလိုအလျောက် install လုပ်ပါမယ် — Next / Finish နှိပ်စရာ မလိုပါ၊ ပြီးအောင် ခဏ စောင့်ပါ။",
+          "Zoom ပွင့်လာရင် Sign In ဝင်ပါ၊ သို့မဟုတ် account မရှိလည်း Join a Meeting ကို နှိပ်ပြီး meeting ID ဖြင့် ဝင်နိုင်ပါတယ်။",
+          "Meeting ထဲ ဝင်တဲ့အခါ camera နှင့် microphone သုံးခွင့် မေးလာရင် Allow ကို နှိပ်ပါ။"],
+      en:["Tap the big Download button above — Zoom's official download page will open.",
+          "Click the Download button for Zoom Workplace for Windows and save the installer file.",
+          "When it finishes, double-click the ZoomInstaller file.",
+          "Zoom installs automatically — there is no Next / Finish to click, just wait a moment for it to finish.",
+          "When Zoom opens, Sign In, or click Join a Meeting and enter a meeting ID (no account needed to join).",
+          "When you join a meeting, click Allow if it asks for camera and microphone access."]},
+    vscode:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — Visual Studio Code ၏ တရားဝင် download page ပွင့်လာပါမယ်။",
+          "Windows အတွက် User Installer (64-bit) ကို download လုပ်ပြီး file ကို သိမ်းပါ။",
+          "Download ပြီးရင် installer file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။",
+          "I accept the agreement ကို ရွေးပြီး Next ကို နှိပ်ပါ။",
+          "တပ်ဆင်မည့် folder နှင့် Start Menu folder ကို default အတိုင်းထားပြီး Next ကို ဆက်နှိပ်ပါ။",
+          "Desktop icon နှင့် Add to PATH ကို check ထားပြီး Next ကို နှိပ်ပါ။",
+          "Install button ကို နှိပ်ပြီး တပ်ဆင်မှု ပြီးရင် Finish ကို နှိပ်ပါ — Visual Studio Code ပွင့်လာပါမယ်။"],
+      en:["Tap the big Download button above — the official Visual Studio Code download page will open.",
+          "Download the User Installer (64-bit) for Windows and save the file.",
+          "When it finishes, double-click the installer file.",
+          "Select I accept the agreement, then click Next.",
+          "Leave the install folder and Start Menu folder as the defaults and keep clicking Next.",
+          "Tick the desktop icon and Add to PATH options, then click Next.",
+          "Click Install, and when it finishes click Finish — Visual Studio Code will open."]}
+  };
+
   function catById(id){ for (var i=0;i<CATEGORIES.length;i++) if (CATEGORIES[i].id===id) return CATEGORIES[i]; return null; }
   function appById(id){ for (var i=0;i<APPS.length;i++) if (APPS[i].id===id) return APPS[i]; return null; }
   function appsIn(catId){ return APPS.filter(function(a){ return a.cat===catId; }); }
@@ -1381,7 +1515,8 @@
     downloadNow:{en:"Download now", my:"အခု Download လုပ်ရန်"},
     about:{en:"About this software", my:"ဒီ software အကြောင်း"},
     features:{en:"Key features", my:"အဓိက လုပ်ဆောင်ချက်များ"},
-    howTo:{en:"How to download & install", my:"Download နှင့် install လုပ်ပုံ"},
+    howTo:{en:"How to install", my:"တပ်ဆင်နည်း"},
+    installHelp:{en:"If you have any difficulty installing, call NeoTech Computer at", my:"တပ်ဆင်ရာတွင် အခက်အခဲရှိရင် NeoTech Computer ကို ဖုန်းဆက်ပါ —"},
     category:{en:"Category", my:"အမျိုးအစား"},
     platform:{en:"Platform", my:"Platform"},
     size:{en:"File size", my:"File size"},
@@ -1454,21 +1589,7 @@
       + '<a href="#/software">Software</a><span aria-hidden="true">›</span>'
       + '<a href="#/software/'+cat.id+'">'+esc(t(cat.name))+'</a><span aria-hidden="true">›</span><span>'+esc(app.name)+'</span></nav>';
 
-    var steps = app.direct
-      ? (lang === "my"
-          ? ["Download button အကြီးကို နှိပ်ပါ — RAR file ("+(app.size||"")+") download စပါမယ်။",
-             "Download ပြီးရင် 7-Zip ဖြင့် RAR file ကို ဖြည်ပါ (extract လုပ်ပါ)။",
-             "ဖြည်ထားသော folder ထဲက Psiphon ကို ဖွင့်ပြီး Connect နှိပ်ပါ။ Install လုပ်စရာ မလိုပါ။"]
-          : ["Tap the big Download button — the RAR file ("+(app.size||"")+') will start downloading.',
-             "When it finishes, extract the RAR file with 7-Zip.",
-             "Open Psiphon from the extracted folder and tap Connect. No installation needed."])
-      : (lang === "my"
-          ? ["Download button အကြီးကို နှိပ်ပါ — တရားဝင် download page ပွင့်ပါမယ်။",
-             "အဲ့ဒီ page မှာ Windows အတွက် download ကို ရွေးပြီး file ကို သိမ်းပါ။",
-             "Download ပြီးသော file ကို ဖွင့်ပြီး install လုပ်ပါ။ အကူအညီလိုရင် NeoTech Computer ကို ဖုန်းခေါ်ပါ။"]
-          : ["Tap the big Download button — the official download page will open.",
-             "On that page, choose the Windows download and save the file.",
-             "Open the downloaded file to install. Call NeoTech Computer if you need help."]);
+    var steps = INSTALL[app.id] ? t(INSTALL[app.id]) : [];
 
     var rows = ""
       + '<tr><th>'+s("category")+'</th><td><a href="#/software/'+cat.id+'" style="color:var(--cyan-bright)">'+esc(t(cat.name))+'</a></td></tr>'
@@ -1494,7 +1615,9 @@
       + '</ul>'
       + '<h2>'+s("howTo")+'</h2><ol class="steps-list">'
       + steps.map(function(st){ return '<li><span>'+esc(st)+'</span></li>'; }).join("")
-      + '</ol></div>'
+      + '</ol>'
+      + '<p class="install-help">'+esc(s("installHelp"))+' <a class="phone-num" href="tel:+959692887691">09692887691</a></p>'
+      + '</div>'
       + '<aside class="dl-panel">'
       + '<a class="btn btn-primary btn-big" href="'+esc(app.url)+'" target="_blank" rel="noopener noreferrer">'
       + '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>'
