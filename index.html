@@ -1039,6 +1039,13 @@
   .prod-modal-note{color:#fde9c0;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.5);border-radius:14px;padding:13px 16px;font-weight:600;line-height:1.7;margin:18px 0 0;font-size:.94rem}
   .prod-modal-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
   .prod-modal-actions .btn{flex:1 1 200px;min-height:54px}
+  .prod-tools .btn{flex:1 1 210px}
+  .prod-modal-actions .prod-telegram-btn{flex:1 1 100%;min-height:56px;font-size:1.02rem}
+  .prod-telegram-copy{margin-top:16px;background:#08264f;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .prod-telegram-copy>span{color:var(--muted);font-weight:700;font-size:.92rem}
+  .prod-telegram-text{margin:10px 0 0;white-space:pre-line;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;color:#e8f2fd}
+  .prod-copied{color:var(--green);font-weight:800;margin:10px 0 0}
+  .prod-copied[hidden]{display:none}
   @media (max-width:640px){
     .prod-modal{padding:0;place-items:end center}
     .prod-modal-panel{width:100%;max-height:calc(100dvh - 28px);border-radius:24px 24px 0 0}
@@ -2068,9 +2075,13 @@
         <input type="search" id="prodSearchInput" data-en-ph="Search products — e.g. RTX 5060, Ryzen, SSD…" data-my-ph="ပစ္စည်း ရှာရန် — ဥပမာ RTX 5060, Ryzen, SSD…" placeholder="ပစ္စည်း ရှာရန် — ဥပမာ RTX 5060, Ryzen, SSD…" aria-label="Search products" />
       </form>
       <a class="btn btn-primary" href="#/tools"><span data-en="PC Build Price Calculator" data-my="PC Build ဈေးတွက်ရန်">PC Build ဈေးတွက်ရန်</span></a>
+      <a class="btn btn-telegram" href="https://t.me/kohtike1367" target="_blank" rel="noopener noreferrer" aria-label="Telegram နဲ့ မေးရန် / မှာရန် — @kohtike1367">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.8Z"/></svg>
+        <span data-en="Ask / order on Telegram" data-my="Telegram နဲ့ မေးရန် / မှာရန်">Telegram နဲ့ မေးရန် / မှာရန်</span>
+      </a>
     </div>
     <p class="prod-count" id="prodCount" role="status"></p>
-    <p class="prod-hint" data-en="Tap any product card to see its details." data-my="ပစ္စည်း card ကို နှိပ်ပြီး အသေးစိတ် ကြည့်နိုင်ပါတယ်။">ပစ္စည်း card ကို နှိပ်ပြီး အသေးစိတ် ကြည့်နိုင်ပါတယ်။</p>
+    <p class="prod-hint" data-en="Tap any product card to see its details, then ask or order on Telegram — the product name and price are copied for you to paste." data-my="ပစ္စည်း card ကို နှိပ်ပြီး အသေးစိတ် ကြည့်နိုင်ပါတယ်။ Telegram နဲ့ မေးရန် / မှာရန် နှိပ်ရင် ပစ္စည်းနာမည်နဲ့ ဈေးနှုန်းကို အလိုအလျောက် copy ကူးပေးပါမယ် — paste လုပ်ပြီး ပို့ရုံပါပဲ။">ပစ္စည်း card ကို နှိပ်ပြီး အသေးစိတ် ကြည့်နိုင်ပါတယ်။ Telegram နဲ့ မေးရန် / မှာရန် နှိပ်ရင် ပစ္စည်းနာမည်နဲ့ ဈေးနှုန်းကို အလိုအလျောက် copy ကူးပေးပါမယ် — paste လုပ်ပြီး ပို့ရုံပါပဲ။</p>
     <nav class="prod-cats" aria-label="Product categories">
             <button type="button" data-prod-cat="all" aria-pressed="true" data-en="All" data-my="အားလုံး">အားလုံး</button>
       <button type="button" data-prod-cat="cpu" aria-pressed="false" data-en="CPU (Processor)" data-my="CPU (Processor)">CPU (Processor)</button>
@@ -3189,8 +3200,17 @@
         <div><dt data-en="Brand" data-my="Brand">Brand</dt><dd id="prodModalBrandVal"></dd></div>
         <div><dt data-en="Source shop" data-my="ရင်းမြစ် ဆိုင်">ရင်းမြစ် ဆိုင်</dt><dd id="prodModalSrc"></dd></div>
       </dl>
-      <p class="prod-modal-note" data-en="Prices can change with the dollar rate and stock. Please call NeoTech Computer to confirm the latest price and stock before you buy — we can also help you choose parts that fit your PC." data-my="ဈေးနှုန်းတွေက ဒေါ်လာဈေးနဲ့ ပစ္စည်းရှိမှုအပေါ် မူတည်ပြီး ပြောင်းနိုင်ပါတယ်။ မဝယ်ခင် နောက်ဆုံးဈေးနဲ့ ပစ္စည်းရှိမရှိ NeoTech Computer ကို ဖုန်းဆက်မေးပါ — ကိုယ့် PC နဲ့ ကိုက်ညီတဲ့ ပစ္စည်းရွေးဖို့လည်း ကူညီပေးပါမယ်။">ဈေးနှုန်းတွေက ဒေါ်လာဈေးနဲ့ ပစ္စည်းရှိမှုအပေါ် မူတည်ပြီး ပြောင်းနိုင်ပါတယ်။ မဝယ်ခင် နောက်ဆုံးဈေးနဲ့ ပစ္စည်းရှိမရှိ NeoTech Computer ကို ဖုန်းဆက်မေးပါ — ကိုယ့် PC နဲ့ ကိုက်ညီတဲ့ ပစ္စည်းရွေးဖို့လည်း ကူညီပေးပါမယ်။</p>
+      <p class="prod-modal-note" data-en="Prices can change with the dollar rate and stock. Please call or message NeoTech Computer on Telegram to confirm the latest price and stock before you buy — we can also help you choose parts that fit your PC." data-my="ဈေးနှုန်းတွေက ဒေါ်လာဈေးနဲ့ ပစ္စည်းရှိမှုအပေါ် မူတည်ပြီး ပြောင်းနိုင်ပါတယ်။ မဝယ်ခင် နောက်ဆုံးဈေးနဲ့ ပစ္စည်းရှိမရှိ NeoTech Computer ကို ဖုန်းဆက်ပါ သို့မဟုတ် Telegram ကနေ မေးပါ — ကိုယ့် PC နဲ့ ကိုက်ညီတဲ့ ပစ္စည်းရွေးဖို့လည်း ကူညီပေးပါမယ်။">ဈေးနှုန်းတွေက ဒေါ်လာဈေးနဲ့ ပစ္စည်းရှိမှုအပေါ် မူတည်ပြီး ပြောင်းနိုင်ပါတယ်။ မဝယ်ခင် နောက်ဆုံးဈေးနဲ့ ပစ္စည်းရှိမရှိ NeoTech Computer ကို ဖုန်းဆက်ပါ သို့မဟုတ် Telegram ကနေ မေးပါ — ကိုယ့် PC နဲ့ ကိုက်ညီတဲ့ ပစ္စည်းရွေးဖို့လည်း ကူညီပေးပါမယ်။</p>
+      <div class="prod-telegram-copy">
+        <span data-en="Tap the Telegram button below — this message is copied for you. Paste it to @kohtike1367 and send." data-my="အောက်က Telegram ခလုတ်ကို နှိပ်ပါ — ဒီစာသားကို အလိုအလျောက် copy ကူးပေးပါမယ်။ @kohtike1367 ဆီမှာ paste လုပ်ပြီး ပို့ပါ။">အောက်က Telegram ခလုတ်ကို နှိပ်ပါ — ဒီစာသားကို အလိုအလျောက် copy ကူးပေးပါမယ်။ @kohtike1367 ဆီမှာ paste လုပ်ပြီး ပို့ပါ။</span>
+        <p class="prod-telegram-text" id="prodModalTelegramText"></p>
+        <p class="prod-copied" id="prodModalCopied" role="status" hidden></p>
+      </div>
       <div class="prod-modal-actions">
+        <a class="btn btn-telegram prod-telegram-btn" id="prodModalTelegram" href="https://t.me/kohtike1367" target="_blank" rel="noopener noreferrer" aria-label="Telegram နဲ့ မေးရန် / မှာရန် — @kohtike1367">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.8Z"/></svg>
+          <span data-en="Ask / order on Telegram" data-my="Telegram နဲ့ မေးရန် / မှာရန်">Telegram နဲ့ မေးရန် / မှာရန်</span>
+        </a>
         <a class="btn btn-call" href="tel:+959692887691"><span data-en="Call to ask / order" data-my="ဖုန်းဆက် မေးရန် / မှာရန်">ဖုန်းဆက် မေးရန် / မှာရန်</span>&nbsp;<span class="phone-num">09692887691</span></a>
         <button type="button" class="btn btn-ghost" data-prod-close data-en="Close" data-my="ပိတ်ရန်">ပိတ်ရန်</button>
       </div>
@@ -8072,6 +8092,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   var modalSrc = document.getElementById("prodModalSrc");
   var modalClose = document.getElementById("prodModalClose");
   var modalPhoto = document.getElementById("prodModalPhoto");
+  var modalTelegram = document.getElementById("prodModalTelegram");
+  var modalTelegramText = document.getElementById("prodModalTelegramText");
+  var modalCopied = document.getElementById("prodModalCopied");
+  var telegramMessage = "";
   var currentCard = null;
   var lastFocus = null;
   function fillModal(card){
@@ -8093,7 +8117,43 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     modalEst.hidden = !est;
     modalEst.textContent = est ? est.textContent.trim() : "";
     modalSrc.textContent = card.querySelector(".prod-src").textContent.replace(/^[^:]*:\s*/, "").trim();
+    telegramMessage = lang() === "my"
+      ? "မင်္ဂလာပါ NeoTech Computer၊ ဒီပစ္စည်းကို မေးရန် / မှာရန် စိတ်ဝင်စားပါတယ်။\n"
+        + "ပစ္စည်း — " + modalName.textContent + "\n"
+        + "ဈေးနှုန်း — " + modalPrice.textContent + "\n"
+        + "အမျိုးအစား — " + catLabel + "\n"
+        + "နောက်ဆုံးဈေးနဲ့ ပစ္စည်းရှိမရှိ ပြောပေးပါ။ ကျေးဇူးတင်ပါတယ်။"
+      : "Hello NeoTech Computer, I would like to ask about / order this product.\n"
+        + "Product — " + modalName.textContent + "\n"
+        + "Price — " + modalPrice.textContent + "\n"
+        + "Category — " + catLabel + "\n"
+        + "Please let me know the latest price and stock. Thank you!";
+    modalTelegramText.textContent = telegramMessage;
+    modalCopied.hidden = true;
   }
+  function copyTelegramMessage(done){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = telegramMessage;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta);
+      if (done) done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(telegramMessage).then(function(){ if (done) done(); }, fallback);
+    } else { fallback(); }
+  }
+  modalTelegram.addEventListener("click", function(){
+    copyTelegramMessage(function(){
+      modalCopied.hidden = false;
+      modalCopied.textContent = lang() === "my"
+        ? "ကူးယူပြီးပါပြီ — Telegram မှာ @kohtike1367 ဆီ paste လုပ်ပြီး ပို့ပါ။"
+        : "Copied — paste it to @kohtike1367 in Telegram and send.";
+    });
+  });
   function openModal(card){
     currentCard = card;
     lastFocus = document.activeElement;
