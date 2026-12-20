@@ -698,6 +698,26 @@
     .admin-panel{padding:24px 20px}
     .news-actions .btn{flex:1 1 100%}
   }
+
+  /* Home: Service know-how / Error fixes (from Tech News) */
+  .home-news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .home-news-card{text-decoration:none;transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease}
+  .home-news-card:hover{border-color:var(--cyan-bright);box-shadow:var(--card-shadow-hover);transform:translateY(-3px)}
+  .home-news-card .news-banner{min-height:132px;padding:76px 18px 16px}
+  .home-news-card .news-banner .nb-label{font-size:1.05rem}
+  .home-news-card .news-banner .nb-icon{width:46px;height:46px;border-radius:14px}
+  .home-news-card .news-banner .nb-logo{width:48px;height:48px;top:12px;left:14px}
+  .home-news-card .news-body{padding:18px;gap:9px}
+  .home-news-card h3{font-size:1.08rem}
+  .home-news-card p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .home-news-tags{display:flex;gap:6px;flex-wrap:wrap}
+  .home-news-tags span{border:1px solid rgba(103,199,255,.34);background:linear-gradient(180deg,#1d559c,#17457f);color:#dcf0ff;border-radius:999px;padding:4px 11px;font-size:.76rem;font-weight:700}
+  .home-news-more{margin-top:auto;padding-top:6px;font-weight:800;color:var(--cyan-bright)}
+  .home-news-all{display:flex;justify-content:center;margin-top:28px}
+  .news-card{scroll-margin-top:92px}
+  .news-card.flash{border-color:var(--cyan-bright);box-shadow:0 0 0 2px var(--cyan-bright), var(--card-shadow-hover)}
+  @media (max-width:900px){ .home-news-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:640px){ .home-news-grid{grid-template-columns:1fr} .home-news-all .btn{width:100%} }
 </style>
 </head>
 <body>
@@ -793,6 +813,24 @@
         <a class="see-all" href="#/software"><span data-en="All software by category" data-my="အမျိုးအစားအလိုက် software အားလုံး">အမျိုးအစားအလိုက် software အားလုံး</span> →</a>
       </div>
       <div class="app-grid" id="popularGrid"></div>
+    </div>
+  </section>
+
+  <!-- Service know-how / Error fixes (latest from Tech News) -->
+  <section style="padding-top:8px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="kicker" data-en="Tech News" data-my="Tech News">Tech News</p>
+          <h2 data-en="Service know-how / Error fixes" data-my="Service အသိပညာ / Error ဖြေရှင်းနည်း">Service အသိပညာ / Error ဖြေရှင်းနည်း</h2>
+          <p class="lede" data-en="Computer Service articles and step-by-step error fixes from Tech News. Tap a card to read the full article." data-my="Computer Service နဲ့ ပတ်သတ်တဲ့ ဆောင်းပါးနဲ့ Error ဖြေရှင်းနည်းတွေကို ဒီမှာပဲ လေ့လာနိုင်ပါတယ်။ Card ကို နှိပ်ရင် Tech News ထဲမှာ အပြည့်အစုံ ပွင့်ပါမယ်။">Computer Service နဲ့ ပတ်သတ်တဲ့ ဆောင်းပါးနဲ့ Error ဖြေရှင်းနည်းတွေကို ဒီမှာပဲ လေ့လာနိုင်ပါတယ်။ Card ကို နှိပ်ရင် Tech News ထဲမှာ အပြည့်အစုံ ပွင့်ပါမယ်။</p>
+        </div>
+        <a class="see-all" href="#/news"><span data-en="View all" data-my="အားလုံးကြည့်ရန်">အားလုံးကြည့်ရန်</span> →</a>
+      </div>
+      <div class="home-news-grid" id="homeNewsGrid"></div>
+      <div class="home-news-all">
+        <a class="btn btn-ghost" href="#/news"><span data-en="View all articles in Tech News" data-my="Tech News မှာ ဆောင်းပါးအားလုံး ကြည့်ရန်">Tech News မှာ ဆောင်းပါးအားလုံး ကြည့်ရန်</span> →</a>
+      </div>
     </div>
   </section>
 
@@ -3051,7 +3089,7 @@
     }).join("");
     var open = !!newsOpen[a.id];
     var bodyText = t(a.body) || t(a.summary);
-    return '<article class="news-card">' + banner
+    return '<article class="news-card" data-news-card="'+esc(a.id)+'">' + banner
       + '<div class="news-body">'
       + '<div class="news-meta"><span class="news-date">'+esc(newsDateLabel(a.date))+'</span>'
       + (isFreshNews(a.date) ? '<span class="news-new">'+(lang==="my"?"အသစ်":"NEW")+'</span>' : "")
@@ -3068,6 +3106,58 @@
       + (a.sourceUrl ? '<a class="btn btn-primary" href="'+esc(a.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'
           + (lang==="my"?"Source Link ဖွင့်ရန်":"Open source link") + ' ↗</a>' : "")
       + '</div></div></article>';
+  }
+
+  /* Home: latest Service / Error-fix articles */
+  function homeNewsCard(a){
+    var c = newsCat(a.cat);
+    var tags = (a.tags && a.tags.length) ? a.tags : [a.cat];
+    var banner = '<div class="news-banner" style="background:'+c.grad+'">'
+      + (a.image ? '<img src="'+esc(a.image)+'" alt="" loading="lazy" onerror="this.remove()" />' : "")
+      + '<img class="nb-logo" src="'+NEOTECH_LOGO+'" alt="NeoTech Computer logo" />'
+      + '<span class="nb-label">'+esc(a.bannerLabel ? t(a.bannerLabel) : t(c.name))+'</span>'
+      + '<span class="nb-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+c.icon+'</svg></span>'
+      + '</div>';
+    var tagSpans = tags.map(function(id){
+      return '<span>#'+esc(t(newsCat(id).name))+'</span>';
+    }).join("");
+    return '<a class="news-card home-news-card" href="#/news/'+esc(a.id)+'">' + banner
+      + '<div class="news-body">'
+      + '<div class="news-meta"><span class="news-date">'+esc(newsDateLabel(a.date))+'</span>'
+      + (isFreshNews(a.date) ? '<span class="news-new">'+(lang==="my"?"အသစ်":"NEW")+'</span>' : "")
+      + '</div>'
+      + '<h3>'+esc(t(a.title))+'</h3>'
+      + '<p>'+esc(t(a.summary))+'</p>'
+      + '<div class="home-news-tags">'+tagSpans+'</div>'
+      + '<span class="home-news-more">'+(lang==="my"?"အပြည့်အစုံ ဖတ်ရန်":"Read the full article")+' →</span>'
+      + '</div></a>';
+  }
+  function renderHomeNews(){
+    var grid = document.getElementById("homeNewsGrid");
+    if (!grid) return;
+    var list = allNews().filter(function(a){
+      var tags = (a.tags && a.tags.length) ? a.tags : [a.cat];
+      return tags.indexOf("error-fix") !== -1 || tags.indexOf("service") !== -1;
+    }).slice(0, 3);
+    grid.innerHTML = list.map(homeNewsCard).join("");
+  }
+  function openNewsArticle(id, scroll){
+    var found = null;
+    allNews().forEach(function(a){ if (a.id === id) found = a; });
+    if (!found){ if (scroll) window.scrollTo(0,0); return; }
+    newsFilter = "all";
+    newsQuery = "";
+    var input = document.getElementById("newsSearchInput");
+    if (input) input.value = "";
+    newsOpen[id] = true;
+    renderNews();
+    if (!scroll) return;
+    var card = document.querySelector('[data-news-card="'+id+'"]');
+    if (!card){ window.scrollTo(0,0); return; }
+    var y = card.getBoundingClientRect().top + window.pageYOffset - 92;
+    window.scrollTo({ top: Math.max(y, 0), behavior: "instant" });
+    card.classList.add("flash");
+    setTimeout(function(){ card.classList.remove("flash"); }, 2600);
   }
 
   function renderNews(){
@@ -3093,6 +3183,7 @@
       ? "သတင်း " + list.length + " ပုဒ် ပြထားပါတယ် (နောက်ဆုံးရ အရင်)"
       : "Showing " + list.length + (list.length===1 ? " article" : " articles") + " (newest first)";
     renderAdminList();
+    renderHomeNews();
     var exp = document.getElementById("naExport");
     if (exp && document.activeElement !== exp) exp.value = JSON.stringify(allNews(), null, 2);
   }
@@ -3397,7 +3488,7 @@
     if (parts[0] === "app" && parts[1] && appById(parts[1])) return {name:"app",param:parts[1]};
     if (parts[0] === "services") return {name:"services",param:null};
     if (parts[0] === "news-admin") return {name:"news",param:"admin"};
-    if (parts[0] === "news") return {name:"news",param:null};
+    if (parts[0] === "news") return {name:"news",param:parts[1] ? decodeURIComponent(parts[1]) : null};
     if (parts[0] === "contact") return {name:"contact",param:null};
     return {name:"home",param:null};
   }
@@ -3419,6 +3510,9 @@
     var showAdmin = currentRoute.name === "news" && currentRoute.param === "admin";
     if (adminPanel) adminPanel.hidden = !showAdmin;
     if (showAdmin) renderNews();
+    var newsArticleId = currentRoute.name === "news" && currentRoute.param && currentRoute.param !== "admin"
+      ? currentRoute.param : null;
+    if (newsArticleId) openNewsArticle(newsArticleId, !keepScroll);
     var title = TITLES[currentRoute.name] ? t(TITLES[currentRoute.name]) : null;
     if (currentRoute.name === "category") title = t(catById(currentRoute.param).name)+" — Software | NeoTech Computer";
     if (currentRoute.name === "app"){
@@ -3427,7 +3521,7 @@
     }
     if (title) document.title = title;
     closeMenu();
-    if (!keepScroll) window.scrollTo(0,0);
+    if (!keepScroll && !newsArticleId) window.scrollTo(0,0);
     if (showAdmin && !keepScroll && adminPanel) adminPanel.scrollIntoView({block:"start"});
   }
   window.addEventListener("hashchange", function(){ route(false); });
