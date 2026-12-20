@@ -675,6 +675,21 @@
   .admin-row button{min-height:42px;padding:8px 16px;border-radius:10px;border:1px solid #3a6ea8;background:var(--chip);color:var(--text);font-weight:800}
   .admin-row button.danger{background:linear-gradient(135deg,#e11d48,#9f1239);border-color:#fb7185}
   .admin-row button:hover{filter:brightness(1.2)}
+  /* Error-fix step diagrams (inline SVG per step) */
+  .news-steps{display:grid;gap:12px;margin-top:4px}
+  .news-steps[hidden]{display:none}
+  .news-steps-head{font-weight:800;color:#fff;font-size:1.02rem;margin:6px 0 0}
+  .news-step{display:flex;gap:14px;align-items:flex-start;background:rgba(8,38,79,.55);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .step-art{position:relative;flex:none;width:112px;border-radius:12px;overflow:hidden;background:linear-gradient(150deg,rgba(46,230,255,.22),rgba(20,156,255,.08) 55%,rgba(4,26,61,.55));border:1px solid rgba(103,199,255,.4)}
+  .step-art svg{display:block;width:100%;height:auto}
+  .step-num{position:absolute;top:6px;left:6px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--grad-primary);color:#fff;font-weight:800;font-size:.8rem;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,140,255,.5)}
+  .news-step-text{min-width:0}
+  .news-step-text h4{margin:2px 0 4px;font-size:.99rem;font-weight:800;color:#fff;line-height:1.45}
+  .news-step-text p{margin:0;color:#d9eafb;font-size:.94rem;overflow-wrap:break-word}
+  @media (max-width:480px){
+    .news-step{gap:11px;padding:12px}
+    .step-art{width:84px}
+  }
   @media (max-width:900px){ .news-grid{grid-template-columns:1fr} .admin-form{grid-template-columns:1fr} }
   @media (max-width:640px){
     .tabbar{grid-template-columns:repeat(5,1fr)}
@@ -2380,6 +2395,8 @@
 
   /* ---------- Computer Service & Tech News ---------- */
   var NEWS_CATS = [
+    { id:"error-fix", grad:"linear-gradient(120deg,#9a3412,#f97316)", icon:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
+      name:{en:"Error Fix Guides", my:"Error ဖြေရှင်းနည်း"} },
     { id:"service", grad:"linear-gradient(120deg,#0057d6,#00a6f5)", icon:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/>',
       name:{en:"Computer Service", my:"Computer Service"} },
     { id:"repair", grad:"linear-gradient(120deg,#0f766e,#14b8a6)", icon:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M9 9l2 2-2 2M13.5 13H16"/>',
@@ -2403,6 +2420,336 @@
   }
 
   var NEWS_SEED = [
+    { id:"guide-web-apps-install-chrome-edge-2026-12-20", date:"2026-12-20", cat:"tips", tags:["tips","service","software-update"],
+      bannerLabel:{en:"Web Apps · Install Guide", my:"Web Apps · Install လုပ်နည်း"},
+      title:{en:"Install Facebook, Messenger, YouTube & TikTok as apps from Chrome / Edge",
+             my:"Facebook, Messenger, YouTube, TikTok ကို Chrome / Edge ကနေ app လို install လုပ်နည်း"},
+      summary:{en:"No separate download needed: turn each website into its own app window with a desktop and taskbar icon, using Chrome's “Install page as app” or Edge's “Install this site as an app”.",
+               my:"သီးခြား download လုပ်စရာ မလိုပါ — Chrome ရဲ့ “Install page as app” ဒါမှမဟုတ် Edge ရဲ့ “Install this site as an app” နဲ့ website တစ်ခုချင်းကို desktop နဲ့ taskbar icon ပါတဲ့ app window သီးခြားအဖြစ် ပြောင်းနိုင်ပါတယ်။"},
+      body:{en:"Why do this: a web app opens in its own window without browser tabs and address bar, gets its own icon on the desktop, taskbar and Start menu, and can show notifications like a normal app. It uses far less disk space than a full desktop program and always stays up to date. This works for Facebook (facebook.com), Messenger (messenger.com), YouTube (youtube.com) and TikTok (tiktok.com) — repeat the same steps for each site.",
+            my:"ဘာကြောင့် လုပ်သင့်လဲ — Web app က browser tab နဲ့ address bar မပါဘဲ သူ့ window သီးခြားနဲ့ ပွင့်ပြီး desktop၊ taskbar နဲ့ Start menu မှာ သူ့ icon သီးခြား ရကာ ပုံမှန် app လို notification ပြနိုင်ပါတယ်။ Desktop program အပြည့်အစုံထက် disk space အများကြီး နည်းနည်းပဲ သုံးပြီး အမြဲ update ဖြစ်နေပါတယ်။ Facebook (facebook.com)၊ Messenger (messenger.com)၊ YouTube (youtube.com) နဲ့ TikTok (tiktok.com) အတွက် အလုပ်လုပ်ပါတယ် — site တစ်ခုချင်းအတွက် အဆင့်အတူတူ ထပ်လုပ်ပါ။"},
+      steps:[
+        {art:"monitor", title:{en:"Open the site and sign in first", my:"Site ကို ဖွင့်ပြီး အရင် sign in ဝင်ပါ"},
+         text:{en:"In Chrome or Edge, open the site (for example messenger.com or youtube.com) and sign in to your account. Installing while signed in means the app opens straight into your account. Do one site at a time.",
+               my:"Chrome ဒါမှမဟုတ် Edge မှာ site ကို ဖွင့်ပါ (ဥပမာ messenger.com ဒါမှမဟုတ် youtube.com)၊ သင့် account ကို sign in ဝင်ပါ။ Sign in ဝင်ထားပြီး install လုပ်ရင် app က သင့် account ထဲ တိုက်ရိုက် ပွင့်ပါမယ်။ Site တစ်ခုချင်း လုပ်ပါ။"}},
+        {art:"download", title:{en:"Chrome: ⋮ menu > Save and share > Install page as app", my:"Chrome — ⋮ menu > Save and share > Install page as app"},
+         text:{en:"In Chrome, click the ⋮ menu at the top-right, choose “Save and share”, then “Install page as app…” (older Chrome: “Cast, save and share” > “Install page as app”, or More tools > Create shortcut with “Open as window” ticked). Name it (e.g. Messenger) and click Install.",
+               my:"Chrome မှာ အပေါ်ညာဘက်က ⋮ menu ကို နှိပ်ပြီး “Save and share” ကို ရွေးကာ “Install page as app…” ကို နှိပ်ပါ (Chrome အဟောင်းမှာ “Cast, save and share” > “Install page as app” ဒါမှမဟုတ် More tools > Create shortcut မှာ “Open as window” အမှန်ခြစ်ပါ)။ နာမည်ပေးပြီး (ဥပမာ Messenger) Install ကို နှိပ်ပါ။"}},
+        {art:"gear", title:{en:"Edge: ⋯ menu > Apps > Install this site as an app", my:"Edge — ⋯ menu > Apps > Install this site as an app"},
+         text:{en:"In Microsoft Edge, click the ⋯ menu at the top-right, choose “Apps”, then “Install this site as an app”. Confirm the name and click Install. Edge then offers options such as pinning to the taskbar and creating a desktop shortcut — tick the ones you want.",
+               my:"Microsoft Edge မှာ အပေါ်ညာဘက်က ⋯ menu ကို နှိပ်ပြီး “Apps” ကို ရွေးကာ “Install this site as an app” ကို နှိပ်ပါ။ နာမည် အတည်ပြုပြီး Install ကို နှိပ်ပါ။ Edge က taskbar မှာ pin လုပ်တာနဲ့ desktop shortcut ဖန်တီးတာ စတဲ့ ရွေးချယ်စရာတွေ ပေးပါမယ် — လိုချင်တာတွေ အမှန်ခြစ်ပါ။"}},
+        {art:"check", title:{en:"Pin it to the taskbar and allow notifications", my:"Taskbar မှာ pin လုပ်ပြီး notification ခွင့်ပြုပါ"},
+         text:{en:"The new app opens in its own window. Right-click its taskbar icon and choose “Pin to taskbar” so it is always one click away. If the site asks to send notifications (Messenger/Facebook messages), click Allow — you can change this later in the app's site settings.",
+               my:"App အသစ်က သူ့ window သီးခြားနဲ့ ပွင့်လာပါမယ်။ Taskbar icon ကို right-click လုပ်ပြီး “Pin to taskbar” ကို ရွေးထားရင် အမြဲ တစ်ချက် နှိပ်ရုံနဲ့ ရပါတယ်။ Site က notification ပို့ဖို့ တောင်းရင် (Messenger/Facebook message တွေ) Allow ကို နှိပ်ပါ — နောက်မှ app ရဲ့ site settings မှာ ပြန်ပြောင်းနိုင်ပါတယ်။"}},
+        {art:"file", title:{en:"Create a desktop shortcut", my:"Desktop shortcut ဖန်တီးပါ"},
+         text:{en:"Chrome: ⋮ > Save and share > Create shortcut… (tick “Open as window” for an app-like window). Edge: after installing, open edge://apps, right-click the app and choose “Create shortcut”, or use ⋯ > More tools > Pin to taskbar. Quick trick in both browsers: drag the padlock/site icon from the address bar onto the desktop to drop a shortcut there.",
+               my:"Chrome — ⋮ > Save and share > Create shortcut… ကို လုပ်ပါ (app လို window အတွက် “Open as window” အမှန်ခြစ်ပါ)။ Edge — install ပြီးရင် edge://apps ကို ဖွင့်ပြီး app ကို right-click လုပ်ကာ “Create shortcut” ကို ရွေးပါ၊ ဒါမှမဟုတ် ⋯ > More tools > Pin to taskbar ကို သုံးပါ။ Browser နှစ်ခုလုံးမှာ မြန်တဲ့နည်း — address bar က padlock/site icon ကို desktop ပေါ် ဆွဲချလိုက်ရင် shortcut ကျလာပါမယ်။"}},
+        {art:"wifi", title:{en:"On a phone, and removing a web app", my:"ဖုန်းမှာ လုပ်နည်း၊ web app ဖြုတ်နည်း"},
+         text:{en:"Phone: open the site in Chrome, tap ⋮ > Add to Home screen (or Install app) — it gets an icon like a normal app. To remove a web app on PC: Chrome — open chrome://apps, right-click the app > Remove from Chrome; Edge — edge://apps, right-click > Uninstall. Your account and data on the website are not deleted. Want NeoTech Computer to set these up for you? Call 09692887691.",
+               my:"ဖုန်း — site ကို Chrome မှာ ဖွင့်ပြီး ⋮ > Add to Home screen (ဒါမှမဟုတ် Install app) ကို နှိပ်ပါ၊ ပုံမှန် app လို icon ရပါမယ်။ PC မှာ web app ဖြုတ်ရန် — Chrome မှာ chrome://apps ဖွင့်ပြီး app ကို right-click > Remove from Chrome၊ Edge မှာ edge://apps ဖွင့်ပြီး right-click > Uninstall လုပ်ပါ။ Website ပေါ်က သင့် account နဲ့ data မပျက်ပါ။ NeoTech Computer က setup လုပ်ပေးစေချင်ရင် 09692887691 ကို ဖုန်းခေါ်ပါ။"}}
+      ],
+      image:"", sourceName:"NeoTech Computer", sourceUrl:"" },
+
+    { id:"error-automatic-repair-loop-2026-12-20", date:"2026-12-20", cat:"error-fix", tags:["error-fix","windows","repair"],
+      bannerLabel:{en:"Error Fix · Automatic Repair Loop", my:"Error ဖြေရှင်းနည်း · Automatic Repair Loop"},
+      title:{en:"Windows won't start — Automatic Repair loop fix",
+             my:"Windows မပွင့်ဘဲ Automatic Repair loop ဖြစ်နေရင် ဖြေရှင်းနည်း"},
+      summary:{en:"The PC keeps showing “Preparing Automatic Repair” and never reaches the desktop. Work through Startup Repair, System Restore and boot-file repair from the recovery screen, in this order.",
+               my:"“Preparing Automatic Repair” ပဲ ထပ်ခါထပ်ခါ ပြပြီး desktop ကို မရောက်တဲ့ ပြဿနာပါ။ Recovery screen ကနေ Startup Repair၊ System Restore နဲ့ boot file ပြင်တာကို ဒီအစဉ်အတိုင်း လုပ်ပါ။"},
+      body:{en:"Cause: Windows cannot load its own startup files. The usual reasons are corrupted system files, a Windows update that failed halfway, disk errors on the system drive, or a damaged Boot Configuration Data (BCD). The loop itself is Windows trying — and failing — to repair that damage automatically.",
+            my:"အကြောင်းရင်း — Windows က သူ့ရဲ့ startup file တွေကို load မလုပ်နိုင်တာပါ။ ပုံမှန် အကြောင်းရင်းတွေက system file ပျက်တာ၊ Windows update တစ်ဝက်တစ်ပျက် ပျက်သွားတာ၊ system drive မှာ disk error ရှိတာ ဒါမှမဟုတ် Boot Configuration Data (BCD) ပျက်တာပါ။ Loop ဖြစ်နေတာကိုက Windows က အဲဒီ ပျက်စီးမှုကို အလိုအလျောက် ပြင်ဖို့ ကြိုးစားပြီး မရဖြစ်နေတာပါ။"},
+      steps:[
+        {art:"power", title:{en:"Open the recovery screen (WinRE)", my:"Recovery screen (WinRE) ဖွင့်ပါ"},
+         text:{en:"If you only see the Automatic Repair screen, click Advanced options. If Windows does not even reach it, hold the power button to force shutdown during startup, repeat 3 times, and Windows opens “Choose an option” — go to Troubleshoot > Advanced options.",
+               my:"Automatic Repair screen ပဲ မြင်ရရင် Advanced options ကို နှိပ်ပါ။ အဲဒီအထိတောင် မရောက်ရင် စက်တက်နေတုန်း power button ဖိထားပြီး အတင်းပိတ်ပါ၊ ၃ ကြိမ် ထပ်လုပ်ရင် “Choose an option” ပွင့်လာပါမယ် — Troubleshoot > Advanced options ကို သွားပါ။"}},
+        {art:"wrench", title:{en:"Run Startup Repair", my:"Startup Repair run ပါ"},
+         text:{en:"In Advanced options choose Startup Repair and let it finish without interrupting. It checks the boot files and registry automatically. If it reports it could not repair the PC, continue to the next step instead of repeating it.",
+               my:"Advanced options ထဲက Startup Repair ကို ရွေးပြီး မနှောင့်ယှက်ဘဲ ပြီးအောင် စောင့်ပါ။ Boot file နဲ့ registry ကို အလိုအလျောက် စစ်ပေးပါတယ်။ “couldn't repair your PC” လို့ ပြရင် ထပ်မလုပ်ဘဲ နောက်အဆင့်ကို ဆက်သွားပါ။"}},
+        {art:"restore", title:{en:"Use System Restore", my:"System Restore သုံးပါ"},
+         text:{en:"Advanced options > System Restore. Pick a restore point dated before the problem started and confirm. Your personal files are not deleted; only system files, drivers and settings go back to that date.",
+               my:"Advanced options > System Restore ကို သွားပါ။ ပြဿနာ မစခင်က ရက်စွဲနဲ့ restore point ကို ရွေးပြီး အတည်ပြုပါ။ ကိုယ်ပိုင် file တွေ မပျက်ပါ — system file၊ driver နဲ့ setting တွေပဲ အဲဒီရက်ကို ပြန်သွားပါတယ်။"}},
+        {art:"trash", title:{en:"Uninstall the latest update", my:"နောက်ဆုံး update ကို ဖြုတ်ပါ"},
+         text:{en:"If the loop started right after an update: Advanced options > Uninstall Updates > Uninstall latest quality update. Restart and check. If needed, repeat with the latest feature update.",
+               my:"Update ပြီးပြီးချင်း loop စဖြစ်တာဆိုရင် Advanced options > Uninstall Updates > Uninstall latest quality update ကို လုပ်ပါ။ Restart လုပ်ပြီး စစ်ပါ။ လိုအပ်ရင် latest feature update ကိုလည်း အဲဒီလိုပဲ ဖြုတ်ပါ။"}},
+        {art:"terminal", title:{en:"Repair disk and boot files by command", my:"Command နဲ့ disk နဲ့ boot file ပြင်ပါ"},
+         text:{en:"Advanced options > Command Prompt. Run: chkdsk C: /f  then  bootrec /fixmbr ,  bootrec /fixboot  and  bootrec /rebuildbcd . Note: in recovery the Windows drive letter may not be C: — type dir C: and dir D: to find the drive that contains the Windows folder.",
+               my:"Advanced options > Command Prompt ကို ဖွင့်ပါ။ chkdsk C: /f ကို run ပါ၊ ပြီးရင် bootrec /fixmbr ၊ bootrec /fixboot နဲ့ bootrec /rebuildbcd ကို run ပါ။ သတိပြုရန် — recovery ထဲမှာ Windows drive letter က C: မဟုတ်နိုင်ပါ။ dir C: နဲ့ dir D: ရိုက်ပြီး Windows folder ရှိတဲ့ drive ကို ရှာပါ။"}},
+        {art:"disk", title:{en:"If it still loops, check the drive", my:"ဆက်ပြီး loop ဖြစ်နေရင် drive ကို စစ်ပါ"},
+         text:{en:"A failing SSD/HDD causes this loop again and again. Back up your files first (from the recovery screen or by connecting the drive to another PC), test drive health, and replace the drive if it is failing. Bring it to NeoTech Computer before reinstalling Windows over a dying drive — your data comes first.",
+               my:"SSD/HDD ပျက်လုနီး ဖြစ်နေတာက ဒီ loop ကို ထပ်ခါထပ်ခါ ဖြစ်စေပါတယ်။ File တွေကို အရင် backup လုပ်ပါ (recovery screen ကနေ ဒါမှမဟုတ် drive ကို အခြား PC နဲ့ ချိတ်ပြီး)၊ drive ကျန်းမာရေး စမ်းပြီး ပျက်နေရင် လဲပါ။ ပျက်လုနီး drive ပေါ်မှာ Windows ပြန်မတင်ခင် NeoTech Computer ကို ယူလာပါ — data က အရင်ဆုံးပါ။"}}
+      ],
+      image:"", sourceName:"NeoTech Computer", sourceUrl:"" },
+
+    { id:"error-no-bootable-device-2026-12-20", date:"2026-12-20", cat:"error-fix", tags:["error-fix","repair","driver"],
+      bannerLabel:{en:"Error Fix · No Bootable Device", my:"Error ဖြေရှင်းနည်း · No Bootable Device"},
+      title:{en:"“No bootable device” error — how to fix it",
+             my:"“No bootable device” error ဖြေရှင်းနည်း"},
+      summary:{en:"The BIOS cannot find a drive to start Windows from. Check for stray USB sticks, the boot order and UEFI mode first — then whether the SSD/HDD itself is still detected.",
+               my:"BIOS က Windows စတင်ဖို့ drive ကို မတွေ့တာပါ။ USB stick ကျန်နေတာ၊ boot order နဲ့ UEFI mode ကို အရင် စစ်ပါ — ပြီးမှ SSD/HDD ကိုယ်တိုင် detect ဖြစ်သေးလား စစ်ပါ။"},
+      body:{en:"Cause: the firmware looks for a bootable drive and finds none. Common reasons: a USB stick or external drive left plugged in, the boot order changed, UEFI/Legacy mode switched, a loose SATA/NVMe connection, or the SSD/HDD itself has failed.",
+            my:"အကြောင်းရင်း — Firmware က boot လုပ်လို့ရတဲ့ drive ကို ရှာပြီး မတွေ့တာပါ။ အဖြစ်များတဲ့ အကြောင်းရင်းတွေက USB stick ဒါမှမဟုတ် external drive ထိုးထားမိတာ၊ boot order ပြောင်းသွားတာ၊ UEFI/Legacy mode ပြောင်းမိတာ၊ SATA/NVMe connection လှုပ်နေတာ ဒါမှမဟုတ် SSD/HDD ကိုယ်တိုင် ပျက်သွားတာပါ။"},
+      steps:[
+        {art:"usb", title:{en:"Remove USB sticks and discs", my:"USB stick နဲ့ disc တွေ ဖြုတ်ပါ"},
+         text:{en:"Unplug every USB stick, external hard drive, SD card and remove any DVD. Restart. Many “no bootable device” cases are simply the PC trying to boot from a forgotten USB stick first.",
+               my:"USB stick၊ external hard drive၊ SD card အားလုံး ဖြုတ်ပြီး DVD ရှိရင် ထုတ်ပါ။ Restart လုပ်ပါ။ “No bootable device” အများစုက မေ့ထားတဲ့ USB stick ကနေ အရင် boot လုပ်ဖို့ ကြိုးစားနေတာပဲ ဖြစ်ပါတယ်။"}},
+        {art:"chip", title:{en:"Enter BIOS and check the drive is detected", my:"BIOS ဝင်ပြီး drive detect ဖြစ်လား စစ်ပါ"},
+         text:{en:"Restart and tap the BIOS key shown on screen (usually F2, F10, F12 or Del). In the Main/Storage page, confirm your SSD/HDD model name is listed. If it is listed, the drive is alive — continue. If “None/Not detected”, jump to the connection step.",
+               my:"Restart လုပ်ပြီး screen မှာ ပြတဲ့ BIOS key ကို နှိပ်ပါ (ပုံမှန်အားဖြင့် F2၊ F10၊ F12 ဒါမှမဟုတ် Del)။ Main/Storage page မှာ သင့် SSD/HDD model နာမည် ပါလား အတည်ပြုပါ။ ပါနေရင် drive အသက်ရှင်နေပါတယ် — ဆက်လုပ်ပါ။ “None/Not detected” ဆိုရင် connection အဆင့်ကို သွားပါ။"}},
+        {art:"gear", title:{en:"Fix boot order and UEFI mode", my:"Boot order နဲ့ UEFI mode ပြင်ပါ"},
+         text:{en:"In the Boot page set “Windows Boot Manager” (or your SSD) first. Set Boot Mode to UEFI if Windows was installed in UEFI (most Windows 10/11 PCs), and keep Secure Boot on. Save with F10 and restart.",
+               my:"Boot page မှာ “Windows Boot Manager” (ဒါမှမဟုတ် သင့် SSD) ကို ပထမ ထားပါ။ Windows ကို UEFI နဲ့ တင်ထားတာဆိုရင် (Windows 10/11 PC အများစု) Boot Mode ကို UEFI ထားပြီး Secure Boot ဖွင့်ထားပါ။ F10 နဲ့ save လုပ်ပြီး restart လုပ်ပါ။"}},
+        {art:"plug", title:{en:"Reseat the drive connection", my:"Drive connection ပြန်ထိုင်အောင် တပ်ပါ"},
+         text:{en:"Power off, unplug AC and remove the battery if possible. Open the cover and reseat the SSD/HDD: for M.2, unscrew, pull out at an angle, push back firmly; for 2.5-inch SATA, unplug and replug both data and power cables. A knocked-loose drive is very common after moving a laptop.",
+               my:"စက်ပိတ်၊ AC ဖြုတ်၊ battery ဖြုတ်နိုင်ရင် ဖြုတ်ပါ။ အဖုံး ဖွင့်ပြီး SSD/HDD ကို ပြန်ထိုင်အောင် တပ်ပါ — M.2 ဆိုရင် screw ဖြုတ်၊ စောင်းပြီး ဆွဲထုတ်၊ ခိုင်ခိုင် ပြန်ထိုးထည့်ပါ။ 2.5-inch SATA ဆိုရင် data နဲ့ power cable နှစ်ခုလုံး ဖြုတ်ပြီး ပြန်ထိုးပါ။ Laptop ရွှေ့ပြီးနောက် drive လှုပ်သွားတာ အဖြစ်များပါတယ်။"}},
+        {art:"disk", title:{en:"Test the drive in another PC", my:"Drive ကို အခြား PC မှာ စမ်းပါ"},
+         text:{en:"If BIOS still does not detect it, connect the drive to another computer with a USB enclosure/adapter. If it appears there, copy your files immediately, then check its health. If it appears nowhere, the drive has failed and needs replacing.",
+               my:"BIOS က ဆက်ပြီး detect မလုပ်ရင် drive ကို USB enclosure/adapter နဲ့ အခြား computer မှာ ချိတ်ပါ။ အဲဒီမှာ ပေါ်လာရင် file တွေကို ချက်ချင်း ကူးပြီး ကျန်းမာရေး စစ်ပါ။ ဘယ်မှာမှ မပေါ်ရင် drive ပျက်သွားပြီး လဲရပါမယ်။"}},
+        {art:"wrench", title:{en:"Rebuild the bootloader if the drive is healthy", my:"Drive ကောင်းနေရင် bootloader ပြန်ဆောက်ပါ"},
+         text:{en:"Drive detected but still no boot? Boot from a Windows installation USB > Repair your computer > Troubleshoot > Advanced options > Startup Repair, or Command Prompt: bootrec /rebuildbcd. If unsure, NeoTech Computer can recover your data and rebuild the boot files safely.",
+               my:"Drive detect ဖြစ်ပြီး boot မတက်သေးဘူးလား? Windows installation USB ကနေ boot လုပ်ပါ > Repair your computer > Troubleshoot > Advanced options > Startup Repair ကို run ပါ၊ ဒါမှမဟုတ် Command Prompt မှာ bootrec /rebuildbcd ရိုက်ပါ။ မသေချာရင် NeoTech Computer က data ကို ကယ်ပြီး boot file တွေ လုံခြုံစွာ ပြန်ဆောက်ပေးနိုင်ပါတယ်။"}}
+      ],
+      image:"", sourceName:"NeoTech Computer", sourceUrl:"" },
+
+    { id:"error-bsod-0x0000007b-2026-12-20", date:"2026-12-20", cat:"error-fix", tags:["error-fix","windows","repair"],
+      bannerLabel:{en:"Error Fix · Blue Screen 0x0000007B", my:"Error ဖြေရှင်းနည်း · Blue Screen 0x0000007B"},
+      title:{en:"Blue Screen 0x0000007B / INACCESSIBLE_BOOT_DEVICE fix",
+             my:"Blue Screen 0x0000007B / INACCESSIBLE_BOOT_DEVICE ဖြေရှင်းနည်း"},
+      summary:{en:"Windows starts loading, then loses access to its own boot drive. Usually a storage-controller mode change (AHCI/RAID), a storage driver problem, or a failing disk.",
+               my:"Windows စတင် load လုပ်ပြီးမှ သူ့ရဲ့ boot drive ကို ဆက်သွယ်မှု ပြတ်သွားတာပါ။ ပုံမှန်အားဖြင့် storage-controller mode ပြောင်းမိတာ (AHCI/RAID)၊ storage driver ပြဿနာ ဒါမှမဟုတ် disk ပျက်လုနီး ဖြစ်နေတာပါ။"},
+      body:{en:"Cause: during startup Windows cannot talk to the drive it is booting from. The classic trigger is changing the SATA mode in BIOS (AHCI ↔ RAID ↔ IDE) after Windows was installed, or moving/cloning the drive to a different motherboard. Failing disks and corrupted storage drivers cause the same stop code.",
+            my:"အကြောင်းရင်း — စတင်နေတုန်း Windows က သူ boot လုပ်နေတဲ့ drive နဲ့ ဆက်သွယ်လို့ မရတာပါ။ အဖြစ်အများဆုံး အကြောင်းက Windows တင်ပြီးနောက် BIOS မှာ SATA mode ပြောင်းမိတာ (AHCI ↔ RAID ↔ IDE) ဒါမှမဟုတ် drive ကို motherboard အခြားတစ်ခုဆီ ရွှေ့/clone လုပ်တာပါ။ Disk ပျက်လုနီးနဲ့ storage driver ပျက်တာကလည်း ဒီ stop code ကိုပဲ ဖြစ်စေပါတယ်။"},
+      steps:[
+        {art:"chip", title:{en:"Undo any BIOS storage-mode change", my:"BIOS storage-mode ပြောင်းမိတာ ပြန်ဖျက်ပါ"},
+         text:{en:"If you (or a BIOS reset / dead CMOS battery) changed settings recently, enter BIOS and set SATA Mode back to what it was when Windows was installed — AHCI for most PCs. Save (F10) and restart. This alone fixes most 0x7B cases.",
+               my:"မကြာသေးခင်က setting ပြောင်းမိတာ (ဒါမှမဟုတ် BIOS reset / CMOS battery သေတာ) ရှိရင် BIOS ဝင်ပြီး SATA Mode ကို Windows တင်တုန်းက ရှိခဲ့တဲ့အတိုင်း ပြန်ထားပါ — PC အများစုမှာ AHCI ပါ။ Save (F10) လုပ်ပြီး restart လုပ်ပါ။ ဒါတစ်ခုတည်းနဲ့ 0x7B အများစု ပျောက်ပါတယ်။"}},
+        {art:"shield", title:{en:"Try Safe Mode", my:"Safe Mode စမ်းပါ"},
+         text:{en:"Force shutdown during startup 3 times to open recovery, then Troubleshoot > Advanced options > Startup Settings > Restart > press 4 (Safe Mode). If Safe Mode loads, the disk is readable and a driver is the problem — continue inside Windows.",
+               my:"စတင်နေတုန်း အတင်းပိတ်တာ ၃ ကြိမ်လုပ်ပြီး recovery ဖွင့်ပါ၊ ပြီးရင် Troubleshoot > Advanced options > Startup Settings > Restart > 4 နှိပ်ပါ (Safe Mode)။ Safe Mode တက်လာရင် disk ဖတ်လို့ရပြီး driver က ပြဿနာပါ — Windows ထဲကနေ ဆက်လုပ်ပါ။"}},
+        {art:"restore", title:{en:"System Restore to before the crash", my:"Crash မဖြစ်ခင်ကို System Restore လုပ်ပါ"},
+         text:{en:"From recovery: Troubleshoot > Advanced options > System Restore, and choose a point before the blue screens began. This rolls back the storage driver and registry changes that trigger 0x7B.",
+               my:"Recovery ကနေ Troubleshoot > Advanced options > System Restore ကို သွားပြီး blue screen မစခင်က restore point ကို ရွေးပါ။ ဒါက 0x7B ဖြစ်စေတဲ့ storage driver နဲ့ registry ပြောင်းလဲမှုတွေကို ပြန်ဖျက်ပေးပါတယ်။"}},
+        {art:"plug", title:{en:"Check the drive cable and seating", my:"Drive cable နဲ့ ထိုင်နေပုံ စစ်ပါ"},
+         text:{en:"Power off and reseat the SSD/HDD and its SATA cable (try a different SATA port/cable on desktops). A marginal connection can pass BIOS detection yet drop out the moment Windows loads its driver.",
+               my:"စက်ပိတ်ပြီး SSD/HDD နဲ့ သူ့ SATA cable ကို ပြန်ထိုင်အောင် တပ်ပါ (desktop မှာ SATA port/cable အခြားတစ်ခု စမ်းပါ)။ Connection အားနည်းနေရင် BIOS detect ဖြစ်ပေမယ့် Windows က driver load လုပ်တာနဲ့ ပြတ်သွားနိုင်ပါတယ်။"}},
+        {art:"download", title:{en:"Install the maker's storage/chipset driver", my:"ထုတ်လုပ်သူရဲ့ storage/chipset driver တင်ပါ"},
+         text:{en:"Once Windows loads (Safe Mode or normally), install the chipset and storage (IRST/AHCI) driver from the laptop/motherboard maker's support page for your exact model — not from driver-updater tools. Then restart normally.",
+               my:"Windows တက်လာပြီဆိုရင် (Safe Mode ဒါမှမဟုတ် ပုံမှန်) chipset နဲ့ storage (IRST/AHCI) driver ကို သင့် model အတိအကျအတွက် laptop/motherboard ထုတ်လုပ်သူရဲ့ support page ကနေ တင်ပါ — driver-updater tool တွေကနေ မတင်ပါနဲ့။ ပြီးရင် ပုံမှန် restart လုပ်ပါ။"}},
+        {art:"disk", title:{en:"Check disk health — and back up", my:"Disk ကျန်းမာရေး စစ်ပြီး backup လုပ်ပါ"},
+         text:{en:"Run CrystalDiskInfo: Caution/Bad health or reallocated sectors mean the drive is dying — copy your files now and replace it. Also run chkdsk C: /f in an administrator Command Prompt. If the drive was moved to a new motherboard and nothing works, Windows may need a clean install; NeoTech Computer can migrate your data first.",
+               my:"CrystalDiskInfo run ပါ — Caution/Bad health ဒါမှမဟုတ် reallocated sector ရှိရင် drive ပျက်လုနီးပါ၊ file တွေကို အခုပဲ ကူးပြီး လဲပါ။ Administrator Command Prompt မှာ chkdsk C: /f ကိုလည်း run ပါ။ Drive ကို motherboard အသစ်ဆီ ရွှေ့ထားပြီး ဘာမှ မထူးရင် Windows clean install လိုနိုင်ပါတယ် — NeoTech Computer က data ကို အရင် ရွှေ့ပေးနိုင်ပါတယ်။"}}
+      ],
+      image:"", sourceName:"NeoTech Computer", sourceUrl:"" },
+
+    { id:"error-windows-update-0x80070002-2026-12-20", date:"2026-12-20", cat:"error-fix", tags:["error-fix","windows","software-update"],
+      bannerLabel:{en:"Error Fix · Update 0x80070002", my:"Error ဖြေရှင်းနည်း · Update 0x80070002"},
+      title:{en:"Windows Update error 0x80070002 — how to fix it",
+             my:"Windows Update error 0x80070002 ဖြေရှင်းနည်း"},
+      summary:{en:"“Some update files are missing or have problems.” Clear the update cache, repair system files, and if needed install the update manually from Microsoft's catalog.",
+               my:"“Some update files are missing or have problems” ဆိုတဲ့ error ပါ။ Update cache ရှင်းတာ၊ system file ပြင်တာလုပ်ပြီး လိုအပ်ရင် Microsoft catalog ကနေ update ကို ကိုယ်တိုင် တင်ပါ။"},
+      body:{en:"Cause: Windows Update cannot find a file it expects — its download cache (SoftwareDistribution) is corrupted, a previous update was interrupted, or system files are damaged. Wrong date/time and a nearly full system drive produce the same error.",
+            my:"အကြောင်းရင်း — Windows Update က သူ မျှော်လင့်ထားတဲ့ file ကို မတွေ့တာပါ။ Download cache (SoftwareDistribution) ပျက်နေတာ၊ အရင် update တစ်ဝက်မှာ ပြတ်သွားတာ ဒါမှမဟုတ် system file ပျက်နေတာပါ။ ရက်စွဲ/အချိန် မှားနေတာနဲ့ system drive ပြည့်လုနီး ဖြစ်နေတာကလည်း ဒီ error ကိုပဲ ဖြစ်စေပါတယ်။"},
+      steps:[
+        {art:"clock", title:{en:"Check date, time and free space", my:"ရက်စွဲ၊ အချိန်နဲ့ free space စစ်ပါ"},
+         text:{en:"Settings > Time & language > Date & time: turn on “Set time automatically”. Then check drive C: has at least 20GB free. Restart the PC once and try Windows Update again — this fixes more cases than people expect.",
+               my:"Settings > Time & language > Date & time မှာ “Set time automatically” ကို ဖွင့်ပါ။ ပြီးရင် drive C: မှာ အနည်းဆုံး 20GB free ရှိလား စစ်ပါ။ PC ကို တစ်ကြိမ် restart လုပ်ပြီး Windows Update ကို ထပ်စမ်းပါ — ထင်တာထက် ပိုများတဲ့ case တွေကို ဒါက ပြင်ပေးပါတယ်။"}},
+        {art:"wrench", title:{en:"Run the Windows Update troubleshooter", my:"Windows Update troubleshooter run ပါ"},
+         text:{en:"Settings > System > Troubleshoot > Other troubleshooters > Windows Update > Run. Let it finish and apply any fix it offers, then check for updates again.",
+               my:"Settings > System > Troubleshoot > Other troubleshooters > Windows Update > Run ကို လုပ်ပါ။ ပြီးအောင် စောင့်ပြီး သူ ပေးတဲ့ fix ကို apply လုပ်ကာ update ထပ်စစ်ပါ။"}},
+        {art:"trash", title:{en:"Clear the update cache", my:"Update cache ရှင်းပါ"},
+         text:{en:"Open Command Prompt as administrator and run, one by one: net stop wuauserv , net stop bits , net stop cryptsvc . Rename the folders: ren C:\\Windows\\SoftwareDistribution SoftwareDistribution.old and ren C:\\Windows\\System32\\catroot2 catroot2.old . Then: net start wuauserv , net start bits , net start cryptsvc . Windows rebuilds a clean cache.",
+               my:"Command Prompt ကို administrator အဖြစ် ဖွင့်ပြီး တစ်ခုချင်း run ပါ — net stop wuauserv ၊ net stop bits ၊ net stop cryptsvc ။ Folder တွေ နာမည်ပြောင်းပါ — ren C:\\Windows\\SoftwareDistribution SoftwareDistribution.old နဲ့ ren C:\\Windows\\System32\\catroot2 catroot2.old ။ ပြီးရင် net start wuauserv ၊ net start bits ၊ net start cryptsvc ကို run ပါ။ Windows က cache အသန့် ပြန်ဆောက်ပါမယ်။"}},
+        {art:"terminal", title:{en:"Repair system files (DISM + SFC)", my:"System file ပြင်ပါ (DISM + SFC)"},
+         text:{en:"In the same administrator Command Prompt run: DISM /Online /Cleanup-Image /RestoreHealth — wait for 100% — then sfc /scannow. Restart and try the update again.",
+               my:"Administrator Command Prompt မှာပဲ DISM /Online /Cleanup-Image /RestoreHealth ကို run ပြီး 100% ပြီးအောင် စောင့်ပါ၊ ပြီးရင် sfc /scannow ကို run ပါ။ Restart လုပ်ပြီး update ကို ထပ်စမ်းပါ။"}},
+        {art:"download", title:{en:"Install the update manually (KB file)", my:"Update ကို ကိုယ်တိုင် တင်ပါ (KB file)"},
+         text:{en:"Note the KB number that fails (e.g. KB5034441), search that KB in the Microsoft Update Catalog, download the file matching your Windows version and architecture (x64), and run it. Manual installation bypasses the broken download path.",
+               my:"ပျက်နေတဲ့ KB နံပါတ်ကို မှတ်ပါ (ဥပမာ KB5034441)၊ Microsoft Update Catalog မှာ အဲဒီ KB ကို ရှာပြီး သင့် Windows version နဲ့ architecture (x64) ကိုက်တဲ့ file ကို download လုပ်ကာ run ပါ။ ကိုယ်တိုင် တင်တာက ပျက်နေတဲ့ download လမ်းကြောင်းကို ကျော်သွားပါတယ်။"}},
+        {art:"check", title:{en:"Still failing? Check disk and malware", my:"ဆက်ပျက်နေသေးလား? Disk နဲ့ malware စစ်ပါ"},
+         text:{en:"Run a full Windows Security scan and check drive health with CrystalDiskInfo. Update errors that survive every step often mean a dying system drive. NeoTech Computer can test the drive and finish the update safely without losing your files.",
+               my:"Windows Security full scan run ပြီး CrystalDiskInfo နဲ့ drive ကျန်းမာရေး စစ်ပါ။ အဆင့်တိုင်း လုပ်ပြီးလည်း ကျန်နေတဲ့ update error တွေက system drive ပျက်လုနီး ဖြစ်နေတာကို ဆိုလိုတာ များပါတယ်။ NeoTech Computer က drive ကို စမ်းသပ်ပြီး file မပျောက်အောင် update ကို လုံခြုံစွာ ပြီးအောင် လုပ်ပေးနိုင်ပါတယ်။"}}
+      ],
+      image:"", sourceName:"NeoTech Computer", sourceUrl:"" },
+
+    { id:"error-printer-offline-2026-12-20", date:"2026-12-20", cat:"error-fix", tags:["error-fix","service","tips"],
+      bannerLabel:{en:"Error Fix · Printer Offline", my:"Error ဖြေရှင်းနည်း · Printer Offline"},
+      title:{en:"Printer shows “Offline” / won't print — fix steps",
+             my:"Printer offline ပြပြီး မထွက်ရင် ဖြေရှင်းနည်း"},
+      summary:{en:"The printer is fine but Windows thinks it is gone. Check power and network, clear the stuck queue, restart the Print Spooler, and re-add the printer if its address changed.",
+               my:"Printer ကောင်းနေပေမယ့် Windows က ပျောက်သွားတယ်လို့ ထင်နေတာပါ။ Power နဲ့ network စစ်တာ၊ ပိတ်မိနေတဲ့ queue ရှင်းတာ၊ Print Spooler restart လုပ်တာနဲ့ လိပ်စာ ပြောင်းသွားရင် printer ကို ပြန်ထည့်တာ လုပ်ပါ။"},
+      body:{en:"Cause: Windows lost contact with the printer — it went to sleep, its Wi-Fi/IP address changed after a router restart, the print queue is jammed with a failed job, or the Print Spooler service stopped. The printer itself is usually healthy.",
+            my:"အကြောင်းရင်း — Windows က printer နဲ့ ဆက်သွယ်မှု ပြတ်သွားတာပါ။ Printer အိပ်ပျော်သွားတာ၊ router restart ပြီးနောက် Wi-Fi/IP လိပ်စာ ပြောင်းသွားတာ၊ print queue မှာ ပျက်နေတဲ့ job ပိတ်မိနေတာ ဒါမှမဟုတ် Print Spooler service ရပ်သွားတာပါ။ Printer ကိုယ်တိုင်ကတော့ ပုံမှန်အားဖြင့် ကောင်းနေပါတယ်။"},
+      steps:[
+        {art:"printer", title:{en:"Check the printer itself first", my:"Printer ကိုယ်တိုင်ကို အရင် စစ်ပါ"},
+         text:{en:"Is it powered on, with paper and no error light? Print a test/config page from the printer's own buttons or menu — if that works, the printer is healthy and the problem is on the PC side. For Wi-Fi printers, confirm it is connected to the same Wi-Fi network as the PC.",
+               my:"Power ပွင့်နေလား၊ စာရွက်ရှိလား၊ error မီး လင်းနေလား စစ်ပါ။ Printer ရဲ့ button/menu ကနေ test/config page ထုတ်ကြည့်ပါ — ရရင် printer ကောင်းနေပြီး ပြဿနာက PC ဘက်မှာပါ။ Wi-Fi printer ဆိုရင် PC နဲ့ Wi-Fi network အတူတူမှာ ချိတ်ထားကြောင်း အတည်ပြုပါ။"}},
+        {art:"plug", title:{en:"Restart printer, router and PC", my:"Printer၊ router နဲ့ PC ကို restart လုပ်ပါ"},
+         text:{en:"Turn the printer off, wait 30 seconds, turn it on and let it fully connect to Wi-Fi. Restart the PC too. This clears sleep-state and address confusion in most home setups.",
+               my:"Printer ကို ပိတ်၊ ၃၀ စက္ကန့် စောင့်ပြီး ပြန်ဖွင့်ကာ Wi-Fi နဲ့ အပြည့်အစုံ ချိတ်မိအောင် စောင့်ပါ။ PC ကိုလည်း restart လုပ်ပါ။ ဒါက အိမ်သုံး setup အများစုမှာ sleep-state နဲ့ လိပ်စာ ရှုပ်ထွေးမှုကို ရှင်းပေးပါတယ်။"}},
+        {art:"gear", title:{en:"Uncheck “Use Printer Offline” and set default", my:"“Use Printer Offline” ကို ဖြုတ်ပြီး default သတ်မှတ်ပါ"},
+         text:{en:"Settings > Bluetooth & devices > Printers & scanners > your printer. Make it the default printer. In the print queue window (Open print queue), open the Printer menu and make sure “Use Printer Offline” and “Pause Printing” are both unchecked.",
+               my:"Settings > Bluetooth & devices > Printers & scanners > သင့် printer ကို သွားပါ။ Default printer အဖြစ် သတ်မှတ်ပါ။ Print queue window (Open print queue) ထဲမှာ Printer menu ကို ဖွင့်ပြီး “Use Printer Offline” နဲ့ “Pause Printing” နှစ်ခုလုံး အမှန်မခြစ်ထားကြောင်း သေချာပါစေ။"}},
+        {art:"trash", title:{en:"Clear the stuck print queue", my:"ပိတ်မိနေတဲ့ print queue ရှင်းပါ"},
+         text:{en:"In the print queue, cancel all documents. If a job will not delete, press Win+R, type services.msc, restart the “Print Spooler” service, then clear the queue again. One corrupted job blocks everything behind it.",
+               my:"Print queue ထဲမှာ document အားလုံးကို cancel လုပ်ပါ။ Job တစ်ခု ဖျက်လို့ မရရင် Win+R နှိပ်ပြီး services.msc ရိုက်ကာ “Print Spooler” service ကို restart လုပ်ပြီး queue ကို ထပ်ရှင်းပါ။ ပျက်နေတဲ့ job တစ်ခုက နောက်က အားလုံးကို ပိတ်ထားပါတယ်။"}},
+        {art:"restart", title:{en:"Remove and re-add the printer", my:"Printer ကို ဖြုတ်ပြီး ပြန်ထည့်ပါ"},
+         text:{en:"Settings > Printers & scanners > your printer > Remove. Then Add device and let Windows find it again. This is the fix when the printer's IP address changed — Windows was still printing to the old address. Tip: reserve the printer's IP in the router to stop this recurring.",
+               my:"Settings > Printers & scanners > သင့် printer > Remove ကို လုပ်ပါ။ ပြီးရင် Add device နှိပ်ပြီး Windows ကို ပြန်ရှာခိုင်းပါ။ Printer ရဲ့ IP လိပ်စာ ပြောင်းသွားတဲ့အခါ ဒါက အဖြေပါ — Windows က လိပ်စာအဟောင်းဆီ ဆက်ပို့နေခဲ့တာပါ။ အကြံပြုချက် — ဒါ ထပ်မဖြစ်အောင် router မှာ printer ရဲ့ IP ကို reserve လုပ်ထားပါ။"}},
+        {art:"download", title:{en:"Reinstall the maker's driver", my:"ထုတ်လုပ်သူရဲ့ driver ပြန်တင်ပါ"},
+         text:{en:"If it still shows offline, download the full driver package for your exact model from the printer maker's website (Canon/Epson/HP/Brother), uninstall the old printer software, restart, and install the fresh package. Avoid “driver updater” sites. Still stuck? NeoTech Computer sets up printers on Wi-Fi and USB, including sharing between PCs.",
+               my:"Offline ဆက်ပြနေသေးရင် သင့် model အတိအကျအတွက် full driver package ကို printer ထုတ်လုပ်သူရဲ့ website (Canon/Epson/HP/Brother) ကနေ download လုပ်ပါ၊ printer software အဟောင်းကို uninstall လုပ်ပြီး restart လုပ်ကာ package အသစ်ကို တင်ပါ။ “Driver updater” site တွေ ရှောင်ပါ။ ဆက်ပြီး ပိတ်မိနေသေးလား? NeoTech Computer က printer တွေကို Wi-Fi နဲ့ USB မှာ setup လုပ်ပေးပြီး PC အချင်းချင်း share လုပ်တာပါ ပါပါတယ်။"}}
+      ],
+      image:"", sourceName:"NeoTech Computer", sourceUrl:"" },
+
+    { id:"error-wifi-no-internet-2026-12-20", date:"2026-12-20", cat:"error-fix", tags:["error-fix","service","tips"],
+      bannerLabel:{en:"Error Fix · Wi-Fi No Internet", my:"Error ဖြေရှင်းနည်း · Wi-Fi No Internet"},
+      title:{en:"Wi-Fi connected but “No Internet” — fix steps",
+             my:"Wi-Fi ချိတ်ပြီး “No Internet” ပြနေရင် ဖြေရှင်းနည်း"},
+      summary:{en:"First find out whether it is your PC, your router or your ISP. Then forget-and-reconnect, restart the router properly, and reset the network stack if needed.",
+               my:"ပြဿနာက သင့် PC လား၊ router လား၊ ISP လား အရင် ခွဲခြားပါ။ ပြီးရင် forget လုပ်ပြီး ပြန်ချိတ်တာ၊ router ကို စနစ်တကျ restart လုပ်တာနဲ့ လိုအပ်ရင် network stack reset လုပ်တာ လုပ်ပါ။"},
+      body:{en:"Cause: the PC is connected to the router, but no traffic reaches the internet. Reasons include a hung router/modem, wrong IP/DNS settings on the PC, a corrupted Wi-Fi driver, airplane mode, or an ISP outage. Testing another device first tells you where to look.",
+            my:"အကြောင်းရင်း — PC က router နဲ့ ချိတ်ထားပေမယ့် internet ဆီ traffic မရောက်တာပါ။ အကြောင်းရင်းတွေက router/modem ပိတ်မိနေတာ၊ PC မှာ IP/DNS setting မှားနေတာ၊ Wi-Fi driver ပျက်နေတာ၊ airplane mode ပွင့်နေတာ ဒါမှမဟုတ် ISP ပြတ်တောက်နေတာပါ။ အခြား device နဲ့ အရင် စမ်းတာက ဘယ်မှာ ရှာရမလဲ ပြောပြပါတယ်။"},
+      steps:[
+        {art:"search", title:{en:"Test another device first", my:"အခြား device နဲ့ အရင် စမ်းပါ"},
+         text:{en:"Try the same Wi-Fi on your phone. Phone also has no internet → the router or ISP is the problem (next step). Phone works fine → only this PC is at fault; skip to the PC steps. Also check airplane mode is off and Wi-Fi is on (Win+A quick settings).",
+               my:"Wi-Fi အတူတူကို ဖုန်းမှာ စမ်းပါ။ ဖုန်းမှာလည်း internet မရရင် router ဒါမှမဟုတ် ISP က ပြဿနာပါ (နောက်အဆင့်)။ ဖုန်း အဆင်ပြေရင် ဒီ PC တစ်ခုတည်းပဲ ပြဿနာရှိတာပါ — PC အဆင့်တွေကို သွားပါ။ Airplane mode ပိတ်ထားပြီး Wi-Fi ပွင့်နေကြောင်းလည်း စစ်ပါ (Win+A quick settings)။"}},
+        {art:"power", title:{en:"Restart modem and router properly", my:"Modem နဲ့ router ကို စနစ်တကျ restart လုပ်ပါ"},
+         text:{en:"Unplug power from both modem and router, wait a full 30 seconds, plug the modem in first and wait until its lights are steady (2–3 minutes), then plug in the router. A quick off-on is not enough for a hung connection.",
+               my:"Modem နဲ့ router နှစ်ခုလုံးရဲ့ power ကို ဖြုတ်ပြီး ၃၀ စက္ကန့် အပြည့် စောင့်ပါ၊ modem ကို အရင် ပြန်ထိုးပြီး မီးတွေ တည်ငြိမ်တဲ့အထိ စောင့်ပါ (၂–၃ မိနစ်)၊ ပြီးမှ router ကို ထိုးပါ။ ခဏပိတ်ပြီး ပြန်ဖွင့်ရုံက ပိတ်မိနေတဲ့ connection အတွက် မလုံလောက်ပါ။"}},
+        {art:"wifi", title:{en:"Forget the network and reconnect", my:"Network ကို forget လုပ်ပြီး ပြန်ချိတ်ပါ"},
+         text:{en:"Settings > Network & internet > Wi-Fi > Manage known networks > your network > Forget. Then connect again and re-enter the password carefully. This clears a corrupted saved profile — a very common cause after router password changes.",
+               my:"Settings > Network & internet > Wi-Fi > Manage known networks > သင့် network > Forget ကို လုပ်ပါ။ ပြီးရင် ပြန်ချိတ်ပြီး password ကို သေချာ ပြန်ရိုက်ပါ။ ဒါက ပျက်နေတဲ့ saved profile ကို ရှင်းပေးပါတယ် — router password ပြောင်းပြီးနောက် အဖြစ်များတဲ့ အကြောင်းရင်းပါ။"}},
+        {art:"terminal", title:{en:"Renew IP and flush DNS", my:"IP renew လုပ်ပြီး DNS flush လုပ်ပါ"},
+         text:{en:"Open Command Prompt as administrator and run: ipconfig /release , then ipconfig /renew , then ipconfig /flushdns . Restart the PC and test. This fixes “connected, no internet” caused by a stale IP address or DNS cache.",
+               my:"Command Prompt ကို administrator အဖြစ် ဖွင့်ပြီး ipconfig /release ကို run ပါ၊ ပြီးရင် ipconfig /renew ၊ ပြီးရင် ipconfig /flushdns ကို run ပါ။ PC ကို restart လုပ်ပြီး စမ်းပါ။ ဒါက IP လိပ်စာ အဟောင်း ဒါမှမဟုတ် DNS cache ကြောင့် ဖြစ်တဲ့ “connected, no internet” ကို ပြင်ပေးပါတယ်။"}},
+        {art:"download", title:{en:"Update or roll back the Wi-Fi driver", my:"Wi-Fi driver update / roll back လုပ်ပါ"},
+         text:{en:"Device Manager > Network adapters > your Wi-Fi adapter. If the problem started after a driver/Windows update, use Properties > Driver > Roll Back Driver. Otherwise install the latest Wi-Fi driver from the laptop maker's support page for your exact model.",
+               my:"Device Manager > Network adapters > သင့် Wi-Fi adapter ကို သွားပါ။ Driver/Windows update ပြီးနောက် ပြဿနာ စဖြစ်တာဆိုရင် Properties > Driver > Roll Back Driver ကို သုံးပါ။ မဟုတ်ရင် နောက်ဆုံး Wi-Fi driver ကို သင့် model အတိအကျအတွက် laptop ထုတ်လုပ်သူရဲ့ support page ကနေ တင်ပါ။"}},
+        {art:"restart", title:{en:"Network reset (last PC step)", my:"Network reset (နောက်ဆုံး PC အဆင့်)"},
+         text:{en:"Settings > Network & internet > Advanced network settings > Network reset > Reset now. The PC restarts and all network adapters return to defaults — you will need to re-enter Wi-Fi passwords. If every device is still offline after a proper router restart, call your ISP; if only this PC fails, NeoTech Computer can test the Wi-Fi card and antenna.",
+               my:"Settings > Network & internet > Advanced network settings > Network reset > Reset now ကို လုပ်ပါ။ PC restart ဖြစ်ပြီး network adapter အားလုံး default ပြန်ဖြစ်ပါမယ် — Wi-Fi password တွေ ပြန်ရိုက်ရပါမယ်။ Router ကို စနစ်တကျ restart လုပ်ပြီးလည်း device အားလုံး offline ဆက်ဖြစ်နေရင် ISP ကို ဖုန်းခေါ်ပါ၊ ဒီ PC တစ်ခုတည်းပဲ ပျက်နေရင် NeoTech Computer က Wi-Fi card နဲ့ antenna ကို စမ်းသပ်ပေးနိုင်ပါတယ်။"}}
+      ],
+      image:"", sourceName:"NeoTech Computer", sourceUrl:"" },
+
+    { id:"error-usb-not-recognized-2026-12-20", date:"2026-12-20", cat:"error-fix", tags:["error-fix","driver","service"],
+      bannerLabel:{en:"Error Fix · USB Not Recognized", my:"Error ဖြေရှင်းနည်း · USB Not Recognized"},
+      title:{en:"“USB device not recognized” — fix steps",
+             my:"“USB device not recognized” error ဖြေရှင်းနည်း"},
+      summary:{en:"Separate a dead device from a PC problem: try other ports, reinstall the device in Device Manager, turn off USB power saving, and test on another computer.",
+               my:"Device ပျက်တာနဲ့ PC ပြဿနာကို ခွဲခြားပါ — port အခြားတွေ စမ်းတာ၊ Device Manager မှာ device ပြန်တင်တာ၊ USB power saving ပိတ်တာနဲ့ အခြား computer မှာ စမ်းတာ လုပ်ပါ။"},
+      body:{en:"Cause: Windows cannot identify what was plugged in. It may be a faulty USB stick/drive/cable, a damaged port, a corrupted driver entry, or Windows power management switching the port off. A device that fails on every computer is itself faulty — important if it holds your only copy of files.",
+            my:"အကြောင်းရင်း — Windows က ထိုးလိုက်တဲ့အရာကို မမှတ်မိတာပါ။ USB stick/drive/cable ပျက်တာ၊ port ပျက်တာ၊ driver entry ပျက်တာ ဒါမှမဟုတ် Windows power management က port ကို ပိတ်လိုက်တာပါ။ Computer တိုင်းမှာ ပျက်နေတဲ့ device က ကိုယ်တိုင် ပျက်နေတာပါ — file တွေရဲ့ တစ်ခုတည်းသော copy ပါရင် အရေးကြီးပါတယ်။"},
+      steps:[
+        {art:"usb", title:{en:"Try another port, no hub, another cable", my:"Port အခြား စမ်းပါ၊ hub မသုံးပါနဲ့၊ cable အခြား စမ်းပါ"},
+         text:{en:"Plug directly into a different USB port on the PC (rear ports on desktops), without a hub or extension. For phones/external drives, try a different, short, good-quality cable — charge-only and worn cables cause this error constantly.",
+               my:"Hub ဒါမှမဟုတ် extension မပါဘဲ PC ရဲ့ USB port အခြားတစ်ခုမှာ တိုက်ရိုက် ထိုးပါ (desktop မှာ နောက်ဘက် port တွေ)။ ဖုန်း/external drive အတွက် cable အခြား၊ တိုပြီး အရည်အသွေးကောင်းတာ စမ်းပါ — charge-only နဲ့ ပွန်းနေတဲ့ cable တွေက ဒီ error ကို အမြဲ ဖြစ်စေပါတယ်။"}},
+        {art:"restart", title:{en:"Restart the PC with the device unplugged", my:"Device ဖြုတ်ထားပြီး PC restart လုပ်ပါ"},
+         text:{en:"Unplug the device, restart Windows fully (Restart, not Shut down + power on, so Fast Startup does not reload the bad state), wait for the desktop, then plug the device in again.",
+               my:"Device ကို ဖြုတ်ပြီး Windows ကို အပြည့်အစုံ restart လုပ်ပါ (Shut down + ပြန်ဖွင့်တာ မဟုတ်ဘဲ Restart ကို သုံးပါ၊ Fast Startup က အခြေအနေဆိုးကို ပြန် load မလုပ်အောင်ပါ)၊ desktop တက်လာအောင် စောင့်ပြီး device ကို ပြန်ထိုးပါ။"}},
+        {art:"gear", title:{en:"Reinstall the device in Device Manager", my:"Device Manager မှာ device ပြန်တင်ပါ"},
+         text:{en:"Right-click Start > Device Manager. Under Universal Serial Bus controllers (or “Unknown device”), right-click the problem entry > Uninstall device. Then Action > Scan for hardware changes. Windows reinstalls a clean driver entry automatically.",
+               my:"Start ကို right-click > Device Manager ကို ဖွင့်ပါ။ Universal Serial Bus controllers (ဒါမှမဟုတ် “Unknown device”) အောက်မှာ ပြဿနာရှိတဲ့ entry ကို right-click > Uninstall device လုပ်ပါ။ ပြီးရင် Action > Scan for hardware changes ကို လုပ်ပါ။ Windows က driver entry အသန့်ကို အလိုအလျောက် ပြန်တင်ပါမယ်။"}},
+        {art:"battery", title:{en:"Turn off USB power saving", my:"USB power saving ပိတ်ပါ"},
+         text:{en:"In Device Manager, open each “USB Root Hub” > Properties > Power Management and uncheck “Allow the computer to turn off this device to save power”. Also set USB selective suspend to Disabled in Power Options > Advanced settings. This stops Windows putting ports to sleep mid-use.",
+               my:"Device Manager မှာ “USB Root Hub” တစ်ခုချင်းကို ဖွင့်ပြီး Properties > Power Management မှာ “Allow the computer to turn off this device to save power” ကို အမှန်ဖြုတ်ပါ။ Power Options > Advanced settings မှာ USB selective suspend ကိုလည်း Disabled ထားပါ။ ဒါက သုံးနေတုန်း Windows က port တွေကို အိပ်ခိုင်းတာကို တားပေးပါတယ်။"}},
+        {art:"download", title:{en:"Update chipset / USB drivers", my:"Chipset / USB driver update လုပ်ပါ"},
+         text:{en:"Install the latest chipset driver from the laptop/motherboard maker's support page for your exact model, then restart. On older PCs this replaces the generic USB controller driver that often causes recognition failures.",
+               my:"နောက်ဆုံး chipset driver ကို သင့် model အတိအကျအတွက် laptop/motherboard ထုတ်လုပ်သူရဲ့ support page ကနေ တင်ပြီး restart လုပ်ပါ။ PC အဟောင်းတွေမှာ ဒါက recognition ပျက်စေတဲ့ generic USB controller driver ကို အစားထိုးပေးပါတယ်။"}},
+        {art:"warning", title:{en:"Test on another computer — protect your data", my:"အခြား computer မှာ စမ်းပါ — data ကို ကာကွယ်ပါ"},
+         text:{en:"If the device is not recognized on a second computer either, the device itself is faulty. For a USB stick/drive with important files, stop plugging it in repeatedly — each attempt can worsen damage. Bring it to NeoTech Computer for data-recovery assessment before formatting or “repair” tools.",
+               my:"Device ကို ဒုတိယ computer မှာလည်း မမှတ်မိရင် device ကိုယ်တိုင် ပျက်နေတာပါ။ အရေးကြီး file ပါတဲ့ USB stick/drive ဆိုရင် ထပ်ခါထပ်ခါ ထိုးတာ ရပ်ပါ — ကြိုးစားမှုတိုင်းက ပျက်စီးမှုကို ပိုဆိုးစေနိုင်ပါတယ်။ Format လုပ်တာ ဒါမှမဟုတ် “repair” tool တွေ မသုံးခင် data-recovery စစ်ဆေးဖို့ NeoTech Computer ကို ယူလာပါ။"}}
+      ],
+      image:"", sourceName:"NeoTech Computer", sourceUrl:"" },
+
+    { id:"error-dll-missing-vcruntime140-2026-12-20", date:"2026-12-20", cat:"error-fix", tags:["error-fix","tips","software-update"],
+      bannerLabel:{en:"Error Fix · DLL Missing", my:"Error ဖြေရှင်းနည်း · DLL Missing"},
+      title:{en:"DLL missing error (VCRUNTIME140.dll) — safe fix",
+             my:"DLL missing error (VCRUNTIME140.dll) လုံခြုံစွာ ဖြေရှင်းနည်း"},
+      summary:{en:"Do not download single DLL files from random sites. Install Microsoft's official Visual C++ Redistributable (both x64 and x86), then reinstall the app if needed.",
+               my:"Site အမျိုးမျိုးကနေ DLL file တစ်ခုတည်းကို download မလုပ်ပါနဲ့။ Microsoft ရဲ့ official Visual C++ Redistributable (x64 နဲ့ x86 နှစ်ခုလုံး) ကို တင်ပြီး လိုအပ်ရင် app ကို ပြန်တင်ပါ။"},
+      body:{en:"Cause: the program needs Microsoft's Visual C++ runtime libraries, which are missing or corrupted on this PC — common on a fresh Windows install. VCRUNTIME140.dll belongs to the Visual C++ 2015–2022 Redistributable. Single-DLL download sites are a malware risk and often give the wrong version.",
+            my:"အကြောင်းရင်း — Program က Microsoft ရဲ့ Visual C++ runtime library တွေ လိုအပ်ပြီး ဒီ PC မှာ မရှိတာ ဒါမှမဟုတ် ပျက်နေတာပါ — Windows အသစ်တင်ထားတဲ့ စက်မှာ အဖြစ်များပါတယ်။ VCRUNTIME140.dll က Visual C++ 2015–2022 Redistributable နဲ့ ဆိုင်ပါတယ်။ DLL တစ်ခုတည်း download လုပ်တဲ့ site တွေက malware အန္တရာယ်ရှိပြီး version မှားတာ ပေးတာ များပါတယ်။"},
+      steps:[
+        {art:"warning", title:{en:"Do not download the DLL by itself", my:"DLL ကို တစ်ခုတည်း download မလုပ်ပါနဲ့"},
+         text:{en:"Never copy a lone .dll from a “DLL download” website into System32. Wrong version, wrong architecture and bundled malware are all common. The safe fix is Microsoft's complete runtime package, below.",
+               my:"“DLL download” website ကနေ .dll တစ်ခုတည်းကို System32 ထဲ လုံးဝ မကူးပါနဲ့။ Version မှားတာ၊ architecture မှားတာနဲ့ malware ပါလာတာ အဖြစ်များပါတယ်။ လုံခြုံတဲ့ အဖြေက အောက်က Microsoft ရဲ့ runtime package အပြည့်အစုံပါ။"}},
+        {art:"download", title:{en:"Install Visual C++ 2015–2022 (x64)", my:"Visual C++ 2015–2022 (x64) တင်ပါ"},
+         text:{en:"From Microsoft's official Visual C++ Redistributable page, download the x64 file (VC_redist.x64.exe) for 2015–2022 and run it. If it offers Repair, choose Repair. Restart if asked.",
+               my:"Microsoft ရဲ့ official Visual C++ Redistributable page ကနေ 2015–2022 အတွက် x64 file (VC_redist.x64.exe) ကို download လုပ်ပြီး run ပါ။ Repair ပေးရင် Repair ကို ရွေးပါ။ တောင်းရင် restart လုပ်ပါ။"}},
+        {art:"download", title:{en:"Also install the x86 version", my:"x86 version ကိုလည်း တင်ပါ"},
+         text:{en:"Many programs are still 32-bit and need the x86 package (VC_redist.x86.exe) even on 64-bit Windows. Install both — they live side by side and do not conflict. This pair fixes VCRUNTIME140.dll, MSVCP140.dll and api-ms-win-crt errors together.",
+               my:"Program အများစုက 32-bit ဖြစ်နေဆဲဖြစ်ပြီး 64-bit Windows မှာတောင် x86 package (VC_redist.x86.exe) လိုပါတယ်။ နှစ်ခုလုံး တင်ပါ — ဘေးချင်းယှဉ် နေပြီး မပဋိပက္ခဖြစ်ပါ။ ဒီအတွဲက VCRUNTIME140.dll၊ MSVCP140.dll နဲ့ api-ms-win-crt error တွေကို အတူတူ ပြင်ပေးပါတယ်။"}},
+        {art:"restart", title:{en:"Restart and test the program", my:"Restart လုပ်ပြီး program စမ်းပါ"},
+         text:{en:"Restart Windows, then open the program that showed the error. In most cases it now starts normally.",
+               my:"Windows ကို restart လုပ်ပြီး error ပြခဲ့တဲ့ program ကို ဖွင့်ပါ။ အများစုမှာ အခု ပုံမှန် ပွင့်လာပါမယ်။"}},
+        {art:"file", title:{en:"Reinstall the program itself", my:"Program ကိုယ်တိုင်ကို ပြန်တင်ပါ"},
+         text:{en:"If the same DLL error remains, uninstall the program, restart, and install the latest version from its official website. A damaged install can keep pointing at a missing file even after the runtime is fixed.",
+               my:"DLL error အတူတူ ကျန်နေသေးရင် program ကို uninstall လုပ်ပြီး restart လုပ်ကာ နောက်ဆုံး version ကို သူ့ရဲ့ official website ကနေ တင်ပါ။ ပျက်နေတဲ့ install က runtime ပြင်ပြီးလည်း မရှိတဲ့ file ကို ဆက်ညွှန်နေနိုင်ပါတယ်။"}},
+        {art:"terminal", title:{en:"Repair Windows system files", my:"Windows system file ပြင်ပါ"},
+         text:{en:"Still failing? Open Command Prompt as administrator and run sfc /scannow, then run Windows Update until no updates remain. If several programs report different missing DLLs, the Windows install itself is damaged — NeoTech Computer can repair it without losing your files.",
+               my:"ဆက်ပျက်နေသေးလား? Command Prompt ကို administrator အဖြစ် ဖွင့်ပြီး sfc /scannow run ပါ၊ ပြီးရင် update မကျန်တော့တဲ့အထိ Windows Update run ပါ။ Program အများအပြားက DLL ပျောက်တာ အမျိုးမျိုး ပြနေရင် Windows install ကိုယ်တိုင် ပျက်နေတာပါ — NeoTech Computer က file မပျောက်အောင် ပြင်ပေးနိုင်ပါတယ်။"}}
+      ],
+      image:"", sourceName:"NeoTech Computer", sourceUrl:"" },
+
+    { id:"error-disk-100-percent-2026-12-20", date:"2026-12-20", cat:"error-fix", tags:["error-fix","repair","tips"],
+      bannerLabel:{en:"Error Fix · Disk 100% Usage", my:"Error ဖြေရှင်းနည်း · Disk 100% Usage"},
+      title:{en:"Disk 100% usage — PC extremely slow, fix steps",
+             my:"Disk 100% usage — စက်အရမ်းလေးနေရင် ဖြေရှင်းနည်း"},
+      summary:{en:"Find which process is hammering the disk, let updates finish, scan for malware, check drive health — and know when an SSD upgrade is the real answer.",
+               my:"ဘယ် process က disk ကို အပြင်းအထန် သုံးနေလဲ ရှာတာ၊ update တွေ ပြီးအောင် စောင့်တာ၊ malware scan လုပ်တာ၊ drive ကျန်းမာရေး စစ်တာလုပ်ပြီး SSD upgrade က အဖြေအစစ် ဖြစ်တဲ့အချိန်ကို သိပါ။"},
+      body:{en:"Cause: the disk cannot keep up with requests. On PCs with a mechanical HDD, Windows 10/11 background work (updates, search indexing, antivirus scans) easily saturates the drive. Other causes: a dying disk retrying bad sectors, malware, too little RAM causing constant paging, or a nearly full system drive.",
+            my:"အကြောင်းရင်း — Disk က request တွေကို မလိုက်နိုင်တာပါ။ Mechanical HDD ပါတဲ့ PC တွေမှာ Windows 10/11 ရဲ့ နောက်ကွယ်အလုပ် (update၊ search indexing၊ antivirus scan) တွေက drive ကို အလွယ်တကူ ပြည့်စေပါတယ်။ အခြား အကြောင်းရင်းတွေက ပျက်လုနီး disk က bad sector တွေကို ထပ်ခါထပ်ခါ ကြိုးစားနေတာ၊ malware၊ RAM နည်းလွန်းလို့ paging အမြဲ ဖြစ်နေတာနဲ့ system drive ပြည့်လုနီး ဖြစ်နေတာပါ။"},
+      steps:[
+        {art:"gauge", title:{en:"Find the process using the disk", my:"Disk သုံးနေတဲ့ process ကို ရှာပါ"},
+         text:{en:"Press Ctrl+Shift+Esc for Task Manager, open the Processes tab and click the Disk column to sort. Note the top process: Windows Update, Windows Search, Antimalware Service and your browser are the usual suspects. This tells you which step below applies.",
+               my:"Ctrl+Shift+Esc နှိပ်ပြီး Task Manager ဖွင့်ပါ၊ Processes tab မှာ Disk column ကို နှိပ်ပြီး sort လုပ်ပါ။ ထိပ်ဆုံး process ကို မှတ်ပါ — Windows Update၊ Windows Search၊ Antimalware Service နဲ့ browser က ပုံမှန် သံသယရှိသူတွေပါ။ ဒါက အောက်က ဘယ်အဆင့် သက်ဆိုင်လဲ ပြောပြပါတယ်။"}},
+        {art:"clock", title:{en:"Let updates and scans finish", my:"Update နဲ့ scan တွေ ပြီးအောင် စောင့်ပါ"},
+         text:{en:"If Windows Update or a security scan is running, plug in AC power and leave the PC on (not sleeping) until it completes, then restart. Interrupting updates halfway keeps the disk at 100% for days.",
+               my:"Windows Update ဒါမှမဟုတ် security scan run နေရင် AC power ထိုးပြီး PC ကို ဖွင့်ထားပါ (sleep မဖြစ်အောင်)၊ ပြီးတဲ့အထိ စောင့်ပြီး restart လုပ်ပါ။ Update ကို တစ်ဝက်မှာ နှောင့်ယှက်တာက disk ကို ရက်ပေါင်းများစွာ 100% မှာ ထားပါတယ်။"}},
+        {art:"shield", title:{en:"Full malware scan", my:"Malware full scan လုပ်ပါ"},
+         text:{en:"Windows Security > Virus & threat protection > Scan options > Full scan. Mining and adware malware keep the disk and CPU busy constantly. Remove anything found and restart.",
+               my:"Windows Security > Virus & threat protection > Scan options > Full scan ကို လုပ်ပါ။ Mining နဲ့ adware malware တွေက disk နဲ့ CPU ကို အမြဲ အလုပ်များစေပါတယ်။ တွေ့တာမှန်သမျှ ဖြုတ်ပြီး restart လုပ်ပါ။"}},
+        {art:"trash", title:{en:"Free space and trim startup apps", my:"Space ရှင်းပြီး startup app လျှော့ပါ"},
+         text:{en:"Keep at least 15–20% of drive C: free: empty Recycle Bin, run Disk Cleanup / Storage Sense, move large videos to another drive. In Task Manager > Startup apps, disable apps you do not need at boot.",
+               my:"Drive C: ရဲ့ အနည်းဆုံး 15–20% ကို free ထားပါ — Recycle Bin ရှင်းတာ၊ Disk Cleanup / Storage Sense run တာ၊ video အကြီးတွေကို drive အခြားဆီ ရွှေ့တာ လုပ်ပါ။ Task Manager > Startup apps မှာ boot မှာ မလိုတဲ့ app တွေကို disable လုပ်ပါ။"}},
+        {art:"database", title:{en:"Check drive health before it fails", my:"မပျက်ခင် drive ကျန်းမာရေး စစ်ပါ"},
+         text:{en:"Run CrystalDiskInfo. Caution/Bad, reallocated or pending sectors mean the disk is dying and retrying reads — that is the 100% usage. Back up immediately; no setting will fix a failing drive.",
+               my:"CrystalDiskInfo run ပါ။ Caution/Bad၊ reallocated ဒါမှမဟုတ် pending sector ရှိရင် disk ပျက်လုနီးဖြစ်ပြီး read တွေကို ထပ်ခါထပ်ခါ ကြိုးစားနေတာပါ — အဲဒါက 100% usage ပါပဲ။ ချက်ချင်း backup လုပ်ပါ၊ setting တစ်ခုမှ ပျက်လုနီး drive ကို မပြင်နိုင်ပါ။"}},
+        {art:"disk", title:{en:"The real fix for HDD PCs: SSD (+ RAM)", my:"HDD PC အတွက် အဖြေအစစ် — SSD (+ RAM)"},
+         text:{en:"If the PC still has a mechanical HDD, an SSD upgrade removes 100% disk usage permanently and makes Windows start in seconds; 8GB RAM minimum (16GB comfortable) stops paging. NeoTech Computer clones your system to an SSD so your files and programs stay exactly as they are.",
+               my:"PC မှာ mechanical HDD ရှိနေသေးရင် SSD upgrade က 100% disk usage ကို အပြီးတိုင် ဖယ်ရှားပြီး Windows ကို စက္ကန့်ပိုင်းအတွင်း တက်စေပါတယ်၊ RAM အနည်းဆုံး 8GB (16GB သက်သောင့်သက်သာ) က paging ကို တားပေးပါတယ်။ NeoTech Computer က သင့် system ကို SSD ဆီ clone လုပ်ပေးလို့ file နဲ့ program တွေ ရှိတဲ့အတိုင်း ကျန်ပါတယ်။"}}
+      ],
+      image:"", sourceName:"NeoTech Computer", sourceUrl:"" },
+
+    { id:"error-cmos-checksum-bios-time-2026-12-20", date:"2026-12-20", cat:"error-fix", tags:["error-fix","driver","chip"],
+      bannerLabel:{en:"Error Fix · CMOS / BIOS Time", my:"Error ဖြေရှင်းနည်း · CMOS / BIOS Time"},
+      title:{en:"CMOS checksum / BIOS date-time error — fix steps",
+             my:"CMOS checksum / BIOS date-time error ဖြေရှင်းနည်း"},
+      summary:{en:"“CMOS checksum error — defaults loaded” and the clock resetting every shutdown almost always mean the small CR2032 battery on the motherboard is dead. Replace it, then set the time.",
+               my:"“CMOS checksum error — defaults loaded” ပြပြီး စက်ပိတ်တိုင်း နာရီ reset ဖြစ်နေတာက motherboard ပေါ်က CR2032 battery အသေးလေး သေနေတာကို ဆိုလိုတာ များပါတယ်။ လဲပြီးမှ အချိန် သတ်မှတ်ပါ။"},
+      body:{en:"Cause: a coin battery (usually CR2032) keeps the BIOS settings and real-time clock alive while the PC is off. When it dies (typically after 3–5 years), settings reset to defaults at every power loss, the date/time is wrong, and Windows may also complain — wrong time breaks HTTPS websites and Windows Update.",
+            my:"အကြောင်းရင်း — Coin battery (ပုံမှန်အားဖြင့် CR2032) က PC ပိတ်ထားချိန်မှာ BIOS setting နဲ့ real-time clock ကို အသက်ရှင်စေပါတယ်။ သေသွားရင် (ပုံမှန်အားဖြင့် ၃–၅ နှစ်အကြာ) power ပြတ်တိုင်း setting တွေ default ပြန်ဖြစ်ပြီး ရက်စွဲ/အချိန် မှားကာ Windows ကလည်း ပြဿနာ ပြနိုင်ပါတယ် — အချိန် မှားတာက HTTPS website နဲ့ Windows Update ကို ပျက်စေပါတယ်။"},
+      steps:[
+        {art:"clock", title:{en:"Confirm the symptom", my:"လက္ခဏာကို အတည်ပြုပါ"},
+         text:{en:"Shut the PC down, unplug AC for a few minutes, then power on. If the BIOS message appears again and the date/time has reset (often to an old year), the CMOS battery is the prime suspect — not Windows.",
+               my:"PC ကို ပိတ်၊ AC ကို မိနစ်အနည်းငယ် ဖြုတ်ထားပြီး ပြန်ဖွင့်ပါ။ BIOS message ထပ်ပေါ်ပြီး ရက်စွဲ/အချိန် reset ဖြစ်သွားရင် (မကြာခဏ နှစ်အဟောင်းဆီ) CMOS battery က အဓိက သံသယရှိသူပါ — Windows မဟုတ်ပါ။"}},
+        {art:"battery", title:{en:"Replace the CR2032 battery", my:"CR2032 battery လဲပါ"},
+         text:{en:"Power off, unplug AC, remove the laptop battery if possible. Open the cover, find the silver coin battery on the motherboard, note the + side faces up, release its clip and swap in a fresh CR2032 (check the number printed on the old one — some laptops use a wired CR2032 pack instead).",
+               my:"စက်ပိတ်၊ AC ဖြုတ်၊ laptop battery ဖြုတ်နိုင်ရင် ဖြုတ်ပါ။ အဖုံး ဖွင့်ပြီး motherboard ပေါ်က ငွေရောင် coin battery ကို ရှာပါ၊ + ဘက် အပေါ်မှာ ရှိကြောင်း မှတ်ပြီး clip ကို လွှတ်ကာ CR2032 အသစ် လဲထည့်ပါ (အဟောင်းပေါ်မှာ ရိုက်ထားတဲ့ နံပါတ်ကို စစ်ပါ — laptop အချို့က ကြိုးပါတဲ့ CR2032 pack သုံးပါတယ်)။"}},
+        {art:"chip", title:{en:"Load defaults, set date and time in BIOS", my:"BIOS မှာ default တင်ပြီး ရက်စွဲနဲ့ အချိန် သတ်မှတ်ပါ"},
+         text:{en:"Power on into BIOS (F2/F10/Del). Choose Load Optimized Defaults, then set the correct date and time. Re-check your boot order / UEFI mode and SATA mode (AHCI) if you had custom settings, then Save & Exit (F10).",
+               my:"BIOS ထဲ ဝင်ပြီး power ဖွင့်ပါ (F2/F10/Del)။ Load Optimized Defaults ကို ရွေးပြီး ရက်စွဲနဲ့ အချိန် အမှန်ကို သတ်မှတ်ပါ။ Custom setting ရှိခဲ့ရင် boot order / UEFI mode နဲ့ SATA mode (AHCI) ကို ပြန်စစ်ပြီး Save & Exit (F10) လုပ်ပါ။"}},
+        {art:"restart", title:{en:"Test across a full power-off", my:"Power အပြည့် ပိတ်ပြီး စမ်းပါ"},
+         text:{en:"Shut down, unplug AC for 5 minutes, power on again. Date, time and settings should now hold. In Windows, enable “Set time automatically” so the clock stays exact.",
+               my:"စက်ပိတ်၊ AC ကို ၅ မိနစ် ဖြုတ်ထားပြီး ပြန်ဖွင့်ပါ။ ရက်စွဲ၊ အချိန်နဲ့ setting တွေ အခု ထိန်းထားသင့်ပါတယ်။ Windows မှာ “Set time automatically” ကို ဖွင့်ထားရင် နာရီ တိကျစွာ ကျန်ပါမယ်။"}},
+        {art:"download", title:{en:"Update BIOS only if the error persists", my:"Error ဆက်ရှိနေမှသာ BIOS update လုပ်ပါ"},
+         text:{en:"If checksum errors continue with a fresh battery, a BIOS update from the maker's support page for your exact model may fix a firmware bug. Follow the maker's instructions exactly and never interrupt power during a BIOS update — a failed flash can brick the board.",
+               my:"Battery အသစ်နဲ့လည်း checksum error ဆက်ရှိနေရင် သင့် model အတိအကျအတွက် ထုတ်လုပ်သူရဲ့ support page က BIOS update က firmware bug ကို ပြင်နိုင်ပါတယ်။ ထုတ်လုပ်သူရဲ့ ညွှန်ကြားချက်ကို အတိအကျ လိုက်နာပြီး BIOS update နေတုန်း power ကို လုံးဝ မဖြတ်ပါနဲ့ — flash ပျက်ရင် board ပျက်သွားနိုင်ပါတယ်။"}},
+        {art:"wrench", title:{en:"Still resetting? Board-level check", my:"ဆက်ပြီး reset ဖြစ်နေသေးလား? Board-level စစ်ဆေးမှု"},
+         text:{en:"A new battery that still cannot hold settings points to the RTC circuit, a shorted component or corrosion on the motherboard. NeoTech Computer can measure the CMOS circuit and repair it at chip level instead of replacing the whole board.",
+               my:"Battery အသစ်ကလည်း setting မထိန်းနိုင်ရင် RTC circuit၊ short ဖြစ်နေတဲ့ component ဒါမှမဟုတ် motherboard ပေါ်က သံချေးတက်တာကို ညွှန်ပြပါတယ်။ NeoTech Computer က CMOS circuit ကို တိုင်းတာပြီး board တစ်ခုလုံး လဲမယ့်အစား chip level မှာ ပြင်ပေးနိုင်ပါတယ်။"}}
+      ],
+      image:"", sourceName:"NeoTech Computer", sourceUrl:"" },
+
     { id:"guide-laptop-no-power-check-2026-12-20", date:"2026-12-20", cat:"repair", tags:["repair","service","tips"],
       title:{en:"Laptop won't turn on? How to check it step by step",
              my:"Laptop မပွင့်တော့ရင် အဆင့်ဆင့် စစ်ဆေးနည်း"},
@@ -2639,13 +2986,64 @@
     box.innerHTML = html;
   }
 
+  /* Inline SVG diagram for each fix step (24x24 line icons in a screen frame) */
+  var STEP_ART = {
+    power:'<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
+    restart:'<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>',
+    shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    restore:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    terminal:'<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+    disk:'<path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/>',
+    usb:'<rect x="9" y="2" width="6" height="8" rx="1"/><path d="M12 10v4M12 14l-5 5M12 14l5 5"/><circle cx="7" cy="21" r="1.6"/><circle cx="17" cy="21" r="1.6"/>',
+    chip:'<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+    plug:'<path d="M12 22v-5M9 8V2M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+    check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+    warning:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
+    download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+    gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+    wifi:'<path d="M2 8.82a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><path d="M12 20h.01"/>',
+    printer:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+    file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+    gauge:'<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+    battery:'<rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/><path d="m11 8-2.5 4H12l-2.5 4"/>',
+    clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/>',
+    wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>'
+  };
+  function stepArt(kind, num){
+    var inner = STEP_ART[kind] || STEP_ART.wrench;
+    return '<span class="step-art"><span class="step-num">'+num+'</span>'
+      + '<svg viewBox="0 0 112 84" fill="none" stroke="#7df0ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<rect x="7" y="9" width="98" height="66" rx="10" fill="rgba(4,26,61,.5)" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/>'
+      + '<path d="M7 24h98" stroke="rgba(255,255,255,.22)" stroke-width="1.4"/>'
+      + '<circle cx="16" cy="16.5" r="2.4" fill="#fb7185" stroke="none"/>'
+      + '<circle cx="24" cy="16.5" r="2.4" fill="#fcd34d" stroke="none"/>'
+      + '<circle cx="32" cy="16.5" r="2.4" fill="#3ee6a8" stroke="none"/>'
+      + '<g transform="translate(37,27) scale(1.6)">'+inner+'</g>'
+      + '</svg></span>';
+  }
+  function newsStepsHtml(a, open){
+    if (!a.steps || !a.steps.length) return "";
+    var head = lang==="my" ? "ဖြေရှင်းနည်း အဆင့်ဆင့်" : "How to fix it — step by step";
+    var items = a.steps.map(function(s, i){
+      return '<div class="news-step">' + stepArt(s.art, i+1)
+        + '<div class="news-step-text"><h4>'+esc(t(s.title))+'</h4>'
+        + '<p>'+esc(t(s.text))+'</p></div></div>';
+    }).join("");
+    return '<div class="news-steps"'+(open?"":" hidden")+'>'
+      + '<p class="news-steps-head">'+esc(head)+'</p>' + items + '</div>';
+  }
+
   function newsCard(a){
     var c = newsCat(a.cat);
     var tags = (a.tags && a.tags.length) ? a.tags : [a.cat];
     var banner = '<div class="news-banner" style="background:'+c.grad+'">'
       + (a.image ? '<img src="'+esc(a.image)+'" alt="" loading="lazy" onerror="this.remove()" />' : "")
       + '<img class="nb-logo" src="'+NEOTECH_LOGO+'" alt="NeoTech Computer logo" />'
-      + '<span class="nb-label">'+esc(t(c.name))+'</span>'
+      + '<span class="nb-label">'+esc(a.bannerLabel ? t(a.bannerLabel) : t(c.name))+'</span>'
       + '<span class="nb-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+c.icon+'</svg></span>'
       + '</div>';
     var tagBtns = tags.map(function(id){
@@ -2661,6 +3059,7 @@
       + '<h3>'+esc(t(a.title))+'</h3>'
       + '<p>'+esc(t(a.summary))+'</p>'
       + '<p class="news-full"'+(open?"":" hidden")+'>'+esc(bodyText)+'</p>'
+      + newsStepsHtml(a, open)
       + '<div class="news-tags">'+tagBtns+'</div>'
       + (a.sourceName ? '<p class="news-source">'+(lang==="my"?"Source: ":"Source: ")+esc(a.sourceName)+'</p>' : "")
       + '<div class="news-actions">'
@@ -2683,6 +3082,8 @@
       if (!q) return true;
       var hay = (a.title.en+" "+a.title.my+" "+a.summary.en+" "+a.summary.my+" "
         + (a.body?a.body.en+" "+a.body.my:"")+" "+(a.sourceName||"")+" "
+        + (a.bannerLabel?a.bannerLabel.en+" "+a.bannerLabel.my+" ":"")
+        + (a.steps?a.steps.map(function(s){ return s.title.en+" "+s.title.my+" "+s.text.en+" "+s.text.my; }).join(" ")+" ":"")
         + tags.map(function(id){ return newsCat(id).name.en+" "+newsCat(id).name.my; }).join(" ")).toLowerCase();
       return q.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
     });
@@ -2812,6 +3213,10 @@
         sourceName: document.getElementById("naSourceName").value.trim(),
         sourceUrl: document.getElementById("naSourceUrl").value.trim()
       };
+      var existing = null;
+      allNews().forEach(function(x){ if (x.id === id) existing = x; });
+      if (existing && existing.steps) article.steps = existing.steps;
+      if (existing && existing.bannerLabel) article.bannerLabel = existing.bannerLabel;
       var custom = loadNewsCustom();
       custom.items = custom.items.filter(function(a){ return a.id !== id; });
       custom.items.push(article);
