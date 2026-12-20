@@ -1403,8 +1403,58 @@
             my:"Visual Studio Code (VS Code) က Microsoft ၏ အခမဲ့ code editor ဖြစ်ပြီး web၊ Python၊ JavaScript အပါအဝင် language များစွာအတွက် သုံးနိုင်ပါတယ်။ Extension ထောင်ပေါင်းများစွာဖြင့် debugging၊ Git tool၊ theme နှင့် language support များ ထည့်သွင်းနိုင်ပါတယ်။"},
       features:{en:["Fast editor with IntelliSense suggestions","Thousands of free extensions","Built-in terminal and Git support"],
                 my:["IntelliSense အကြံပြုချက်ပါသော မြန်ဆန်သည့် editor","အခမဲ့ extension ထောင်ပေါင်းများစွာ","Built-in terminal နှင့် Git support ပါပါတယ်"]},
-      platform:"Windows, macOS, Linux", size:null, fileType:null, version:{en:"Latest from Microsoft", my:"Microsoft မှ နောက်ဆုံး version"},
-      source:"code.visualstudio.com/download", url:"https://code.visualstudio.com/download", keywords:"vscode visual studio code editor programming developer" }
+      platform:"Windows (64-bit)", size:"≈250 MB", fileType:"EXE", version:{en:"Latest from Microsoft", my:"Microsoft မှ နောက်ဆုံး version"},
+      source:"update.code.visualstudio.com (Microsoft)", url:"https://update.code.visualstudio.com/latest/win32-x64-user/stable", directOfficial:true, keywords:"vscode visual studio code editor programming developer" },
+
+    { id:"git", cat:"developer", name:"Git", initials:"Git", color:"#d63c1e", popular:false,
+      tagline:{en:"Version control for code projects", my:"Code project များအတွက် version control"},
+      desc:{en:"Git is the free version control system programmers use to track changes in their code, work together with a team, and upload projects to GitHub. This is the official Git for Windows installer (64-bit).",
+            my:"Git က programmer များ code ပြောင်းလဲမှုများကို မှတ်တမ်းတင်ရန်၊ အဖွဲ့နှင့် အတူ အလုပ်လုပ်ရန်နှင့် project များကို GitHub သို့ တင်ရန် သုံးသော အခမဲ့ version control စနစ် ဖြစ်ပါတယ်။ ဒါက တရားဝင် Git for Windows installer (64-bit) ဖြစ်ပါတယ်။"},
+      features:{en:["Track every change in your code","Works with GitHub and VS Code","Includes Git Bash terminal"],
+                my:["Code ပြောင်းလဲမှုတိုင်းကို မှတ်တမ်းတင်နိုင်ပါတယ်","GitHub နှင့် VS Code တို့နှင့် အလုပ်လုပ်ပါတယ်","Git Bash terminal ပါဝင်ပါတယ်"]},
+      platform:"Windows (64-bit)", size:"≈72 MB", fileType:"EXE", version:{en:"2.56.1.2 (64-bit)", my:"2.56.1.2 (64-bit)"},
+      source:"github.com/git-for-windows (official)", url:"https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/Git-2.56.1.2-64-bit.exe", directOfficial:true,
+      keywords:"git github version control git bash developer programming" },
+
+    { id:"nodejs", cat:"developer", name:"Node.js", initials:"Node", color:"#2e7d32", popular:false,
+      tagline:{en:"Run JavaScript outside the browser (LTS)", my:"Browser ပြင်ပမှာ JavaScript run ရန် (LTS)"},
+      desc:{en:"Node.js lets you run JavaScript on your computer to build websites, servers and tools. It includes npm, the package manager used to install libraries. This is the official Windows installer (.msi, 64-bit) of the LTS version, recommended for most users.",
+            my:"Node.js က website၊ server နှင့် tool များ တည်ဆောက်ရန် JavaScript ကို ကွန်ပျူတာပေါ်မှာ run နိုင်အောင် လုပ်ပေးပါတယ်။ Library များ တပ်ဆင်ရန် သုံးသော npm package manager လည်း ပါဝင်ပါတယ်။ ဒါက လူအများစုအတွက် အကြံပြုထားသော LTS version ၏ တရားဝင် Windows installer (.msi, 64-bit) ဖြစ်ပါတယ်။"},
+      features:{en:["Run JavaScript for web and server apps","npm package manager included","LTS version — stable for everyday use"],
+                my:["Web နှင့် server app များအတွက် JavaScript run နိုင်ပါတယ်","npm package manager ပါဝင်ပါတယ်","LTS version — နေ့စဉ်သုံးရန် တည်ငြိမ်ပါတယ်"]},
+      platform:"Windows (64-bit)", size:"≈35 MB", fileType:"MSI", version:{en:"26.15.1 LTS (64-bit)", my:"26.15.1 LTS (64-bit)"},
+      source:"nodejs.org/dist (official)", url:"https://nodejs.org/dist/v26.15.1/node-v26.15.1-x64.msi", directOfficial:true,
+      keywords:"node nodejs javascript npm server developer programming js" },
+
+    { id:"python", cat:"developer", name:"Python", initials:"Py", color:"#2b5b84", popular:false,
+      tagline:{en:"Popular programming language for beginners & pros", my:"စတင်လေ့လာသူများနှင့် ပညာရှင်များအတွက် လူကြိုက်များသော programming language"},
+      desc:{en:"Python is a popular, easy-to-learn programming language used for websites, data, automation, AI and school projects. This is the official Windows installer (64-bit) from python.org — remember to tick \u201cAdd python.exe to PATH\u201d during installation (see the steps below).",
+            my:"Python က website၊ data၊ automation၊ AI နှင့် ကျောင်း project များအတွက် သုံးသော သင်ယူရလွယ်ပြီး လူကြိုက်များသည့် programming language ဖြစ်ပါတယ်။ ဒါက python.org မှ တရားဝင် Windows installer (64-bit) ဖြစ်ပါတယ် — တပ်ဆင်ချိန်မှာ “Add python.exe to PATH” ကို အမှန်ခြစ်ဖို့ မမေ့ပါနှင့် (အောက်က အဆင့်များကို ကြည့်ပါ)။"},
+      features:{en:["Easy to learn, huge community","For web, data, automation and AI","Includes IDLE editor and pip"],
+                my:["သင်ယူရလွယ်ပြီး အသုံးပြုသူ အများအပြား ရှိပါတယ်","Web၊ data၊ automation နှင့် AI အတွက် သုံးနိုင်ပါတယ်","IDLE editor နှင့် pip ပါဝင်ပါတယ်"]},
+      platform:"Windows (64-bit)", size:"≈34 MB", fileType:"EXE", version:{en:"3.15.3 (64-bit)", my:"3.15.3 (64-bit)"},
+      source:"python.org (official)", url:"https://www.python.org/ftp/python/3.15.3/python-3.15.3-amd64.exe", directOfficial:true,
+      keywords:"python programming language pip idle developer code" },
+
+    { id:"notepadplusplus", cat:"developer", name:"Notepad++", initials:"N++", color:"#3f7d2c", popular:false,
+      tagline:{en:"Light, fast code and text editor", my:"ပေါ့ပါးမြန်ဆန်သော code နှင့် text editor"},
+      desc:{en:"Notepad++ is a free, light and very fast text and code editor for Windows. It opens large files quickly, highlights syntax for many programming languages, and is handy for editing config files, notes and code side by side in tabs.",
+            my:"Notepad++ က Windows အတွက် အခမဲ့၊ ပေါ့ပါးပြီး အလွန်မြန်ဆန်သော text နှင့် code editor ဖြစ်ပါတယ်။ File အကြီးများကို မြန်မြန် ဖွင့်နိုင်ပြီး programming language များစွာအတွက် syntax highlighting ပါဝင်ကာ config file၊ မှတ်စုနှင့် code များကို tab များဖြင့် ဘေးချင်းယှဉ် ပြင်ရန် အဆင်ပြေပါတယ်။"},
+      features:{en:["Opens instantly, even large files","Syntax highlighting for many languages","Tabs, find & replace across files"],
+                my:["File အကြီးများကိုပါ ချက်ချင်း ဖွင့်နိုင်ပါတယ်","Language များစွာအတွက် syntax highlighting ပါပါတယ်","Tab များနှင့် file များစွာမှာ find & replace လုပ်နိုင်ပါတယ်"]},
+      platform:"Windows (64-bit)", size:"≈7 MB", fileType:"EXE", version:{en:"8.9.9.1 (64-bit)", my:"8.9.9.1 (64-bit)"},
+      source:"github.com/notepad-plus-plus (official)", url:"https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe", directOfficial:true,
+      keywords:"notepad++ notepad plus plus text editor code editor npp developer" },
+
+    { id:"android-studio", cat:"developer", name:"Android Studio", initials:"AS", color:"#1b7a43", popular:false,
+      tagline:{en:"Official IDE for Android apps", my:"Android app များအတွက် တရားဝင် IDE"},
+      desc:{en:"Android Studio is Google's official development environment for building Android apps with Kotlin and Java. It includes the code editor, layout designer and Android emulator. The installer is large (about 1.5 GB) and the first run downloads extra SDK components, so use a good internet connection and make sure you have enough free disk space.",
+            my:"Android Studio က Kotlin နှင့် Java ဖြင့် Android app များ တည်ဆောက်ရန် Google ၏ တရားဝင် development environment ဖြစ်ပါတယ်။ Code editor၊ layout designer နှင့် Android emulator ပါဝင်ပါတယ်။ Installer က ကြီးပါတယ် (၁.၅ GB ခန့်)၊ ပထမဆုံး ဖွင့်ချိန်မှာ SDK component များ ထပ်ပြီး download လုပ်ရလို့ internet ကောင်းကောင်း သုံးပြီး disk နေရာ လုံလောက်ကြောင်း သေချာပါစေ။"},
+      features:{en:["Official Google IDE for Android","Kotlin & Java with layout designer","Android emulator included"],
+                my:["Android အတွက် Google ၏ တရားဝင် IDE","Layout designer ပါသော Kotlin နှင့် Java","Android emulator ပါဝင်ပါတယ်"]},
+      platform:"Windows (64-bit)", size:"≈1.5 GB", fileType:"EXE", version:{en:"2026.2.3 Patch 1 (64-bit)", my:"2026.2.3 Patch 1 (64-bit)"},
+      source:"dl.google.com (Google official)", url:"https://dl.google.com/dl/android/studio/install/2026.2.3.7/android-studio-rabbit3-patch1-windows.exe", directOfficial:true,
+      keywords:"android studio google kotlin java app development ide emulator developer" }
   ];
 
   /* ---------- တပ်ဆင်နည်း (How to install) — step-by-step guide per software ---------- */
@@ -1578,20 +1628,89 @@
           "When Zoom opens, Sign In, or click Join a Meeting and enter a meeting ID (no account needed to join).",
           "When you join a meeting, click Allow if it asks for camera and microphone access."]},
     vscode:{
-      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — Visual Studio Code ၏ တရားဝင် download page ပွင့်လာပါမယ်။",
-          "Windows အတွက် User Installer (64-bit) ကို download လုပ်ပြီး file ကို သိမ်းပါ။",
-          "Download ပြီးရင် installer file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။",
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — Visual Studio Code installer file (User Installer 64-bit) တိုက်ရိုက် download ကျလာပါမယ်။ တခြား website စာမျက်နှာသို့ မရောက်ပါ။",
+          "Download ပြီးရင် Downloads folder ထဲက VSCodeUserSetup file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။",
           "I accept the agreement ကို ရွေးပြီး Next ကို နှိပ်ပါ။",
           "တပ်ဆင်မည့် folder နှင့် Start Menu folder ကို default အတိုင်းထားပြီး Next ကို ဆက်နှိပ်ပါ။",
           "Desktop icon နှင့် Add to PATH ကို check ထားပြီး Next ကို နှိပ်ပါ။",
           "Install button ကို နှိပ်ပြီး တပ်ဆင်မှု ပြီးရင် Finish ကို နှိပ်ပါ — Visual Studio Code ပွင့်လာပါမယ်။"],
-      en:["Tap the big Download button above — the official Visual Studio Code download page will open.",
-          "Download the User Installer (64-bit) for Windows and save the file.",
-          "When it finishes, double-click the installer file.",
+      en:["Tap the big Download button above — the Visual Studio Code installer file (User Installer, 64-bit) downloads directly. You will not be taken to another website page.",
+          "When it finishes, double-click the VSCodeUserSetup file in your Downloads folder.",
           "Select I accept the agreement, then click Next.",
           "Leave the install folder and Start Menu folder as the defaults and keep clicking Next.",
           "Tick the desktop icon and Add to PATH options, then click Next.",
-          "Click Install, and when it finishes click Finish — Visual Studio Code will open."]}
+          "Click Install, and when it finishes click Finish — Visual Studio Code will open."]},
+    git:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — Git installer file (64-bit) တိုက်ရိုက် download ကျလာပါမယ်။",
+          "Download ပြီးရင် Downloads folder ထဲက Git installer file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes ကို နှိပ်ပါ။",
+          "Next ကို ဆက်နှိပ်ပါ။ Default editor ရွေးတဲ့နေရာရောက်ရင် Visual Studio Code (သို့မဟုတ် Notepad++) တပ်ဆင်ထားရင် အဲ့ဒါကို ရွေးပါ — Vim က စတင်လေ့လာသူအတွက် ခက်နိုင်ပါတယ်။",
+          "ကျန်တဲ့ ရွေးချယ်စရာများကို default အတိုင်းထားပြီး Next ကို ဆက်နှိပ်ပါ။ အထူးသဖြင့် “Git from the command line and also from 3rd-party software” ကို default အတိုင်း ထားပါ။",
+          "Install button ကို နှိပ်ပြီး တပ်ဆင်မှု ပြီးအောင် စောင့်ပါ၊ ပြီးရင် Finish ကို နှိပ်ပါ။",
+          "စစ်ဆေးရန် — Start menu မှာ cmd လို့ ရှာပြီး Command Prompt ကို ဖွင့်ကာ git --version လို့ ရိုက်ပြီး Enter နှိပ်ပါ။ Version နံပါတ် ပေါ်လာရင် အောင်မြင်ပါပြီ။"],
+      en:["Tap the big Download button above — the Git installer file (64-bit) downloads directly.",
+          "When it finishes, double-click the Git installer file in your Downloads folder. If Windows asks for permission, click Yes.",
+          "Keep clicking Next. At the default editor choice, pick Visual Studio Code (or Notepad++) if you have it installed — Vim can be difficult for beginners.",
+          "Leave the remaining options as the defaults and keep clicking Next. In particular, keep \u201cGit from the command line and also from 3rd-party software\u201d as the default.",
+          "Click Install, wait for the installation to finish, then click Finish.",
+          "To check — search for cmd in the Start menu, open Command Prompt, type git --version and press Enter. If a version number appears, it worked."]},
+    nodejs:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — Node.js installer file (.msi, LTS 64-bit) တိုက်ရိုက် download ကျလာပါမယ်။",
+          "Download ပြီးရင် Downloads folder ထဲက node installer file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။",
+          "Next ကို နှိပ်ပါ။",
+          "I accept the terms in the License Agreement ကို အမှန်ခြစ်ပြီး Next ကို နှိပ်ပါ။",
+          "တပ်ဆင်မည့် folder နှင့် feature များကို default အတိုင်းထားပြီး Next ကို ဆက်နှိပ်ပါ။",
+          "Install button ကို နှိပ်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes ကို နှိပ်ပြီး တပ်ဆင်မှု ပြီးအောင် စောင့်ပါ။",
+          "Finish ကို နှိပ်ပါ။ စစ်ဆေးရန် Command Prompt (cmd) ကို ဖွင့်ပြီး node -v နှင့် npm -v လို့ ရိုက်ကြည့်ပါ — version နံပါတ်များ ပေါ်လာရင် အောင်မြင်ပါပြီ။"],
+      en:["Tap the big Download button above — the Node.js installer file (.msi, LTS 64-bit) downloads directly.",
+          "When it finishes, double-click the node installer file in your Downloads folder.",
+          "Click Next.",
+          "Tick I accept the terms in the License Agreement, then click Next.",
+          "Leave the install folder and features as the defaults and keep clicking Next.",
+          "Click Install. If Windows asks for permission, click Yes, and wait for the installation to finish.",
+          "Click Finish. To check, open Command Prompt (cmd) and type node -v and npm -v — if version numbers appear, it worked."]},
+    python:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — Python installer file (64-bit) တိုက်ရိုက် download ကျလာပါမယ်။",
+          "Download ပြီးရင် Downloads folder ထဲက python installer file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။",
+          "အရေးကြီးပါတယ် — installer အောက်ခြေက “Add python.exe to PATH” ကို အမှန်ခြစ်ပါ။ ဒါကို မခြစ်ရင် cmd ထဲမှာ python command အလုပ်မလုပ်ပါ။",
+          "Install Now ကို နှိပ်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes ကို နှိပ်ပြီး တပ်ဆင်မှု ပြီးအောင် စောင့်ပါ။",
+          "Setup was successful ပေါ်လာရင် Close ကို နှိပ်ပါ။",
+          "စစ်ဆေးရန် Command Prompt (cmd) အသစ်ဖွင့်ပြီး python --version လို့ ရိုက်ကြည့်ပါ — Python version ပေါ်လာရင် အောင်မြင်ပါပြီ။ မပေါ်ရင် PATH အမှန်ခြစ်ဖို့ မေ့ခဲ့တာ ဖြစ်နိုင်ပါတယ် — installer ကို ပြန်ဖွင့်ပြီး Modify လုပ်ပါ သို့မဟုတ် NeoTech ကို ဖုန်းဆက်ပါ။"],
+      en:["Tap the big Download button above — the Python installer file (64-bit) downloads directly.",
+          "When it finishes, double-click the python installer file in your Downloads folder.",
+          "Important — tick \u201cAdd python.exe to PATH\u201d at the bottom of the installer. Without this, the python command will not work in cmd.",
+          "Click Install Now. If Windows asks for permission, click Yes, and wait for the installation to finish.",
+          "When you see Setup was successful, click Close.",
+          "To check, open a new Command Prompt (cmd) and type python --version — if the Python version appears, it worked. If it does not, you may have missed the PATH tick — run the installer again and choose Modify, or call NeoTech."]},
+    notepadplusplus:{
+      my:["အပေါ်က Download button အကြီးကို နှိပ်ပါ — Notepad++ installer file (64-bit) တိုက်ရိုက် download ကျလာပါမယ်။",
+          "Download ပြီးရင် Downloads folder ထဲက npp installer file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes ကို နှိပ်ပါ။",
+          "ဘာသာစကား ရွေးပြီး OK နှိပ်ပါ၊ ပြီးရင် Next ကို နှိပ်ပါ။",
+          "I Agree ကို နှိပ်ပါ။",
+          "တပ်ဆင်မည့် folder ကို default အတိုင်းထားပြီး Next ကို နှိပ်ပါ။",
+          "Install button ကို နှိပ်ပြီး တပ်ဆင်မှု ပြီးအောင် စောင့်ပါ။",
+          "Finish ကို နှိပ်ပါ — Notepad++ ကို Desktop သို့မဟုတ် Start menu ကနေ ဖွင့်သုံးနိုင်ပါပြီ။"],
+      en:["Tap the big Download button above — the Notepad++ installer file (64-bit) downloads directly.",
+          "When it finishes, double-click the npp installer file in your Downloads folder. If Windows asks for permission, click Yes.",
+          "Choose your language, click OK, then click Next.",
+          "Click I Agree.",
+          "Leave the install folder as the default and click Next.",
+          "Click Install and wait for the installation to finish.",
+          "Click Finish — open Notepad++ from the Desktop or Start menu and start using it."]},
+    "android-studio":{
+      my:["အရင်ဆုံး disk နေရာ လုံလောက်ကြောင်း စစ်ပါ — installer က ၁.၅ GB ခန့် ကြီးပြီး SDK များ ထပ် download လုပ်ရလို့ နေရာအလွတ် အနည်းဆုံး ၁၀ GB ခန့် ရှိသင့်ပါတယ်။",
+          "အပေါ်က Download button အကြီးကို နှိပ်ပါ — Android Studio installer file (64-bit) တိုက်ရိုက် download ကျလာပါမယ်။ File ကြီးလို့ ကြာနိုင်ပါတယ် — ပြီးအောင် စောင့်ပါ။",
+          "Download ပြီးရင် Downloads folder ထဲက android-studio installer file ကို double-click နှိပ်ပြီး ဖွင့်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes ကို နှိပ်ပါ။",
+          "Next ကို နှိပ်ပါ။ Component ရွေးတဲ့နေရာမှာ Android Studio နှင့် Android Virtual Device နှစ်ခုလုံး အမှန်ခြစ်ထားပြီး Next ကို နှိပ်ပါ။",
+          "တပ်ဆင်မည့် folder ကို default အတိုင်းထားပြီး Next ကို နှိပ်ပါ။",
+          "Install button ကို နှိပ်ပြီး တပ်ဆင်မှု ပြီးအောင် စောင့်ပါ။ ပြီးရင် Next နှင့် Finish ကို နှိပ်ပါ။",
+          "Android Studio ပထမဆုံး ပွင့်လာရင် Setup Wizard ပေါ်လာပါမယ် — Standard ကို ရွေးပြီး Next ဆက်နှိပ်ပါ။ SDK component များ download လုပ်ပြီး တပ်ဆင်ပါလိမ့်မယ် (internet လိုပါတယ်)။ ပြီးရင် Finish ကို နှိပ်ပါ — Android app စတင် တည်ဆောက်နိုင်ပါပြီ။"],
+      en:["First check you have enough disk space — the installer is about 1.5 GB and extra SDK components download afterwards, so aim for at least about 10 GB free.",
+          "Tap the big Download button above — the Android Studio installer file (64-bit) downloads directly. The file is large, so it may take a while — wait for it to finish.",
+          "When it finishes, double-click the android-studio installer file in your Downloads folder. If Windows asks for permission, click Yes.",
+          "Click Next. On the components page, keep both Android Studio and Android Virtual Device ticked, then click Next.",
+          "Leave the install folder as the default and click Next.",
+          "Click Install and wait for the installation to finish. Then click Next and Finish.",
+          "The first time Android Studio opens, the Setup Wizard appears — choose Standard and keep clicking Next. It will download and install the SDK components (internet needed). Then click Finish — you can start building Android apps."]}
   };
 
   function catById(id){ for (var i=0;i<CATEGORIES.length;i++) if (CATEGORIES[i].id===id) return CATEGORIES[i]; return null; }
@@ -1618,6 +1737,7 @@
     source:{en:"Download source", my:"Download ရယူမည့် နေရာ"},
     onOfficial:{en:"See official download page", my:"တရားဝင် download page မှာ ကြည့်ပါ"},
     directNote:{en:"Direct download from NeoTech Computer", my:"NeoTech Computer မှ တိုက်ရိုက် download"},
+    directOfficialNote:{en:"Direct download — the installer file starts downloading right away", my:"တိုက်ရိုက် download — installer file တန်း download ကျလာပါမယ်"},
     officialNote:{en:"Opens the official download page", my:"တရားဝင် download page ကို ဖွင့်ပေးပါမယ်"},
     needHelp:{en:"Need help installing or setting up?", my:"Install / setup လုပ်ဖို့ အကူအညီလိုပါသလား?"},
     needHelpText:{en:"Call NeoTech Computer and we will install and set up this software for you.", my:"NeoTech Computer ကို ဖုန်းခေါ်ပါ၊ ဒီ software ကို တပ်ဆင် setup လုပ်ပေးပါမယ်။"},
@@ -1711,10 +1831,10 @@
       + '<p class="install-help">'+esc(s("installHelp"))+' <a class="phone-num" href="tel:+959692887691">09692887691</a></p>'
       + '</div>'
       + '<aside class="dl-panel">'
-      + '<a class="btn btn-primary btn-big" href="'+esc(app.url)+'" target="_blank" rel="noopener noreferrer">'
+      + '<a class="btn btn-primary btn-big" href="'+esc(app.url)+'"'+(app.directOfficial ? '' : ' target="_blank"')+' rel="noopener noreferrer">'
       + '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>'
       + s("downloadNow")+(app.size ? ' · '+esc(app.size) : '')+'</a>'
-      + '<p class="dl-sub">'+(app.direct ? s("directNote") : s("officialNote"))+'<br>'+esc(app.source)+'</p>'
+      + '<p class="dl-sub">'+(app.directOfficial ? s("directOfficialNote") : app.direct ? s("directNote") : s("officialNote"))+'<br>'+esc(app.source)+'</p>'
       + '<table class="info-table">'+rows+'</table>'
       + '<div class="help-note"><p><strong style="color:var(--text)">'+s("needHelp")+'</strong><br>'+s("needHelpText")+'</p>'
       + '<a class="btn btn-call" href="tel:+959692887691">'
