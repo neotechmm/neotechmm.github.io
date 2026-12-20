@@ -103,15 +103,19 @@
   .btn-facebook:hover{filter:brightness(1.12)}
   .btn-telegram{background:#1d8fc2;color:#fff;box-shadow:0 8px 24px rgba(34,158,217,.32)}
   .btn-telegram:hover{filter:brightness(1.12)}
+  .btn-tiktok{background:#010101;color:#fff;border-color:#2b4566;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .btn-tiktok:hover{filter:brightness(1.6)}
   .social-row{display:flex;gap:12px;flex-wrap:wrap}
-  .social-row .btn{flex:1 1 190px}
+  .social-row .btn{flex:1 1 150px;padding:12px 14px;white-space:nowrap}
   .follow-band{
     margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:24px;
     padding:32px 38px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
   }
   .follow-band h2{font-size:clamp(1.35rem,3vw,1.8rem)}
-  .follow-band p{color:var(--muted);margin:8px 0 0;max-width:520px}
-  .follow-band .social-row{flex:1 1 380px;max-width:520px}
+  .follow-band p{color:var(--muted);margin:8px 0 0;max-width:400px}
+  .follow-band>div:first-child{flex:1 1 300px;min-width:0}
+  .follow-band .social-row{flex:1 1 600px;max-width:660px;flex-wrap:nowrap}
+  .follow-band .social-row .btn{flex:1 1 0;min-width:0;padding:12px 8px;font-size:.9rem;gap:7px}
   .contact-card .social-row{margin-top:12px}
   .contact-card .social-row .btn{width:auto}
   .contact-follow-label{font-weight:800;color:var(--text)!important;margin:22px 0 0!important}
@@ -396,6 +400,11 @@
     .nav .btn{display:none}
     .nav .search{max-width:230px}
   }
+  @media (max-width:1080px){
+    .follow-band{flex-direction:column;align-items:stretch}
+    .follow-band p{max-width:none}
+    .follow-band .social-row{flex:none;width:100%;max-width:none}
+  }
   @media (max-width:900px){
     .nav-links{
       display:none;position:absolute;top:70px;left:-20px;right:-20px;flex-direction:column;
@@ -437,7 +446,11 @@
     .cta-band{padding:28px 22px}
     .cta-band .btn{width:100%}
     .follow-band{padding:26px 22px}
-    .follow-band .social-row{flex-basis:100%}
+    .follow-band .social-row{gap:10px}
+    .follow-band .social-row .btn{
+      flex-direction:column;gap:5px;padding:12px 6px;min-height:74px;
+      font-size:.82rem;line-height:1.35;white-space:normal;text-align:center;
+    }
     .detail-top{gap:16px}
     .tile.lg{width:74px;height:74px;border-radius:20px;font-size:1.5rem}
     body{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
@@ -455,6 +468,11 @@
     }
     .tabbar a.active{color:var(--cyan-bright)}
     .float-call{display:none}
+  }
+  @media (max-width:380px){
+    .follow-band{padding:24px 18px}
+    .follow-band .social-row{gap:8px}
+    .follow-band .social-row .btn{font-size:.76rem;padding:11px 4px}
   }
 </style>
 </head>
@@ -623,9 +641,9 @@
       <div class="follow-band">
         <div>
           <h2 data-en="Follow us" data-my="ကျွန်တော်တို့ကို Follow လုပ်ပါ">ကျွန်တော်တို့ကို Follow လုပ်ပါ</h2>
-          <p data-en="Follow NeoTech Computer on Facebook and Telegram for shop updates and new software."
-             data-my="ဆိုင်သတင်းနှင့် software အသစ်များအတွက် NeoTech Computer ကို Facebook နှင့် Telegram မှာ Follow လုပ်ထားပါ။">
-            ဆိုင်သတင်းနှင့် software အသစ်များအတွက် NeoTech Computer ကို Facebook နှင့် Telegram မှာ Follow လုပ်ထားပါ။</p>
+          <p data-en="Follow NeoTech Computer on Facebook, Telegram and TikTok for shop updates and new software."
+             data-my="ဆိုင်သတင်းနှင့် software အသစ်များအတွက် NeoTech Computer ကို Facebook၊ Telegram နှင့် TikTok မှာ Follow လုပ်ထားပါ။">
+            ဆိုင်သတင်းနှင့် software အသစ်များအတွက် NeoTech Computer ကို Facebook၊ Telegram နှင့် TikTok မှာ Follow လုပ်ထားပါ။</p>
         </div>
         <div class="social-row">
           <a class="btn btn-facebook" href="https://www.facebook.com/share/19pH1SAavf/" target="_blank" rel="noopener noreferrer" aria-label="NeoTech Computer Facebook Page (opens in a new tab)">
@@ -635,6 +653,10 @@
           <a class="btn btn-telegram" href="https://t.me/neotechcomputer2026" target="_blank" rel="noopener noreferrer" aria-label="NeoTech Computer Telegram Channel (opens in a new tab)">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.8Z"/></svg>
             <span data-en="Telegram Channel" data-my="Telegram Channel">Telegram Channel</span>
+          </a>
+          <a class="btn btn-tiktok" href="https://www.tiktok.com/@neotech.computer1" target="_blank" rel="noopener noreferrer" aria-label="NeoTech Computer TikTok (opens in a new tab)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.9v3c-1.6 0-3-.5-4.1-1.3v6.6c0 3.4-2.4 5.8-5.7 5.8A5.6 5.6 0 0 1 5.2 15c0-3.2 2.6-5.7 6-5.5v3.1c-1.6-.3-2.9.8-2.9 2.4 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.7-1.2 2.7-2.9V3h3.1Z"/></svg>
+            <span data-en="TikTok" data-my="TikTok">TikTok</span>
           </a>
         </div>
       </div>
@@ -922,6 +944,10 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.8Z"/></svg>
             <span data-en="Telegram Channel" data-my="Telegram Channel">Telegram Channel</span>
           </a>
+          <a class="btn btn-tiktok" href="https://www.tiktok.com/@neotech.computer1" target="_blank" rel="noopener noreferrer" aria-label="NeoTech Computer TikTok (opens in a new tab)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.9v3c-1.6 0-3-.5-4.1-1.3v6.6c0 3.4-2.4 5.8-5.7 5.8A5.6 5.6 0 0 1 5.2 15c0-3.2 2.6-5.7 6-5.5v3.1c-1.6-.3-2.9.8-2.9 2.4 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.7-1.2 2.7-2.9V3h3.1Z"/></svg>
+            <span data-en="TikTok" data-my="TikTok">TikTok</span>
+          </a>
         </div>
       </div>
       <div class="contact-card">
@@ -1083,6 +1109,7 @@
           <h4 data-en="Follow us" data-my="ကျွန်တော်တို့ကို Follow လုပ်ပါ">ကျွန်တော်တို့ကို Follow လုပ်ပါ</h4>
           <a href="https://www.facebook.com/share/19pH1SAavf/" target="_blank" rel="noopener noreferrer" aria-label="NeoTech Computer Facebook Page (opens in a new tab)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5Z"/></svg><span data-en="Facebook Page" data-my="Facebook စာမျက်နှာ">Facebook စာမျက်နှာ</span></a>
           <a href="https://t.me/neotechcomputer2026" target="_blank" rel="noopener noreferrer" aria-label="NeoTech Computer Telegram Channel (opens in a new tab)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.8Z"/></svg><span data-en="Telegram Channel" data-my="Telegram Channel">Telegram Channel</span></a>
+          <a href="https://www.tiktok.com/@neotech.computer1" target="_blank" rel="noopener noreferrer" aria-label="NeoTech Computer TikTok (opens in a new tab)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.9v3c-1.6 0-3-.5-4.1-1.3v6.6c0 3.4-2.4 5.8-5.7 5.8A5.6 5.6 0 0 1 5.2 15c0-3.2 2.6-5.7 6-5.5v3.1c-1.6-.3-2.9.8-2.9 2.4 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.7-1.2 2.7-2.9V3h3.1Z"/></svg><span data-en="TikTok" data-my="TikTok">TikTok</span></a>
         </div>
       </div>
     </div>
