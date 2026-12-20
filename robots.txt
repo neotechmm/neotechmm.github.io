@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://neotechmm.github.io/sitemap.xml
