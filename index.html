@@ -621,6 +621,67 @@
     .follow-band .social-row{gap:8px}
     .follow-band .social-row .btn{font-size:.76rem;padding:11px 4px}
   }
+
+  /* Computer Service & Tech News */
+  .news-toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:26px 0 6px}
+  .news-toolbar .search{margin-left:0;max-width:420px}
+  .news-admin-btn{margin-left:auto}
+  .news-count{color:var(--muted);font-weight:600;margin:8px 2px 0;min-height:1.5em}
+  .news-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:22px}
+  .news-card{background:var(--card-bg);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--card-shadow);display:flex;flex-direction:column}
+  .news-card[hidden]{display:none}
+  .news-banner{position:relative;min-height:132px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:20px 22px;overflow:hidden}
+  .news-banner::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 90% at 88% 20%,rgba(255,255,255,.28),transparent 65%),radial-gradient(circle at 88% 30%,transparent 0 62px,rgba(255,255,255,.22) 63px 64px,transparent 65px),radial-gradient(circle at 88% 30%,transparent 0 98px,rgba(255,255,255,.13) 99px 100px,transparent 101px)}
+  .news-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .news-banner .nb-label{position:relative;font-weight:800;font-size:1.28rem;line-height:1.3;color:#fff;text-shadow:0 2px 12px rgba(0,20,50,.55);max-width:75%}
+  .news-banner .nb-icon{position:relative;flex:none;width:58px;height:58px;border-radius:17px;background:rgba(4,26,61,.42);border:1px solid rgba(255,255,255,.4);display:grid;place-items:center}
+  .news-banner .nb-icon svg{stroke:#fff}
+  .news-body{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .news-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:#aac8e6;font-size:.86rem;font-weight:700}
+  .news-date{font-family:"JetBrains Mono","Noto Sans Myanmar",monospace}
+  .news-new{background:linear-gradient(135deg,#5ff2bb,var(--green));color:#03302a;border-radius:999px;padding:2px 10px;font-size:.74rem;font-weight:800}
+  .news-card h3{font-size:1.22rem;font-weight:800;line-height:1.45}
+  .news-card p{color:var(--muted);margin:0;font-size:.97rem}
+  .news-full{color:#e4effc!important;white-space:pre-line}
+  .news-full[hidden]{display:none}
+  .news-tags{display:flex;gap:6px;flex-wrap:wrap}
+  .news-tags button{border:1px solid rgba(103,199,255,.34);background:linear-gradient(180deg,#1d559c,#17457f);color:#dcf0ff;border-radius:999px;padding:4px 11px;font-size:.76rem;font-weight:700;min-height:30px}
+  .news-tags button:hover{border-color:var(--cyan-bright)}
+  .news-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+  .news-actions .btn{min-height:46px;padding:10px 18px;font-size:.93rem}
+  .news-source{color:#aac8e6;font-size:.86rem;font-weight:600}
+  .admin-panel{margin-top:30px;background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,0) 46%),linear-gradient(160deg,#17457f,#0a2c5e);border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:var(--card-shadow)}
+  .admin-panel[hidden]{display:none}
+  .admin-panel h2{font-size:1.45rem}
+  .admin-note{color:var(--muted);margin:10px 0 0;max-width:760px}
+  .admin-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .admin-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .admin-field.full{grid-column:1/-1}
+  .admin-field label{font-weight:800;font-size:.93rem}
+  .admin-input{width:100%;border-radius:12px;border:1px solid var(--line);background:#08264f;color:var(--text);padding:12px 15px;outline:none;min-height:50px;font:inherit}
+  textarea.admin-input{min-height:96px;resize:vertical;line-height:1.6}
+  .admin-input:focus{border-color:var(--cyan-bright);box-shadow:0 0 0 3px rgba(69,213,255,.32)}
+  .admin-checks{display:flex;gap:8px;flex-wrap:wrap}
+  .admin-checks label{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);background:#0e3468;border-radius:999px;padding:8px 14px;font-weight:700;font-size:.88rem;cursor:pointer;min-height:42px}
+  .admin-checks input{width:18px;height:18px;accent-color:var(--blue)}
+  .admin-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:22px}
+  .admin-msg{color:var(--green);font-weight:800;margin:14px 0 0;min-height:1.4em}
+  .admin-list{display:grid;gap:10px;margin-top:26px}
+  .admin-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#08264f;border:1px solid var(--line);border-radius:14px;padding:13px 16px}
+  .admin-row .ar-title{flex:1 1 260px;min-width:0;font-weight:800}
+  .admin-row .ar-date{color:#aac8e6;font-weight:700;font-size:.88rem}
+  .admin-row button{min-height:42px;padding:8px 16px;border-radius:10px;border:1px solid #3a6ea8;background:var(--chip);color:var(--text);font-weight:800}
+  .admin-row button.danger{background:linear-gradient(135deg,#e11d48,#9f1239);border-color:#fb7185}
+  .admin-row button:hover{filter:brightness(1.2)}
+  @media (max-width:900px){ .news-grid{grid-template-columns:1fr} .admin-form{grid-template-columns:1fr} }
+  @media (max-width:640px){
+    .tabbar{grid-template-columns:repeat(5,1fr)}
+    .tabbar a{font-size:.66rem}
+    .news-admin-btn{margin-left:0;width:100%}
+    .news-toolbar .search{max-width:none;flex:1 1 100%}
+    .admin-panel{padding:24px 20px}
+    .news-actions .btn{flex:1 1 100%}
+  }
 </style>
 </head>
 <body>
@@ -635,6 +696,7 @@
       <a href="#/" data-route="home">Home</a>
       <a href="#/software" data-route="software">Software</a>
       <a href="#/services" data-route="services">Services</a>
+      <a href="#/news" data-route="news">Tech News</a>
       <a href="#/contact" data-route="contact">Contact</a>
     </nav>
     <form class="search" id="headerSearch" role="search" autocomplete="off">
@@ -1280,6 +1342,135 @@
   </section>
 </div>
 
+
+<!-- ================= TECH NEWS ================= -->
+<div class="view" id="view-news" hidden>
+  <div class="wrap page-head">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="#/">Home</a><span aria-hidden="true">›</span><span>Computer Service &amp; Tech News</span>
+    </nav>
+    <p class="kicker" data-en="Repair guides · Updates · IT news" data-my="ပြင်ဆင်နည်း · Update သတင်း · IT သတင်း">ပြင်ဆင်နည်း · Update သတင်း · IT သတင်း</p>
+    <h1 data-en="Computer Service &amp; Tech News" data-my="Computer Service &amp; Tech News">Computer Service &amp; Tech News</h1>
+    <p class="lede" data-en="Computer service know-how, laptop &amp; desktop repair, hardware and chip-level repair, Windows, software, driver, BIOS and firmware updates, the latest IT news, and technician tips &amp; tricks — newest first, each with its source link."
+       data-my="Computer Service နည်းပညာများ၊ Laptop/Desktop ပြင်ဆင်နည်းများ၊ Hardware နှင့် Chip-level Repair၊ Windows / Software / Driver / BIOS / Firmware Update သတင်းများ၊ နောက်ဆုံးရ IT သတင်းများနှင့် Technician Tips &amp; Tricks များကို နောက်ဆုံးရအစဉ်အတိုင်း Source Link နှင့်တကွ စုစည်းတင်ဆက်ထားပါတယ်။">
+      Computer Service နည်းပညာများ၊ Laptop/Desktop ပြင်ဆင်နည်းများ၊ Hardware နှင့် Chip-level Repair၊ Windows / Software / Driver / BIOS / Firmware Update သတင်းများ၊ နောက်ဆုံးရ IT သတင်းများနှင့် Technician Tips &amp; Tricks များကို နောက်ဆုံးရအစဉ်အတိုင်း Source Link နှင့်တကွ စုစည်းတင်ဆက်ထားပါတယ်။</p>
+    <div class="news-toolbar">
+      <form class="search" id="newsSearchForm" role="search" autocomplete="off">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="newsSearchInput" data-en-ph="Search news — e.g. Windows, BIOS, SSD…" data-my-ph="သတင်း ရှာရန် — ဥပမာ Windows, BIOS, SSD…" placeholder="သတင်း ရှာရန် — ဥပမာ Windows, BIOS, SSD…" aria-label="Search tech news" />
+      </form>
+      <button class="btn btn-ghost news-admin-btn" type="button" id="newsAdminToggle" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span data-en="Admin: add / edit news" data-my="Admin: သတင်း ထည့် / ပြင်ရန်">Admin: သတင်း ထည့် / ပြင်ရန်</span>
+      </button>
+    </div>
+    <div class="filters" id="newsFilters" role="group" aria-label="Filter news by category" style="margin-top:18px"></div>
+    <p class="news-count" id="newsCount" role="status"></p>
+  </div>
+
+  <section style="padding-top:6px">
+    <div class="wrap">
+      <div class="news-grid" id="newsGrid"></div>
+      <div class="no-results" id="newsNoResults" hidden>
+        <strong data-en="No news found" data-my="သတင်း မတွေ့ပါ">သတင်း မတွေ့ပါ</strong>
+        <span data-en="Try another category or search word." data-my="အခြား အမျိုးအစား သို့မဟုတ် ရှာဖွေစကားလုံးနဲ့ စမ်းကြည့်ပါ။">အခြား အမျိုးအစား သို့မဟုတ် ရှာဖွေစကားလုံးနဲ့ စမ်းကြည့်ပါ။</span>
+      </div>
+
+      <div class="admin-panel" id="newsAdmin" hidden>
+        <p class="kicker">Admin Panel</p>
+        <h2 data-en="Add, edit or delete news" data-my="သတင်း ထည့်၊ ပြင်၊ ဖျက်ရန်">သတင်း ထည့်၊ ပြင်၊ ဖျက်ရန်</h2>
+        <p class="admin-note" data-en="Changes are saved in this browser (localStorage) on this device. Use Export to copy or download the full news list as JSON, so it can be backed up or put into the website file later."
+           data-my="ပြင်ဆင်မှုများကို ဒီ browser (localStorage) ထဲမှာ ဒီ device အတွက်သာ သိမ်းပါတယ်။ သတင်းစာရင်း အပြည့်အစုံကို JSON အဖြစ် copy / download လုပ်ပြီး backup သိမ်းထားနိုင်သလို နောက်မှ website file ထဲ ထည့်သွင်းနိုင်ပါတယ်။">
+          ပြင်ဆင်မှုများကို ဒီ browser (localStorage) ထဲမှာ ဒီ device အတွက်သာ သိမ်းပါတယ်။ သတင်းစာရင်း အပြည့်အစုံကို JSON အဖြစ် copy / download လုပ်ပြီး backup သိမ်းထားနိုင်သလို နောက်မှ website file ထဲ ထည့်သွင်းနိုင်ပါတယ်။</p>
+
+        <form class="admin-form" id="newsAdminForm" autocomplete="off">
+          <input type="hidden" id="naId" />
+          <div class="admin-field">
+            <label for="naTitleMy" data-en="Title (Myanmar)" data-my="ခေါင်းစဉ် (မြန်မာ)">ခေါင်းစဉ် (မြန်မာ)</label>
+            <input class="admin-input" type="text" id="naTitleMy" required />
+          </div>
+          <div class="admin-field">
+            <label for="naTitleEn" data-en="Title (English)" data-my="ခေါင်းစဉ် (English)">ခေါင်းစဉ် (English)</label>
+            <input class="admin-input" type="text" id="naTitleEn" required />
+          </div>
+          <div class="admin-field">
+            <label for="naDate" data-en="Date" data-my="ရက်စွဲ">ရက်စွဲ</label>
+            <input class="admin-input" type="date" id="naDate" required />
+          </div>
+          <div class="admin-field">
+            <label for="naCat" data-en="Main category" data-my="အဓိက အမျိုးအစား">အဓိက အမျိုးအစား</label>
+            <select class="admin-input" id="naCat"></select>
+          </div>
+          <div class="admin-field full">
+            <label data-en="Tags (tick all that apply)" data-my="Tag များ (သက်ဆိုင်သမျှ ရွေးပါ)">Tag များ (သက်ဆိုင်သမျှ ရွေးပါ)</label>
+            <div class="admin-checks" id="naTags"></div>
+          </div>
+          <div class="admin-field">
+            <label for="naSummaryMy" data-en="Short summary (Myanmar)" data-my="အကျဉ်းချုပ် (မြန်မာ)">အကျဉ်းချုပ် (မြန်မာ)</label>
+            <textarea class="admin-input" id="naSummaryMy" required></textarea>
+          </div>
+          <div class="admin-field">
+            <label for="naSummaryEn" data-en="Short summary (English)" data-my="အကျဉ်းချုပ် (English)">အကျဉ်းချုပ် (English)</label>
+            <textarea class="admin-input" id="naSummaryEn" required></textarea>
+          </div>
+          <div class="admin-field">
+            <label for="naBodyMy" data-en="Full content (Myanmar)" data-my="အကြောင်းအရာ အပြည့်အစုံ (မြန်မာ)">အကြောင်းအရာ အပြည့်အစုံ (မြန်မာ)</label>
+            <textarea class="admin-input" id="naBodyMy"></textarea>
+          </div>
+          <div class="admin-field">
+            <label for="naBodyEn" data-en="Full content (English)" data-my="အကြောင်းအရာ အပြည့်အစုံ (English)">အကြောင်းအရာ အပြည့်အစုံ (English)</label>
+            <textarea class="admin-input" id="naBodyEn"></textarea>
+          </div>
+          <div class="admin-field">
+            <label for="naImage" data-en="Image URL (optional — blank uses a banner)" data-my="ပုံ URL (မထည့်ရင် banner ပုံ သုံးပါမယ်)">ပုံ URL (မထည့်ရင် banner ပုံ သုံးပါမယ်)</label>
+            <input class="admin-input" type="url" id="naImage" placeholder="https://…" />
+          </div>
+          <div class="admin-field">
+            <label for="naSourceName" data-en="Source name" data-my="Source အမည်">Source အမည်</label>
+            <input class="admin-input" type="text" id="naSourceName" placeholder="e.g. Windows Latest" />
+          </div>
+          <div class="admin-field full">
+            <label for="naSourceUrl" data-en="Source link (URL)" data-my="Source Link (URL)">Source Link (URL)</label>
+            <input class="admin-input" type="url" id="naSourceUrl" placeholder="https://…" />
+          </div>
+          <div class="admin-field full">
+            <div class="admin-actions" style="margin-top:0">
+              <button class="btn btn-primary" type="submit" id="naSave" data-en="Save news" data-my="သတင်း သိမ်းရန်">သတင်း သိမ်းရန်</button>
+              <button class="btn btn-ghost" type="button" id="naCancel" data-en="Clear / cancel edit" data-my="ရှင်းလင်း / ပြင်တာ ပယ်ဖျက်ရန်">ရှင်းလင်း / ပြင်တာ ပယ်ဖျက်ရန်</button>
+            </div>
+          </div>
+        </form>
+        <p class="admin-msg" id="naMsg" role="status"></p>
+
+        <h3 style="margin-top:34px;font-size:1.1rem;font-weight:800" data-en="All news (newest first)" data-my="သတင်းအားလုံး (နောက်ဆုံးရ အရင်)">သတင်းအားလုံး (နောက်ဆုံးရ အရင်)</h3>
+        <div class="admin-list" id="naList"></div>
+
+        <h3 style="margin-top:36px;font-size:1.1rem;font-weight:800" data-en="Export / import news list (JSON)" data-my="သတင်းစာရင်း Export / Import (JSON)">သတင်းစာရင်း Export / Import (JSON)</h3>
+        <div class="admin-field full" style="margin-top:14px">
+          <label for="naExport" data-en="News list JSON — copy it, or paste a saved list and import" data-my="သတင်းစာရင်း JSON — copy လုပ်ပါ၊ သို့မဟုတ် သိမ်းထားတာ paste လုပ်ပြီး import လုပ်ပါ">သတင်းစာရင်း JSON — copy လုပ်ပါ၊ သို့မဟုတ် သိမ်းထားတာ paste လုပ်ပြီး import လုပ်ပါ</label>
+          <textarea class="admin-input" id="naExport" style="min-height:150px;font-family:'JetBrains Mono',monospace;font-size:.82rem" spellcheck="false"></textarea>
+        </div>
+        <div class="admin-actions">
+          <button class="btn btn-primary" type="button" id="naCopyExport" data-en="Copy news list" data-my="သတင်းစာရင်း Copy လုပ်ရန်">သတင်းစာရင်း Copy လုပ်ရန်</button>
+          <button class="btn btn-ghost" type="button" id="naDownloadExport" data-en="Download JSON file" data-my="JSON file Download လုပ်ရန်">JSON file Download လုပ်ရန်</button>
+          <button class="btn btn-ghost" type="button" id="naImport" data-en="Import from box above" data-my="အပေါ်က box ကနေ Import လုပ်ရန်">အပေါ်က box ကနေ Import လုပ်ရန်</button>
+          <button class="btn btn-ghost" type="button" id="naReset" data-en="Reset my changes" data-my="ကျွန်တော့် ပြင်ဆင်မှုများ Reset လုပ်ရန်">ကျွန်တော့် ပြင်ဆင်မှုများ Reset လုပ်ရန်</button>
+        </div>
+      </div>
+
+      <div class="cta-band" style="margin-top:52px">
+        <div>
+          <h2 data-en="Computer trouble? NeoTech Computer can help" data-my="ကွန်ပျူတာ ပြဿနာရှိလား? NeoTech Computer က ကူညီပေးနိုင်ပါတယ်">ကွန်ပျူတာ ပြဿနာရှိလား? NeoTech Computer က ကူညီပေးနိုင်ပါတယ်</h2>
+          <p data-en="Repair, Windows installation, driver &amp; BIOS updates and software setup — call us and describe the problem."
+             data-my="ပြင်ဆင်ခြင်း၊ Windows တင်ပေးခြင်း၊ Driver / BIOS update နှင့် software setup — ဖုန်းခေါ်ပြီး ပြဿနာကို ပြောပြပါ။">
+            ပြင်ဆင်ခြင်း၊ Windows တင်ပေးခြင်း၊ Driver / BIOS update နှင့် software setup — ဖုန်းခေါ်ပြီး ပြဿနာကို ပြောပြပါ။</p>
+        </div>
+        <a class="btn" href="tel:+959692887691"><span class="phone-num">09692887691</span></a>
+      </div>
+    </div>
+  </section>
+</div>
+
 </main>
 
 <footer>
@@ -1306,6 +1497,7 @@
           <a href="#/">Home</a>
           <a href="#/software">Software</a>
           <a href="#/services">Services</a>
+          <a href="#/news">Computer Service &amp; Tech News</a>
           <a href="#/contact">Contact</a>
         </div>
         <div>
@@ -1352,6 +1544,10 @@
   <a href="#/services" data-route="services">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>
     Services
+  </a>
+  <a href="#/news" data-route="news">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2Z"/><path d="M17 8h3v9a2 2 0 0 1-2 2M7 9h7M7 13h7M7 17h4"/></svg>
+    News
   </a>
   <a href="#/contact" data-route="contact">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -2090,8 +2286,433 @@
       document.getElementById("relatedApps").innerHTML = "";
     }
   }
+
+  /* ---------- Computer Service & Tech News ---------- */
+  var NEWS_CATS = [
+    { id:"service", grad:"linear-gradient(120deg,#0057d6,#00a6f5)", icon:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/>',
+      name:{en:"Computer Service", my:"Computer Service"} },
+    { id:"repair", grad:"linear-gradient(120deg,#0f766e,#14b8a6)", icon:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M9 9l2 2-2 2M13.5 13H16"/>',
+      name:{en:"Laptop / Desktop Repair", my:"Laptop / Desktop Repair"} },
+    { id:"chip", grad:"linear-gradient(120deg,#6d28d9,#a855f7)", icon:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3"/>',
+      name:{en:"Hardware & Chip-level Repair", my:"Hardware & Chip-level Repair"} },
+    { id:"windows", grad:"linear-gradient(120deg,#0369a1,#38bdf8)", icon:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
+      name:{en:"Windows Update", my:"Windows Update"} },
+    { id:"software-update", grad:"linear-gradient(120deg,#1d4ed8,#60a5fa)", icon:'<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>',
+      name:{en:"Software Update", my:"Software Update"} },
+    { id:"driver", grad:"linear-gradient(120deg,#b45309,#f59e0b)", icon:'<path d="M12 3v10M8 9l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+      name:{en:"Driver / BIOS / Firmware", my:"Driver / BIOS / Firmware"} },
+    { id:"it-news", grad:"linear-gradient(120deg,#be123c,#fb7185)", icon:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2Z"/><path d="M17 8h3v9a2 2 0 0 1-2 2M7 9h7M7 13h7M7 17h4"/>',
+      name:{en:"IT / Technology News", my:"IT / Technology News"} },
+    { id:"tips", grad:"linear-gradient(120deg,#15803d,#4ade80)", icon:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/>',
+      name:{en:"Technician Tips & Tricks", my:"Technician Tips & Tricks"} }
+  ];
+  function newsCat(id){
+    for (var i=0;i<NEWS_CATS.length;i++) if (NEWS_CATS[i].id===id) return NEWS_CATS[i];
+    return NEWS_CATS[0];
+  }
+
+  var NEWS_SEED = [
+    { id:"chrome-159-security-2026-12-17", date:"2026-12-17", cat:"software-update", tags:["software-update","tips"],
+      title:{en:"Chrome 159 security update: 16 fixes, update today",
+             my:"Chrome 159 လုံခြုံရေး update — ပြင်ဆင်ချက် ၁၆ ခု၊ ဒီနေ့ update လုပ်ပါ"},
+      summary:{en:"Google released a Chrome 159 security update on 17 December 2026 fixing 16 vulnerabilities, including a critical FileAPI sandbox-escape bug (CVE-2026-155242). Update to 159.0.8154.112/.113 on Windows/Mac.",
+               my:"Google က ၂၀၂၆ ဒီဇင်ဘာ ၁၇ ရက်မှာ Chrome 159 လုံခြုံရေး update ထုတ်ပေးပြီး အားနည်းချက် ၁၆ ခု ပြင်ထားပါတယ်။ အဲဒီထဲမှာ အရေးကြီးတဲ့ FileAPI sandbox-escape bug (CVE-2026-155242) လည်း ပါပါတယ်။ Windows/Mac မှာ 159.0.8154.112/.113 ကို update လုပ်ပါ။"},
+      body:{en:"No active exploitation has been confirmed yet, but a sandbox-escape flaw is exactly the kind attackers study once a patch is public, so do not wait. Open Chrome, go to Help > About Google Chrome, let it download the update, then click Relaunch. On Android, update Chrome from Google Play to 159.0.8154.112. If you look after office laptops on the Extended Stable channel, that build is 156.0.8078.159.",
+            my:"လက်ရှိမှာ တိုက်ခိုက်ခံရကြောင်း အတည်ပြုချက် မရှိသေးပေမယ့် sandbox-escape အားနည်းချက်မျိုးက patch ထွက်ပြီးရင် တိုက်ခိုက်သူတွေ လေ့လာတတ်တဲ့ အမျိုးအစားမို့ မစောင့်ပါနဲ့။ Chrome ကိုဖွင့်ပြီး Help > About Google Chrome ကိုသွားကာ update download ကျလာအောင် စောင့်ပြီး Relaunch နှိပ်ပါ။ Android မှာတော့ Google Play ကနေ Chrome 159.0.8154.112 ကို update လုပ်ပါ။ ရုံးသုံး laptop တွေမှာ Extended Stable သုံးထားရင် version က 156.0.8078.159 ဖြစ်ပါတယ်။"},
+      image:"", sourceName:"TrustLoud", sourceUrl:"https://trustloud.com/chrome-159-security-update/" },
+
+    { id:"mosfet-short-repair-2026-12-17", date:"2026-12-17", cat:"chip", tags:["chip","repair"],
+      title:{en:"Chip-level: finding and fixing a shorted MOSFET on a dead laptop",
+             my:"Chip-level: မပွင့်တော့တဲ့ laptop မှာ short ဖြစ်နေတဲ့ MOSFET ကို ရှာပြီး ပြင်နည်း"},
+      summary:{en:"A worked board-level example (Alienware m15 R7, no power): check the power draw, inspect the board, probe each power rail to ground, then inject a low, current-limited voltage to find the part that warms up.",
+               my:"Board-level လက်တွေ့ ဥပမာ (Alienware m15 R7၊ power မလာတော့တဲ့ စက်) — power draw စစ်ခြင်း၊ board ကို စူးစမ်းခြင်း၊ power rail တစ်ခုချင်းကို ground နဲ့ တိုင်းခြင်းနဲ့ current limit ပါတဲ့ voltage အနိမ့် ထည့်သွင်းပြီး ပူလာတဲ့ အစိတ်အပိုင်းကို ရှာခြင်းတို့ ပါပါတယ်။"},
+      body:{en:"Key points for technicians: the first part to warm under voltage injection is a suspect, not proof — confirm by lifting or isolating it and measuring the rail again. Before fitting a new MOSFET of the same part number, test the parts around it: a shorted capacitor or a damaged gate driver can kill the replacement instantly. Board-level work needs hot-air control, magnification, flux and a current-limited supply; practise on scrap boards first, and stop if the board shows liquid damage or the battery is swollen. After the repair, verify under load — boot, charging and temperature — before fully reassembling.",
+            my:"Technician များအတွက် အဓိကအချက်များ — voltage ထည့်သွင်းစမ်းတဲ့အခါ အရင်ဆုံး ပူလာတဲ့ အစိတ်အပိုင်းက သံသယရှိစရာပဲ ဖြစ်ပြီး သက်သေမဟုတ်ပါ။ ဖြုတ်ပြီး သီးခြားခွဲကာ rail ကို ပြန်တိုင်းပြီး အတည်ပြုပါ။ MOSFET အသစ် (part number တူတာ) မတပ်ခင် ပတ်ဝန်းကျင်က အစိတ်အပိုင်းတွေကို စစ်ပါ — short ဖြစ်နေတဲ့ capacitor ဒါမှမဟုတ် ပျက်နေတဲ့ gate driver က အသစ်တပ်တာကို ချက်ချင်း ပျက်စေနိုင်ပါတယ်။ Board-level အလုပ်အတွက် hot-air ထိန်းချုပ်မှု၊ ချဲ့ကြည့်ကိရိယာ၊ flux နဲ့ current-limited supply လိုအပ်ပြီး scrap board တွေမှာ အရင် လေ့ကျင့်ပါ။ ရေဝင်ထားတဲ့ လက္ခဏာ ဒါမှမဟုတ် battery ဖောင်းနေရင် ရပ်ပါ။ ပြင်ပြီးရင် အပြည့်အစုံ ပြန်မတပ်ခင် boot တက်ခြင်း၊ အားသွင်းခြင်းနဲ့ အပူချိန်ကို load နဲ့ စမ်းသပ်အတည်ပြုပါ။"},
+      image:"", sourceName:"HowTos.video", sourceUrl:"https://howtos.video/how-to/find-and-fix-a-shorted-mosfet-on-an-alienware-m15-r7" },
+
+    { id:"ssd-prices-2026-12-14", date:"2026-12-14", cat:"it-news", tags:["it-news","chip","service"],
+      title:{en:"SSD prices: contract prices at record highs, spot prices falling",
+             my:"SSD ဈေးနှုန်း — contract ဈေး စံချိန်တင် မြင့်နေပြီး spot ဈေး ကျနေပါတယ်"},
+      summary:{en:"PC SSD contract prices rose for a seventh straight quarter to record highs (about $147.6 for 256GB and $277.2 for 512GB, up 10%), while the 512Gb TLC NAND wafer spot price fell 45.8% in two months.",
+               my:"PC SSD contract ဈေးနှုန်းတွေက သုံးလပတ် ၇ ခုဆက်တိုက် တက်လာပြီး စံချိန်တင် မြင့်နေပါတယ် (256GB ကို $147.6 ခန့်၊ 512GB ကို $277.2 ခန့်၊ ၁၀% တက်)။ တစ်ဖက်မှာတော့ 512Gb TLC NAND wafer spot ဈေးက နှစ်လအတွင်း ၄၅.၈% ကျသွားပါတယ်။"},
+      body:{en:"Why the split? Contract prices are pulled up by enterprise SSDs for AI servers — memory makers give AI-server supply priority and cut general-purpose PC SSD supply. Spot prices are pulled down by weak consumer demand and distributor sell-offs. For a computer shop this means: do not expect retail NVMe prices to drop overnight just because wafer spot prices fell, and quote SSD upgrade jobs with today's actual stock price rather than an old price list.",
+            my:"ဘာကြောင့် ကွဲလွဲနေတာလဲ? Contract ဈေးကို AI server တွေအတွက် enterprise SSD တွေက ဆွဲတင်နေတာပါ — memory ထုတ်လုပ်သူတွေက AI server supply ကို ဦးစားပေးပြီး PC သုံး SSD supply ကို လျှော့ချထားပါတယ်။ Spot ဈေးကတော့ consumer demand အားနည်းတာနဲ့ distributor တွေ stock ရှင်းရောင်းတာကြောင့် ကျနေပါတယ်။ Computer ဆိုင်အတွက်ဆိုရင် wafer spot ဈေးကျတိုင်း လက်လီ NVMe ဈေး ချက်ချင်း ကျမယ်လို့ မမျှော်လင့်ပါနဲ့။ SSD upgrade အလုပ်တွေကို ဈေးနှုန်းစာရင်း အဟောင်းနဲ့ မဟုတ်ဘဲ ဒီနေ့ တကယ့် stock ဈေးနဲ့ တွက်ချက်ပြောပါ။"},
+      image:"", sourceName:"VLSI.kr", sourceUrl:"https://www.vlsi.kr/en/ssd-contract-prices-flash-en/" },
+
+    { id:"slow-laptop-service-2026-12-14", date:"2026-12-14", cat:"service", tags:["service","tips"],
+      title:{en:"Slow laptop or PC? Diagnose the bottleneck before spending money",
+             my:"Laptop / PC နှေးနေလား? ပိုက်ဆံမကုန်ခင် နှေးရတဲ့ အကြောင်းရင်းကို အရင် ရှာပါ"},
+      summary:{en:"A slow laptop rarely needs a “cleaner” app. Restart properly, check CPU / Memory / Disk in Task Manager, disable unneeded startup apps, keep 15–20% of the system drive free, install updates and run a full malware scan.",
+               my:"နှေးနေတဲ့ laptop က “cleaner” app လိုအပ်တာ ရှားပါတယ်။ စနစ်တကျ restart လုပ်ပါ၊ Task Manager မှာ CPU / Memory / Disk ကို စစ်ပါ၊ မလိုအပ်တဲ့ startup app တွေ ပိတ်ပါ၊ system drive ရဲ့ ၁၅–၂၀% ကို လွတ်အောင်ထားပါ၊ update တွေ တင်ပြီး malware scan အပြည့်အစုံ လုပ်ပါ။"},
+      body:{en:"If those free steps do not help, the limit is usually hardware: 4GB of RAM, a spinning hard drive, a failing SSD, or a processor too old for modern browsers. With 4GB RAM, Windows 11 swaps to disk constantly — 8GB is the practical minimum and 16GB is comfortable. Replacing a hard drive with an SSD is still the single biggest speed upgrade for an older laptop, and adding RAM is second. That is exactly the check NeoTech Computer runs before quoting an upgrade: measure first, then recommend only the part that fixes your bottleneck.",
+            my:"အခမဲ့ အဆင့်တွေနဲ့ မထူးရင် ကန့်သတ်ချက်က ပုံမှန်အားဖြင့် hardware ပါ — RAM 4GB ပဲ ရှိတာ၊ spinning hard drive သုံးနေတာ၊ SSD ပျက်စပြုနေတာ ဒါမှမဟုတ် processor က ခေတ်မီ browser တွေအတွက် ဟောင်းလွန်းနေတာမျိုးပါ။ RAM 4GB နဲ့ဆို Windows 11 က disk ကို အမြဲ swap လုပ်နေရပြီး 8GB က လက်တွေ့ အနည်းဆုံး၊ 16GB က သက်သောင့်သက်သာ ရှိပါတယ်။ Hard drive ကို SSD နဲ့ လဲတာက laptop အဟောင်းအတွက် အမြန်နှုန်း အတိုးဆုံး upgrade ဖြစ်နေဆဲဖြစ်ပြီး RAM တိုးတာက ဒုတိယပါ။ NeoTech Computer က upgrade ဈေး မပြောခင် ဒီစစ်ဆေးမှုကိုပဲ အရင် လုပ်ပါတယ် — အရင် တိုင်းတာပြီး သင့် bottleneck ကို ဖြေရှင်းပေးမယ့် အစိတ်အပိုင်းကိုပဲ အကြံပြုပါတယ်။"},
+      image:"", sourceName:"TechPlayGuide", sourceUrl:"https://techplayguide.com/how-to-fix-slow-laptop-pc/" },
+
+    { id:"dism-sfc-tips-2026-12-13", date:"2026-12-13", cat:"tips", tags:["tips","windows","service"],
+      title:{en:"Technician tip: repair Windows system files with DISM first, then SFC",
+             my:"Technician tip: Windows system file တွေကို DISM အရင်၊ ပြီးမှ SFC နဲ့ ပြင်ပါ"},
+      summary:{en:"Order matters. In an administrator Command Prompt run DISM /Online /Cleanup-Image /RestoreHealth first, wait for it to finish, then run sfc /scannow and restart.",
+               my:"အစဉ်က အရေးကြီးပါတယ်။ Administrator Command Prompt မှာ DISM /Online /Cleanup-Image /RestoreHealth ကို အရင် run ပြီး ပြီးအောင် စောင့်ကာ sfc /scannow ကို run ပြီး restart လုပ်ပါ။"},
+      body:{en:"DISM repairs the component store (WinSxS) — the store of clean reference files Windows keeps. SFC then copies from that store to replace damaged protected system files. If the store itself is damaged, SFC has nothing healthy to copy from and reports files it cannot fix; that is why DISM goes first. Plug the laptop into power and stay online, because DISM downloads from Windows Update, and allow several minutes per command. Neither tool touches your documents, photos or installed apps. If a single third-party app is the only thing failing, repair or reinstall that app first instead.",
+            my:"DISM က component store (WinSxS) — Windows က သိမ်းထားတဲ့ သန့်ရှင်းတဲ့ reference file တွေရဲ့ သိုလှောင်ရာ — ကို ပြင်ပါတယ်။ ပြီးမှ SFC က အဲဒီ store ကနေ ကူးယူပြီး ပျက်နေတဲ့ protected system file တွေကို အစားထိုးပါတယ်။ Store ကိုယ်တိုင် ပျက်နေရင် SFC မှာ ကူးစရာ ကောင်းတာ မရှိတော့ဘဲ မပြင်နိုင်တဲ့ file တွေ ရှိတယ်လို့ ပြပါတယ်။ ဒါကြောင့် DISM ကို အရင် run ရတာပါ။ Laptop ကို အားသွင်းထားပြီး internet ချိတ်ထားပါ — DISM က Windows Update ကနေ download လုပ်လို့ပါ။ Command တစ်ခုချင်းအတွက် မိနစ်အနည်းငယ် အချိန်ပေးပါ။ ဒီ tool နှစ်ခုလုံးက သင့် document၊ ဓာတ်ပုံနဲ့ install လုပ်ထားတဲ့ app တွေကို မထိပါဘူး။ App တစ်ခုတည်းပဲ ပျက်နေတာဆိုရင် အဲဒီ app ကိုပဲ အရင် ပြင်/ပြန် install လုပ်ပါ။"},
+      image:"", sourceName:"i5apps", sourceUrl:"https://i5apps.com/how-to-repair-system-files-in-windows-11-a-step-by-step-guide/" },
+
+    { id:"intel-arc-driver-2026-12-11", date:"2026-12-11", cat:"driver", tags:["driver"],
+      title:{en:"Intel Arc graphics driver 32.0.101.9261 WHQL released",
+             my:"Intel Arc graphics driver 32.0.101.9261 WHQL ထွက်ရှိပြီ"},
+      summary:{en:"Intel's 11 December 2026 WHQL driver adds Game On support for Path of Exile 2 and Silver Palace (DirectX 12) on Arc A-series, B-series and Core Ultra integrated Arc graphics, plus game and fan-control fixes.",
+               my:"Intel ရဲ့ ၂၀၂၆ ဒီဇင်ဘာ ၁၁ ရက် WHQL driver က Arc A-series၊ B-series နဲ့ Core Ultra integrated Arc graphics တွေမှာ Path of Exile 2 နဲ့ Silver Palace (DirectX 12) အတွက် Game On support ထည့်ပေးပြီး game နဲ့ fan-control ပြင်ဆင်ချက်တွေ ပါပါတယ်။"},
+      body:{en:"Two cautions before installing. First, Path of Exile 2 still has a known issue: highlighted interactive objects may show visual corruption, even though the game now has Game On support. Second, this WHQL package shares its version number with an earlier December beta driver — make sure you download the certified WHQL package (gfx_win_101.9261, about 859.5 MB), not the beta. On laptops, Intel's generic driver overwrites the manufacturer's customised driver, so check your laptop maker's support page first if you rely on OEM features.",
+            my:"Install မလုပ်ခင် သတိထားစရာ နှစ်ခု ရှိပါတယ်။ ပထမတစ်ခုက Path of Exile 2 မှာ known issue ကျန်နေသေးတာပါ — Game On support ရပြီးဖြစ်ပေမယ့် highlight လုပ်ထားတဲ့ interactive object တွေမှာ ပုံရိပ် ပျက်ယွင်းမှု ပေါ်နိုင်ပါတယ်။ ဒုတိယတစ်ခုက ဒီ WHQL package ရဲ့ version နံပါတ်က ဒီဇင်ဘာအစောပိုင်း beta driver နဲ့ တူနေတာပါ — beta မဟုတ်ဘဲ certified WHQL package (gfx_win_101.9261၊ 859.5 MB ခန့်) ကို download လုပ်မိဖို့ သေချာပါစေ။ Laptop တွေမှာတော့ Intel generic driver က ထုတ်လုပ်သူရဲ့ customised driver ကို အစားထိုးသွားမှာမို့ OEM feature တွေ အားကိုးနေရရင် laptop ထုတ်လုပ်သူရဲ့ support page ကို အရင် စစ်ပါ။"},
+      image:"", sourceName:"VideoCardz", sourceUrl:"https://videocardz.com/driver/intel-arc-graphics-32-0-101-9261" },
+
+    { id:"bios-update-guide-2026-12-11", date:"2026-12-11", cat:"driver", tags:["driver","tips"],
+      title:{en:"How to update your BIOS on Windows 11 — safely",
+             my:"Windows 11 မှာ BIOS ကို လုံခြုံစွာ update လုပ်နည်း"},
+      summary:{en:"Check your current BIOS version first (Win+R, type msinfo32, look at BIOS Version/Date). Dell, HP, Lenovo and Surface PCs usually update through Windows Update > Advanced options > Optional updates, or the maker's support app.",
+               my:"အရင် လက်ရှိ BIOS version ကို စစ်ပါ (Win+R နှိပ်၊ msinfo32 ရိုက်၊ BIOS Version/Date ကို ကြည့်ပါ)။ Dell၊ HP၊ Lenovo နဲ့ Surface PC တွေက ပုံမှန်အားဖြင့် Windows Update > Advanced options > Optional updates ကနေ ဒါမှမဟုတ် ထုတ်လုပ်သူရဲ့ support app ကနေ update လုပ်ပါတယ်။"},
+      body:{en:"Maker apps: Dell SupportAssist, HP Support Assistant, Lenovo Vantage (System Update), MyASUS, Acer Care Center. If you download manually, enter your serial number or exact model on the maker's support site — never flash another model's BIOS file. Keep the laptop plugged into AC power for the whole update, back up important files first, and if BitLocker is on, have the recovery key ready. Update when the release notes fix a problem you have, add hardware support you need, or carry a security fix — not just because a newer version exists.",
+            my:"ထုတ်လုပ်သူ app များ — Dell SupportAssist၊ HP Support Assistant၊ Lenovo Vantage (System Update)၊ MyASUS၊ Acer Care Center။ ကိုယ်တိုင် download လုပ်မယ်ဆိုရင် ထုတ်လုပ်သူရဲ့ support site မှာ serial number ဒါမှမဟုတ် model အတိအကျ ထည့်ပါ — အခြား model ရဲ့ BIOS file ကို လုံးဝ မ flash ပါနဲ့။ Update တစ်ခုလုံး laptop ကို AC power ချိတ်ထားပါ၊ အရေးကြီး file တွေ အရင် backup လုပ်ပါ၊ BitLocker ဖွင့်ထားရင် recovery key အဆင်သင့် ထားပါ။ Release note မှာ သင့်ပြဿနာကို ပြင်ထားတာ၊ လိုအပ်တဲ့ hardware support ထည့်ထားတာ ဒါမှမဟုတ် လုံခြုံရေး ပြင်ဆင်ချက် ပါတဲ့အခါမှ update လုပ်ပါ — version အသစ် ရှိရုံနဲ့ မလုပ်ပါနဲ့။"},
+      image:"", sourceName:"SupportYourTech", sourceUrl:"https://www.supportyourtech.com/tech/how-to-update-your-bios-on-windows-11-a-step-by-step-guide/" },
+
+    { id:"hp-elitebook-nova-lake-2026-12-10", date:"2026-12-10", cat:"it-news", tags:["it-news","chip"],
+      title:{en:"HP EliteBook X G3: first laptops with Intel Nova Lake and next-gen AMD",
+             my:"HP EliteBook X G3 — Intel Nova Lake နဲ့ နောက်မျိုးဆက် AMD ပါတဲ့ ပထမဆုံး laptop များ"},
+      summary:{en:"HP announced EliteBook X G3i laptops with Intel Core Ultra Series 4 (Nova Lake) processors and up to 70 TOPS of NPU performance, plus an EliteBook X G3a with a next-generation AMD processor expected by summer 2027.",
+               my:"HP က Intel Core Ultra Series 4 (Nova Lake) processor နဲ့ NPU စွမ်းဆောင်ရည် 70 TOPS အထိ ပါတဲ့ EliteBook X G3i laptop တွေကို ကြေညာခဲ့ပြီး နောက်မျိုးဆက် AMD processor ပါတဲ့ EliteBook X G3a ကိုတော့ ၂၀၂၇ နွေရာသီမှာ မျှော်လင့်ရပါတယ်။"},
+      body:{en:"The G3i supports up to 64GB of LPDDR5X-9600 memory and 2TB of SSD storage, in Core Ultra 5 and Ultra 7 versions. HP announced the machines ahead of Intel's and AMD's own CES 2027 presentations, so exact CPU models, core counts, pricing and firm release dates are not out yet — the Intel models launch sometime in 2027. For buyers today this is a roadmap, not a purchase: if you need a laptop now, buy on today's tested models; if you can wait, January's CES announcements will fill in the details.",
+            my:"G3i က memory 64GB LPDDR5X-9600 အထိနဲ့ SSD storage 2TB အထိ support လုပ်ပြီး Core Ultra 5 နဲ့ Ultra 7 version တွေ ရှိပါတယ်။ HP က Intel နဲ့ AMD တို့ရဲ့ CES 2027 ကြေညာချက်တွေထက် အရင် ကြေညာခဲ့တာမို့ CPU model အတိအကျ၊ core အရေအတွက်၊ ဈေးနှုန်းနဲ့ ထွက်မယ့်ရက် အတိအကျ မထွက်သေးပါဘူး — Intel model တွေက ၂၀၂၇ အတွင်း ထွက်ပါမယ်။ ဒီနေ့ ဝယ်မယ့်သူတွေအတွက် ဒါက roadmap ပဲ ဖြစ်ပြီး ဝယ်စရာ မဟုတ်သေးပါ — အခု laptop လိုရင် ဒီနေ့ စမ်းသပ်ပြီး model တွေထဲက ဝယ်ပါ၊ စောင့်နိုင်ရင် ဇန်နဝါရီ CES ကြေညာချက်တွေမှာ အသေးစိတ် သိရပါမယ်။"},
+      image:"", sourceName:"VideoCardz", sourceUrl:"https://videocardz.com/newz/hp-announces-elitebook-x-g3i-with-intel-core-ultra-series-4-and-elitebook-x-g3a-with-amd-zen-6" },
+
+    { id:"windows-11-kb5135566-2026-12-08", date:"2026-12-08", cat:"windows", tags:["windows","software-update"],
+      title:{en:"Windows 11 December 2026 update KB5135566 — the last update of 2026",
+             my:"Windows 11 ဒီဇင်ဘာ ၂၀၂၆ update KB5135566 — ၂၀၂၆ ရဲ့ နောက်ဆုံး update"},
+      summary:{en:"The December Patch Tuesday update moves Windows 11 26H2 to build 26300.10248 and 25H2 to 26200.10248, with a new native Windows Search, an optional modern Run dialog, and a fix for boot loops caused by an old disc-burning driver.",
+               my:"ဒီဇင်ဘာ Patch Tuesday update က Windows 11 26H2 ကို build 26300.10248၊ 25H2 ကို 26200.10248 သို့ မြှင့်တင်ပေးပြီး Windows Search အသစ်၊ ရွေးချယ်ဖွင့်နိုင်တဲ့ Run dialog အသစ်နဲ့ disc-burning driver အဟောင်းကြောင့် ဖြစ်တဲ့ boot loop ပြင်ဆင်ချက် ပါပါတယ်။"},
+      body:{en:"Install it via Settings > Windows Update > Check for updates, then restart when prompted. Features roll out gradually, so the new Search may not appear immediately, and it launches in English only. Note the edition rules: KB5135566 covers 26H2 and 25H2 (all editions) and 24H2 Enterprise/Education only — 24H2 Home and Pro stopped receiving updates in October, so those PCs should move to 25H2. Microsoft is skipping the late-December optional preview update for the holidays; normal monthly servicing resumes in January 2027.",
+            my:"Settings > Windows Update > Check for updates ကနေ install လုပ်ပြီး မေးလာရင် restart လုပ်ပါ။ Feature တွေက တဖြည်းဖြည်း ဖြန့်ချိတာမို့ Search အသစ်က ချက်ချင်း မပေါ်နိုင်သေးဘဲ အင်္ဂလိပ်ဘာသာနဲ့ပဲ စတင်ပါတယ်။ Edition စည်းမျဉ်းကို သတိပြုပါ — KB5135566 က 26H2 နဲ့ 25H2 (edition အားလုံး) နဲ့ 24H2 Enterprise/Education ကိုပဲ cover လုပ်ပါတယ်။ 24H2 Home နဲ့ Pro က အောက်တိုဘာကတည်းက update ရပ်သွားပြီမို့ အဲဒီ PC တွေကို 25H2 သို့ မြှင့်သင့်ပါတယ်။ Microsoft က အားလပ်ရက်ကြောင့် ဒီဇင်ဘာနှောင်းပိုင်း optional preview update ကို ကျော်သွားမှာဖြစ်ပြီး ပုံမှန် လစဉ် servicing က ၂၀၂၇ ဇန်နဝါရီမှာ ပြန်စပါမယ်။"},
+      image:"", sourceName:"Windows Latest", sourceUrl:"https://www.windowslatest.com/2026/12/08/i-tested-windows-11-december-2026-update-heres-everything-new-improved-and-fixed/" },
+
+    { id:"laptop-no-power-2026-12-05", date:"2026-12-05", cat:"repair", tags:["repair","service","chip"],
+      title:{en:"Laptop won't turn on? A step-by-step diagnostic flowchart",
+             my:"Laptop မပွင့်တော့ဘူးလား? အဆင့်ဆင့် စစ်ဆေးနည်း flowchart"},
+      summary:{en:"Work from the wall to the motherboard: check the outlet and adapter, remove the battery and test on AC only, hold the power button for 30 seconds to drain residual power, then look for signs of life before opening anything.",
+               my:"မီးပလပ်ကနေ motherboard အထိ အစဉ်လိုက် စစ်ပါ — ပလပ်နဲ့ adapter စစ်ခြင်း၊ battery ဖြုတ်ပြီး AC နဲ့ပဲ စမ်းခြင်း၊ power button ကို ၃၀ စက္ကန့် ဖိထားပြီး ကျန်နေတဲ့ အားကို ရှင်းခြင်း၊ ပြီးမှ ဘာမှ မဖွင့်ခင် အသက်လက္ခဏာတွေ ရှာခြင်းတို့ ပါပါတယ်။"},
+      body:{en:"Safety first: remove the AC adapter and battery before opening the chassis, ground yourself or use an anti-static strap, and never work on a wet laptop. If the fan spins but the screen stays black, the fault is in the display chain — test with an external monitor. Reseat the RAM (try each stick alone in each slot), because poorly seated RAM causes a no-boot condition that looks exactly like a dead laptop. Only when external checks, a hard reset, RAM reseating and display testing all fail is it likely a motherboard fault — that is the point to bring it to a repair shop for board-level diagnosis instead of guessing.",
+            my:"လုံခြုံရေး အရင် — အဖုံး မဖွင့်ခင် AC adapter နဲ့ battery ကို ဖြုတ်ပါ၊ ကိုယ့်ကိုယ်ကို ground လုပ်ပါ ဒါမှမဟုတ် anti-static strap သုံးပါ၊ စိုနေတဲ့ laptop ကို လုံးဝ မကိုင်ပါနဲ့။ Fan လည်ပြီး screen မည်းနေရင် ပြဿနာက display chain မှာပါ — external monitor နဲ့ စမ်းပါ။ RAM ကို ပြန်ထိုင်အောင် တပ်ပါ (stick တစ်ခုချင်းကို slot တစ်ခုချင်းမှာ စမ်းပါ) — RAM ကောင်းကောင်း မထိုင်တာက laptop သေနေသလို ထင်ရတဲ့ no-boot အခြေအနေကို ဖြစ်စေပါတယ်။ ပြင်ပ စစ်ဆေးမှုတွေ၊ hard reset၊ RAM ပြန်တပ်တာနဲ့ display စမ်းတာတွေ အားလုံး မထူးတော့မှသာ motherboard ပြဿနာ ဖြစ်နိုင်ခြေ များပါတယ် — အဲဒီအဆင့်မှာ ခန့်မှန်းမနေဘဲ board-level စစ်ဆေးဖို့ ပြင်ဆင်ဆိုင်ကို ယူသွားရမယ့် အချိန်ပါ။"},
+      image:"", sourceName:"CPU Academy", sourceUrl:"https://cpu.academy/free-laptop-wont-turn-on-flowchart/" }
+  ];
+
+  var NEWS_KEY = "neotech_news_custom_v1";
+  var newsFilter = "all";
+  var newsQuery = "";
+  var newsOpen = {};
+  var newsLangRendered = null;
+
+  function loadNewsCustom(){
+    try {
+      var raw = localStorage.getItem(NEWS_KEY);
+      if (!raw) return { items:[], deletedIds:[] };
+      var data = JSON.parse(raw);
+      return { items: Array.isArray(data.items) ? data.items : [],
+               deletedIds: Array.isArray(data.deletedIds) ? data.deletedIds : [] };
+    } catch(e){ return { items:[], deletedIds:[] }; }
+  }
+  function saveNewsCustom(data){
+    try { localStorage.setItem(NEWS_KEY, JSON.stringify(data)); } catch(e){}
+  }
+  function allNews(){
+    var custom = loadNewsCustom();
+    var overridden = {};
+    custom.items.forEach(function(a){ overridden[a.id] = true; });
+    var list = NEWS_SEED.filter(function(a){
+      return custom.deletedIds.indexOf(a.id) === -1 && !overridden[a.id];
+    }).concat(custom.items);
+    list.sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+    return list;
+  }
+  function newsDateLabel(iso){
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    var p = String(iso||"").split("-");
+    if (p.length !== 3) return iso || "";
+    return parseInt(p[2],10) + " " + (months[parseInt(p[1],10)-1] || "") + " " + p[0];
+  }
+  function isFreshNews(iso){
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return false;
+    var days = (Date.now() - d.getTime()) / 86400000;
+    return days >= -1 && days <= 14;
+  }
+
+  function renderNewsFilters(){
+    var box = document.getElementById("newsFilters");
+    if (!box) return;
+    var list = allNews();
+    var html = '<button type="button" data-news-filter="all" aria-pressed="'+(newsFilter==="all")+'">'
+      + (lang==="my" ? "အားလုံး" : "All") + " (" + list.length + ")</button>";
+    NEWS_CATS.forEach(function(c){
+      var n = list.filter(function(a){ return (a.tags||[a.cat]).indexOf(c.id) !== -1; }).length;
+      html += '<button type="button" data-news-filter="'+c.id+'" aria-pressed="'+(newsFilter===c.id)+'">'
+        + esc(t(c.name)) + " (" + n + ")</button>";
+    });
+    box.innerHTML = html;
+  }
+
+  function newsCard(a){
+    var c = newsCat(a.cat);
+    var tags = (a.tags && a.tags.length) ? a.tags : [a.cat];
+    var banner = '<div class="news-banner" style="background:'+c.grad+'">'
+      + (a.image ? '<img src="'+esc(a.image)+'" alt="" loading="lazy" onerror="this.remove()" />' : "")
+      + '<span class="nb-label">'+esc(t(c.name))+'</span>'
+      + '<span class="nb-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+c.icon+'</svg></span>'
+      + '</div>';
+    var tagBtns = tags.map(function(id){
+      return '<button type="button" data-news-tag="'+id+'">#'+esc(t(newsCat(id).name))+'</button>';
+    }).join("");
+    var open = !!newsOpen[a.id];
+    var bodyText = t(a.body) || t(a.summary);
+    return '<article class="news-card">' + banner
+      + '<div class="news-body">'
+      + '<div class="news-meta"><span class="news-date">'+esc(newsDateLabel(a.date))+'</span>'
+      + (isFreshNews(a.date) ? '<span class="news-new">'+(lang==="my"?"အသစ်":"NEW")+'</span>' : "")
+      + '</div>'
+      + '<h3>'+esc(t(a.title))+'</h3>'
+      + '<p>'+esc(t(a.summary))+'</p>'
+      + '<p class="news-full"'+(open?"":" hidden")+'>'+esc(bodyText)+'</p>'
+      + '<div class="news-tags">'+tagBtns+'</div>'
+      + (a.sourceName ? '<p class="news-source">'+(lang==="my"?"Source: ":"Source: ")+esc(a.sourceName)+'</p>' : "")
+      + '<div class="news-actions">'
+      + '<button class="btn btn-ghost" type="button" data-news-read="'+esc(a.id)+'" aria-expanded="'+open+'">'
+      + (open ? (lang==="my"?"ပိတ်ရန်":"Show less") : (lang==="my"?"အပြည့်အစုံ ဖတ်ရန်":"Read more")) + '</button>'
+      + (a.sourceUrl ? '<a class="btn btn-primary" href="'+esc(a.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'
+          + (lang==="my"?"Source Link ဖွင့်ရန်":"Open source link") + ' ↗</a>' : "")
+      + '</div></div></article>';
+  }
+
+  function renderNews(){
+    var grid = document.getElementById("newsGrid");
+    if (!grid) return;
+    if (newsLangRendered !== lang){ newsLangRendered = lang; fillAdminCats(); }
+    renderNewsFilters();
+    var q = newsQuery.trim().toLowerCase();
+    var list = allNews().filter(function(a){
+      var tags = (a.tags && a.tags.length) ? a.tags : [a.cat];
+      if (newsFilter !== "all" && tags.indexOf(newsFilter) === -1) return false;
+      if (!q) return true;
+      var hay = (a.title.en+" "+a.title.my+" "+a.summary.en+" "+a.summary.my+" "
+        + (a.body?a.body.en+" "+a.body.my:"")+" "+(a.sourceName||"")+" "
+        + tags.map(function(id){ return newsCat(id).name.en+" "+newsCat(id).name.my; }).join(" ")).toLowerCase();
+      return q.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
+    });
+    grid.innerHTML = list.map(newsCard).join("");
+    document.getElementById("newsNoResults").hidden = list.length !== 0;
+    document.getElementById("newsCount").textContent = lang === "my"
+      ? "သတင်း " + list.length + " ပုဒ် ပြထားပါတယ် (နောက်ဆုံးရ အရင်)"
+      : "Showing " + list.length + (list.length===1 ? " article" : " articles") + " (newest first)";
+    renderAdminList();
+    var exp = document.getElementById("naExport");
+    if (exp && document.activeElement !== exp) exp.value = JSON.stringify(allNews(), null, 2);
+  }
+
+  /* News admin */
+  function adminMsg(text){ document.getElementById("naMsg").textContent = text; }
+  function fillAdminCats(){
+    var sel = document.getElementById("naCat");
+    sel.innerHTML = NEWS_CATS.map(function(c){
+      return '<option value="'+c.id+'">'+esc(t(c.name))+'</option>';
+    }).join("");
+    document.getElementById("naTags").innerHTML = NEWS_CATS.map(function(c){
+      return '<label><input type="checkbox" value="'+c.id+'" /> '+esc(t(c.name))+'</label>';
+    }).join("");
+  }
+  function renderAdminList(){
+    var box = document.getElementById("naList");
+    if (!box) return;
+    box.innerHTML = allNews().map(function(a){
+      return '<div class="admin-row"><span class="ar-title">'+esc(t(a.title))+'</span>'
+        + '<span class="ar-date">'+esc(newsDateLabel(a.date))+'</span>'
+        + '<button type="button" data-na-edit="'+esc(a.id)+'">'+(lang==="my"?"ပြင်ရန်":"Edit")+'</button>'
+        + '<button type="button" class="danger" data-na-delete="'+esc(a.id)+'">'+(lang==="my"?"ဖျက်ရန်":"Delete")+'</button>'
+        + '</div>';
+    }).join("");
+  }
+  function resetAdminForm(){
+    document.getElementById("newsAdminForm").reset();
+    document.getElementById("naId").value = "";
+    document.getElementById("naDate").value = new Date().toISOString().slice(0,10);
+    document.getElementById("naSave").textContent = lang==="my" ? "သတင်း သိမ်းရန်" : "Save news";
+  }
+  function editNews(id){
+    var a = null;
+    allNews().forEach(function(x){ if (x.id===id) a = x; });
+    if (!a) return;
+    document.getElementById("naId").value = a.id;
+    document.getElementById("naTitleMy").value = a.title.my || "";
+    document.getElementById("naTitleEn").value = a.title.en || "";
+    document.getElementById("naDate").value = a.date || "";
+    document.getElementById("naCat").value = a.cat;
+    document.getElementById("naSummaryMy").value = a.summary.my || "";
+    document.getElementById("naSummaryEn").value = a.summary.en || "";
+    document.getElementById("naBodyMy").value = a.body ? (a.body.my||"") : "";
+    document.getElementById("naBodyEn").value = a.body ? (a.body.en||"") : "";
+    document.getElementById("naImage").value = a.image || "";
+    document.getElementById("naSourceName").value = a.sourceName || "";
+    document.getElementById("naSourceUrl").value = a.sourceUrl || "";
+    var tags = (a.tags && a.tags.length) ? a.tags : [a.cat];
+    document.querySelectorAll("#naTags input").forEach(function(cb){
+      cb.checked = tags.indexOf(cb.value) !== -1;
+    });
+    document.getElementById("naSave").textContent = lang==="my" ? "ပြင်ဆင်ချက် သိမ်းရန်" : "Save changes";
+    document.getElementById("newsAdmin").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  function deleteNews(id){
+    var custom = loadNewsCustom();
+    custom.items = custom.items.filter(function(a){ return a.id !== id; });
+    var isSeed = NEWS_SEED.some(function(a){ return a.id === id; });
+    if (isSeed && custom.deletedIds.indexOf(id) === -1) custom.deletedIds.push(id);
+    saveNewsCustom(custom);
+    renderNews();
+    adminMsg(lang==="my" ? "ဖျက်ပြီးပါပြီ။" : "Deleted.");
+  }
+
+  function wireNews(){
+    var form = document.getElementById("newsSearchForm");
+    if (!form) return;
+    fillAdminCats();
+    resetAdminForm();
+    form.addEventListener("submit", function(e){ e.preventDefault(); });
+    document.getElementById("newsSearchInput").addEventListener("input", function(e){
+      newsQuery = e.target.value; renderNews();
+    });
+    document.getElementById("newsFilters").addEventListener("click", function(e){
+      var btn = e.target.closest("[data-news-filter]");
+      if (!btn) return;
+      newsFilter = btn.getAttribute("data-news-filter");
+      renderNews();
+    });
+    document.getElementById("newsGrid").addEventListener("click", function(e){
+      var read = e.target.closest("[data-news-read]");
+      if (read){
+        var id = read.getAttribute("data-news-read");
+        newsOpen[id] = !newsOpen[id];
+        renderNews();
+        return;
+      }
+      var tag = e.target.closest("[data-news-tag]");
+      if (tag){
+        newsFilter = tag.getAttribute("data-news-tag");
+        renderNews();
+        window.scrollTo(0,0);
+      }
+    });
+    var toggle = document.getElementById("newsAdminToggle");
+    toggle.addEventListener("click", function(){
+      var panel = document.getElementById("newsAdmin");
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+      if (!panel.hidden){ renderNews(); panel.scrollIntoView({behavior:"smooth", block:"start"}); }
+    });
+    document.getElementById("naCancel").addEventListener("click", function(){
+      resetAdminForm(); adminMsg("");
+    });
+    document.getElementById("newsAdminForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var cat = document.getElementById("naCat").value;
+      var tags = [];
+      document.querySelectorAll("#naTags input:checked").forEach(function(cb){ tags.push(cb.value); });
+      if (tags.indexOf(cat) === -1) tags.unshift(cat);
+      var id = document.getElementById("naId").value
+        || ("news-" + Date.now().toString(36));
+      var article = {
+        id: id,
+        date: document.getElementById("naDate").value,
+        cat: cat, tags: tags,
+        title: { my: document.getElementById("naTitleMy").value.trim(),
+                 en: document.getElementById("naTitleEn").value.trim() },
+        summary: { my: document.getElementById("naSummaryMy").value.trim(),
+                   en: document.getElementById("naSummaryEn").value.trim() },
+        body: { my: document.getElementById("naBodyMy").value.trim(),
+                en: document.getElementById("naBodyEn").value.trim() },
+        image: document.getElementById("naImage").value.trim(),
+        sourceName: document.getElementById("naSourceName").value.trim(),
+        sourceUrl: document.getElementById("naSourceUrl").value.trim()
+      };
+      var custom = loadNewsCustom();
+      custom.items = custom.items.filter(function(a){ return a.id !== id; });
+      custom.items.push(article);
+      custom.deletedIds = custom.deletedIds.filter(function(x){ return x !== id; });
+      saveNewsCustom(custom);
+      resetAdminForm();
+      renderNews();
+      adminMsg(lang==="my" ? "သိမ်းပြီးပါပြီ — သတင်းစာရင်းမှာ ပေါ်နေပါပြီ။" : "Saved — it now appears in the news list.");
+    });
+    document.getElementById("naList").addEventListener("click", function(e){
+      var ed = e.target.closest("[data-na-edit]");
+      var del = e.target.closest("[data-na-delete]");
+      if (ed) editNews(ed.getAttribute("data-na-edit"));
+      if (del){
+        var id = del.getAttribute("data-na-delete");
+        if (del.getAttribute("data-confirm") === "1"){ deleteNews(id); }
+        else {
+          del.setAttribute("data-confirm","1");
+          del.textContent = lang==="my" ? "သေချာလား? ထပ်နှိပ်ပါ" : "Sure? Tap again";
+          setTimeout(function(){ renderAdminList(); }, 4000);
+        }
+      }
+    });
+    document.getElementById("naCopyExport").addEventListener("click", function(){
+      var text = JSON.stringify(allNews(), null, 2);
+      document.getElementById("naExport").value = text;
+      function done(){ adminMsg(lang==="my" ? "သတင်းစာရင်းကို copy လုပ်ပြီးပါပြီ။" : "News list copied."); }
+      function fallback(){
+        var ta = document.getElementById("naExport");
+        ta.select();
+        try { document.execCommand("copy"); } catch(err){}
+        done();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else fallback();
+    });
+    document.getElementById("naDownloadExport").addEventListener("click", function(){
+      var blob = new Blob([JSON.stringify(allNews(), null, 2)], {type:"application/json"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "neotech-tech-news.json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      adminMsg(lang==="my" ? "JSON file download လုပ်ပြီးပါပြီ။" : "JSON file downloaded.");
+    });
+    document.getElementById("naImport").addEventListener("click", function(){
+      try {
+        var list = JSON.parse(document.getElementById("naExport").value);
+        if (!Array.isArray(list)) throw new Error("not a list");
+        var seedIds = NEWS_SEED.map(function(a){ return a.id; });
+        var custom = { items: list, deletedIds: seedIds.filter(function(id){
+          return !list.some(function(a){ return a.id === id; });
+        }) };
+        saveNewsCustom(custom);
+        renderNews();
+        adminMsg(lang==="my" ? "Import လုပ်ပြီးပါပြီ — သတင်း " + list.length + " ပုဒ်။"
+                             : "Imported " + list.length + " articles.");
+      } catch(err){
+        adminMsg(lang==="my" ? "Import မရပါ — JSON ပုံစံ မှန်မမှန် စစ်ပါ။"
+                             : "Import failed — please check the JSON format.");
+      }
+    });
+    document.getElementById("naReset").addEventListener("click", function(){
+      saveNewsCustom({ items:[], deletedIds:[] });
+      resetAdminForm();
+      renderNews();
+      adminMsg(lang==="my" ? "Reset လုပ်ပြီးပါပြီ — မူရင်း သတင်းစာရင်း ပြန်ပေါ်လာပါပြီ။"
+                           : "Reset done — the original news list is back.");
+    });
+  }
+  wireNews();
+
+
   function renderDynamic(){
-    renderPopular(); renderCategories(); renderGrouped();
+    renderPopular(); renderCategories(); renderGrouped(); renderNews();
     applySoftwareSearch();
     if (currentRoute.name === "category" && currentRoute.param){
       var c = catById(currentRoute.param); if (c) renderCategoryPage(c);
@@ -2175,12 +2796,13 @@
   wireDropdownSearch("heroSearch","heroSearchInput","heroSearchResults");
 
   /* ---------- Routing ---------- */
-  var VIEWS = ["home","software","category","app","services","contact"];
+  var VIEWS = ["home","software","category","app","services","news","contact"];
   var currentRoute = { name:"home", param:null };
   var TITLES = {
     home:{en:"NeoTech MM (neotechmm) — NeoTech Computer | Computer Service & Software Download | 09692887691", my:"NeoTech MM (neotechmm) — NeoTech Computer | Computer Service & Software Download | 09692887691"},
     software:{en:"Software Download by Category — NeoTech Computer", my:"အမျိုးအစားအလိုက် Software Download — NeoTech Computer"},
     services:{en:"Services — NeoTech Computer | 09692887691", my:"ဝန်ဆောင်မှုများ — NeoTech Computer | 09692887691"},
+    news:{en:"Computer Service & Tech News — NeoTech Computer", my:"Computer Service & Tech News — NeoTech Computer"},
     contact:{en:"Contact — NeoTech Computer | 09692887691", my:"ဆက်သွယ်ရန် — NeoTech Computer | 09692887691"}
   };
   function parseRoute(){
@@ -2194,6 +2816,7 @@
     if (parts[0] === "software") return {name:"software",param:null};
     if (parts[0] === "app" && parts[1] && appById(parts[1])) return {name:"app",param:parts[1]};
     if (parts[0] === "services") return {name:"services",param:null};
+    if (parts[0] === "news") return {name:"news",param:null};
     if (parts[0] === "contact") return {name:"contact",param:null};
     return {name:"home",param:null};
   }
