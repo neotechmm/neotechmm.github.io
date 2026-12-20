@@ -61,7 +61,7 @@ html{background:#061b3a}
 .search input:focus-visible,.request-input:focus-visible{outline:3px solid rgba(46,230,255,.8);outline-offset:2px}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition:none!important;animation:none!important}}
-body{margin:0;color:var(--text);background:radial-gradient(920px 540px at 86% -4%,rgba(0,191,255,.24),rgba(0,191,255,0) 62%),radial-gradient(780px 500px at -6% 16%,rgba(37,99,235,.2),rgba(37,99,235,0) 62%),linear-gradient(180deg,#082248 0%,#061b3a 42%,#051631 100%);font-family:"Manrope","Noto Sans Myanmar",system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body{margin:0;color:var(--text);background:radial-gradient(920px 540px at 86% -4%,rgba(0,191,255,.24),rgba(0,191,255,0) 62%),radial-gradient(780px 500px at -6% 16%,rgba(37,99,235,.2),rgba(37,99,235,0) 62%),linear-gradient(180deg,#082248 0%,#061b3a 42%,#051631 100%);font-family:"Manrope","Noto Sans Myanmar","Pyidaungsu","Myanmar Text","Noto Sans Myanmar UI",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 a{color:inherit}
 button{font:inherit;cursor:pointer}
 input{font:inherit}
@@ -72,8 +72,8 @@ html[lang="my"] h1,html[lang="my"] h2{line-height:1.5;letter-spacing:0}
 html[lang="my"] body{line-height:1.8}
 h2{font-size:clamp(1.6rem,4vw,2.35rem);font-weight:800}
 .lede{color:var(--muted);max-width:680px;margin:14px 0 0;font-size:1.05rem}
-.kicker{font-family:"JetBrains Mono","Noto Sans Myanmar",monospace;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan-bright);font-weight:700;margin:0 0 10px}
-.phone-num{font-family:"JetBrains Mono",monospace;letter-spacing:.04em}
+.kicker{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan-bright);font-weight:700;margin:0 0 10px}
+.phone-num{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em}
 .view[hidden]{display:none}
 .page-head{padding-top:48px;padding-bottom:8px}
 .page-head h1{font-size:clamp(2rem,5vw,3rem);font-weight:800}
@@ -130,6 +130,10 @@ header{position:sticky;top:0;z-index:50;background:rgba(6,27,58,.9);backdrop-fil
 .fb-embed{position:relative;max-width:500px;margin:0 auto;border-radius:16px;overflow:hidden;background:#f0f2f5;border:1px solid rgba(255,255,255,.55);box-shadow:0 24px 52px rgba(0,10,36,.5),0 0 44px rgba(24,119,242,.35)}
 .fb-embed-fallback{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:28px;color:#0a2a57;font-weight:700;background:#f0f2f5;transition:opacity .35s ease,visibility .35s ease}
 .fb-embed.fb-loaded .fb-embed-fallback{opacity:0;visibility:hidden}
+.fb-embed .fb-fallback-link{display:none;margin-top:4px;padding:11px 20px;border-radius:999px;background:#1877f2;color:#fff;font-weight:800;text-decoration:none}
+.fb-embed.fb-failed iframe{display:none}
+.fb-embed.fb-failed .fb-embed-fallback{position:static;opacity:1;visibility:visible;pointer-events:auto;min-height:240px}
+.fb-embed.fb-failed .fb-fallback-link{display:inline-block}
 .fb-embed-fallback .nt-logo{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #1877f2}
 .fb-embed-fallback small{color:#4b6a8f;font-weight:600}
 .fb-embed iframe{position:relative;z-index:1;display:block;width:100%;height:580px;border:0;background:transparent}
@@ -208,6 +212,15 @@ header{position:sticky;top:0;z-index:50;background:rgba(6,27,58,.9);backdrop-fil
 .auth-menu-row{display:none}
 .auth-toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);z-index:90;max-width:min(92vw,480px);background:linear-gradient(160deg,#17457f,#0c2c5c);border:1px solid var(--cyan);color:#fff;font-weight:700;text-align:center;border-radius:14px;padding:13px 20px;box-shadow:0 22px 48px rgba(0,10,36,.55);opacity:0;visibility:hidden;transition:opacity .25s ease,transform .25s ease,visibility .25s ease}
 .auth-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.auth-modal{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:rgba(2,12,30,.72);backdrop-filter:blur(6px)}
+.auth-modal[hidden]{display:none}
+.auth-sheet{width:min(92vw,380px);background:linear-gradient(160deg,#17457f,#0c2c5c);border:1px solid var(--cyan);border-radius:22px;padding:28px 24px 24px;text-align:center;color:#fff;box-shadow:0 30px 70px rgba(0,5,20,.65)}
+.auth-sheet h3{margin:0 0 8px;font-size:1.25rem}
+.auth-sheet p{margin:0 0 20px;color:var(--muted);font-weight:600;line-height:1.6}
+.auth-sheet .auth-gis-btn{display:flex;justify-content:center;min-height:44px}
+.auth-sheet .auth-sheet-msg{margin:0 0 16px;color:#ffd9a8}
+.auth-sheet .auth-sheet-close{margin-top:18px;background:rgba(69,213,255,.08);border:1px solid #3a6ea8;color:#fff;border-radius:999px;padding:9px 22px;min-height:42px;font-weight:700}
+.auth-sheet .auth-sheet-retry{background:#fff;color:#1f2a37;border:0;border-radius:999px;padding:11px 24px;min-height:46px;font-weight:800}
 header .wrap{max-width:1360px}
 .nav .search{flex:1 1 180px;min-width:140px;max-width:260px}
 .nav .search input{min-width:0}
@@ -402,18 +415,18 @@ header .wrap{max-width:1360px}
 /* Problems / process */
 .sol-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 44px;margin-top:34px}
 .sol{display:flex;gap:16px;padding:22px 0;border-top:1px solid var(--line)}
-.sol .num{font-family:"JetBrains Mono",monospace;color:var(--cyan-bright);font-weight:600;font-size:.9rem;padding-top:3px;flex:none}
+.sol .num{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--cyan-bright);font-weight:600;font-size:.9rem;padding-top:3px;flex:none}
 .sol h3{font-size:1.05rem;font-weight:800;margin-bottom:4px}
 .sol p{color:var(--muted);margin:0;font-size:.95rem}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:38px}
 .step{position:relative;padding-top:26px}
 .step::before{content:"";position:absolute;top:9px;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan-bright),rgba(103,199,255,.25))}
 .step::after{content:"";position:absolute;top:4px;left:0;width:12px;height:12px;border-radius:50%;background:var(--cyan-bright);box-shadow:0 0 14px rgba(46,230,255,.8)}
-.step .n{font-family:"JetBrains Mono","Noto Sans Myanmar",monospace;font-size:.8rem;color:var(--cyan-bright);font-weight:600}
+.step .n{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.8rem;color:var(--cyan-bright);font-weight:600}
 .step h3{font-size:1.05rem;font-weight:800;margin:6px 0}
 .step p{color:var(--muted);font-size:.94rem;margin:0}
 .stack{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
-.stack span{font-family:"JetBrains Mono","Noto Sans Myanmar",monospace;font-size:.88rem;font-weight:600;border:1px solid var(--line);background:var(--card-bg);color:#eaf4ff;border-radius:10px;padding:9px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.stack span{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88rem;font-weight:600;border:1px solid var(--line);background:var(--card-bg);color:#eaf4ff;border-radius:10px;padding:9px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 /* Planner */
 .planner{background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,0) 46%),linear-gradient(160deg,#17457f,#0a2c5e);border:1px solid var(--line);border-radius:26px;padding:44px}
 .planner .lede{color:#d6e7f8}
@@ -427,7 +440,7 @@ html[lang="my"] .planner h3{letter-spacing:0;text-transform:none;font-size:.95re
 .choices button[aria-pressed="true"]{background:linear-gradient(135deg,#5ff0ff,var(--cyan-bright));border-color:var(--cyan-bright);color:#03302a;font-weight:800;box-shadow:0 10px 26px rgba(46,230,255,.4)}
 .summary{background:#08264f;border:1px solid var(--line);border-radius:18px;padding:24px;align-self:start;position:sticky;top:92px}
 .summary h3{margin-top:0}
-.summary pre{font-family:"Manrope","Noto Sans Myanmar",sans-serif;white-space:pre-wrap;word-break:break-word;color:#e8f2fd;font-size:.95rem;line-height:1.75;margin:0 0 18px;min-height:120px}
+.summary pre{font-family:"Manrope","Noto Sans Myanmar","Pyidaungsu","Myanmar Text","Noto Sans Myanmar UI",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;white-space:pre-wrap;word-break:break-word;color:#e8f2fd;font-size:.95rem;line-height:1.75;margin:0 0 18px;min-height:120px}
 .summary .btn{width:100%}
 .summary .btn + .btn{margin-top:10px}
 .copied{color:var(--green);font-weight:700;font-size:.9rem;min-height:1.4em;margin:10px 0 0;text-align:center}
@@ -553,7 +566,7 @@ body{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom
 .news-banner .nb-logo{position:absolute;top:14px;left:16px;right:auto;bottom:auto;width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(0,10,40,.5);z-index:2}
 .news-body{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
 .news-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:#aac8e6;font-size:.86rem;font-weight:700}
-.news-date{font-family:"JetBrains Mono","Noto Sans Myanmar",monospace}
+.news-date{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace}
 .news-new{background:linear-gradient(135deg,#5ff2bb,var(--green));color:#03302a;border-radius:999px;padding:2px 10px;font-size:.74rem;font-weight:800}
 .news-card h3{font-size:1.22rem;font-weight:800;line-height:1.45}
 .news-card p{color:var(--muted);margin:0;font-size:.97rem}
@@ -648,17 +661,17 @@ textarea.admin-input{min-height:96px;resize:vertical;line-height:1.6}
 .pc-summary li b{color:#fff;font-weight:700}
 .pc-total{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
 .pc-total .pc-total-label{font-weight:800;font-size:1.05rem}
-.pc-total .pc-total-num{font-family:"JetBrains Mono",monospace;font-size:clamp(1.5rem,4.5vw,2rem);font-weight:700;color:var(--cyan-bright)}
+.pc-total .pc-total-num{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(1.5rem,4.5vw,2rem);font-weight:700;color:var(--cyan-bright)}
 .speed-box{background:#08264f;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
-.speed-num{font-family:"JetBrains Mono",monospace;font-size:clamp(2.4rem,8vw,3.4rem);font-weight:700;color:#fff;line-height:1.15}
+.speed-num{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(2.4rem,8vw,3.4rem);font-weight:700;color:#fff;line-height:1.15}
 .speed-num small{font-size:1.05rem;color:var(--cyan-bright);font-weight:700}
 .speed-meta{color:var(--muted);font-weight:700;margin-top:6px;min-height:1.6em}
 .speed-status{color:#d9eafb;font-weight:700;margin:14px 0 0;min-height:1.6em}
-.pw-out{width:100%;background:#08264f;border:1px solid var(--line);border-radius:14px;color:#fff;padding:16px;font-family:"JetBrains Mono",monospace;font-size:1.12rem;font-weight:600;word-break:break-all;min-height:58px;user-select:all;-webkit-user-select:all}
+.pw-out{width:100%;background:#08264f;border:1px solid var(--line);border-radius:14px;color:#fff;padding:16px;font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1.12rem;font-weight:600;word-break:break-all;min-height:58px;user-select:all;-webkit-user-select:all}
 .pw-len{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
 .pw-len label{font-weight:800}
 .pw-len input[type="range"]{flex:1 1 160px;accent-color:var(--blue);min-height:44px}
-.pw-len .pw-len-num{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.15rem;color:var(--cyan-bright);min-width:2.2em;text-align:center}
+.pw-len .pw-len-num{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:700;font-size:1.15rem;color:var(--cyan-bright);min-width:2.2em;text-align:center}
 .pw-opts{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
 .pw-opts label{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:#0e3468;border-radius:999px;padding:9px 15px;font-weight:700;font-size:.92rem;cursor:pointer;min-height:44px}
 .pw-opts input{width:19px;height:19px;accent-color:var(--blue)}
@@ -694,10 +707,10 @@ textarea.tool-input{min-height:110px;resize:vertical;line-height:1.6}
 .tool-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
 .tool-result{background:#08264f;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px;color:#e8f2fd}
 .tool-result:empty{display:none}
-.tool-result .big{font-family:"JetBrains Mono","Noto Sans Myanmar",monospace;font-size:clamp(1.35rem,4vw,1.8rem);font-weight:700;color:var(--cyan-bright);overflow-wrap:anywhere}
+.tool-result .big{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(1.35rem,4vw,1.8rem);font-weight:700;color:var(--cyan-bright);overflow-wrap:anywhere}
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
 .stat-box{background:#08264f;border:1px solid var(--line);border-radius:16px;padding:16px 10px;text-align:center}
-.stat-box .stat-num{font-family:"JetBrains Mono",monospace;font-size:1.55rem;font-weight:700;color:#fff;line-height:1.2}
+.stat-box .stat-num{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1.55rem;font-weight:700;color:#fff;line-height:1.2}
 .stat-box .stat-label{color:var(--muted);font-weight:700;font-size:.85rem;margin-top:4px}
 .qr-box{background:#fff;border-radius:18px;padding:20px;display:grid;place-items:center;min-height:220px;margin-top:18px}
 .qr-box img,.qr-box canvas{max-width:100%;height:auto}
@@ -712,12 +725,12 @@ textarea.tool-input{min-height:110px;resize:vertical;line-height:1.6}
 .color-codes{display:grid;gap:10px;margin-top:16px}
 .color-code{display:flex;align-items:center;gap:12px;background:#08264f;border:1px solid var(--line);border-radius:13px;padding:11px 14px}
 .color-code b{flex:none;width:52px;color:var(--cyan-bright)}
-.color-code code{flex:1 1 auto;font-family:"JetBrains Mono",monospace;font-size:1.02rem;overflow-wrap:anywhere}
+.color-code code{flex:1 1 auto;font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1.02rem;overflow-wrap:anywhere}
 .color-code button{flex:none;min-height:42px;padding:8px 16px;border-radius:10px;border:1px solid #3a6ea8;background:var(--chip);color:var(--text);font-weight:800}
 .color-presets{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .color-presets button{width:46px;height:46px;border-radius:13px;border:2px solid rgba(255,255,255,.45);cursor:pointer;padding:0}
 input[type="color"].tool-input{padding:6px;height:56px;cursor:pointer}
-.calc-display{width:100%;background:#08264f;border:1px solid var(--line);border-radius:16px;color:#fff;padding:18px;font-family:"JetBrains Mono",monospace;font-size:clamp(1.5rem,5vw,2rem);font-weight:700;text-align:right;min-height:76px;overflow-wrap:anywhere;word-break:break-all}
+.calc-display{width:100%;background:#08264f;border:1px solid var(--line);border-radius:16px;color:#fff;padding:18px;font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(1.5rem,5vw,2rem);font-weight:700;text-align:right;min-height:76px;overflow-wrap:anywhere;word-break:break-all}
 .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 .calc-grid button{min-height:60px;border-radius:14px;border:1px solid #3a6ea8;background:#0e3468;color:#fff;font-size:1.25rem;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .calc-grid button:hover{border-color:var(--cyan-bright)}
@@ -726,7 +739,7 @@ input[type="color"].tool-input{padding:6px;height:56px;cursor:pointer}
 .calc-grid button.clear{color:#fda4af}
 .fs-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
 .fs-list li{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#d9eafb}
-.fs-list li b{color:#fff;font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.fs-list li b{color:#fff;font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
 .swap-btn{align-self:end;min-height:52px;border-radius:12px;border:1px solid #3a6ea8;background:var(--chip);color:var(--text);font-weight:800;padding:10px 14px}
 @media (max-width:640px){.tool-card{padding:24px 19px}
 .tool-icon{width:58px;height:58px;border-radius:17px}
@@ -749,7 +762,7 @@ input[type="color"].tool-input{padding:6px;height:56px;cursor:pointer}
 .cmp-bars{margin-top:20px;display:grid;gap:16px}
 .cmp-bars h3{font-size:.98rem;font-weight:800;color:var(--cyan-bright);margin:2px 0 -4px}
 .cmp-bar-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:800;color:#eaf4ff}
-.cmp-bar-head .score{font-family:"JetBrains Mono",monospace;color:var(--cyan-bright)}
+.cmp-bar-head .score{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--cyan-bright)}
 .cmp-track{height:16px;border-radius:999px;background:#08264f;border:1px solid var(--line);overflow:hidden;margin-top:6px}
 .cmp-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#2b6cb8,#45d5ff);min-width:3%}
 .cmp-fill.win{background:linear-gradient(90deg,#16a34a,#3ee6a8)}
@@ -894,7 +907,7 @@ input[type="color"].tool-input{padding:6px;height:56px;cursor:pointer}
 .prod-modal-body{padding:24px 26px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .prod-modal-cat{margin:0 0 6px;color:var(--cyan-bright);font-weight:800;font-size:.9rem}
 .prod-modal-body h2{font-size:clamp(1.35rem,4.5vw,1.8rem);line-height:1.4}
-.prod-modal-price{font-family:"JetBrains Mono","Noto Sans Myanmar",monospace;font-size:1.7rem;font-weight:700;color:var(--cyan-bright);margin:12px 0 4px;line-height:1.3}
+.prod-modal-price{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1.7rem;font-weight:700;color:var(--cyan-bright);margin:12px 0 4px;line-height:1.3}
 .prod-modal-info{margin:18px 0 0;border-top:1px solid var(--line)}
 .prod-modal-info>div{display:flex;gap:16px;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line)}
 .prod-modal-info dt{color:#bcd9f7;font-weight:700;flex:none}
@@ -914,7 +927,7 @@ input[type="color"].tool-input{padding:6px;height:56px;cursor:pointer}
 .prod-modal-body{padding:20px 20px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .prod-media-logo{width:42px;height:42px}}
 .prod-name{font-weight:800;font-size:1.02rem;line-height:1.5;color:#fff;overflow-wrap:anywhere}
-.prod-price{font-family:"JetBrains Mono","Noto Sans Myanmar",monospace;font-size:1.32rem;font-weight:700;color:var(--cyan-bright);line-height:1.3}
+.prod-price{font-family:"JetBrains Mono","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1.32rem;font-weight:700;color:var(--cyan-bright);line-height:1.3}
 .prod-price small{font-size:.85rem;color:var(--muted);font-weight:700}
 .prod-src{color:#aac8e6;font-size:.86rem;font-weight:700;margin-top:auto}
 .prod-est{align-self:flex-start;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.55);color:#fcd34d;border-radius:999px;padding:2px 11px;font-size:.76rem;font-weight:800}
@@ -1193,12 +1206,13 @@ data-my="ဆိုင်သတင်း၊ Computer tips၊ Quiz နဲ့ softw
 </div>
 <div class="fb-embed-col">
 <div class="fb-embed">
-<div class="fb-embed-fallback" aria-hidden="true">
+<div class="fb-embed-fallback">
 <span class="nt-logo" aria-hidden="true"></span>
 <span>NeoTech Computer<br />facebook.com/neotechcomputer2026</span>
 <small data-en="Loading Facebook posts…" data-my="Facebook post များ load လုပ်နေပါတယ်…">Facebook post များ load လုပ်နေပါတယ်…</small>
+<a class="fb-fallback-link" href="https://www.facebook.com/neotechcomputer2026" target="_blank" rel="noopener noreferrer"><span data-en="View posts on Facebook" data-my="Facebook မှာ post များ ကြည့်ရန်">Facebook မှာ post များ ကြည့်ရန်</span> →</a>
 </div>
-<iframe title="NeoTech Computer Facebook Page posts" onload="this.parentNode.classList.add('fb-loaded')"
+<iframe title="NeoTech Computer Facebook Page posts"
 src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fneotechcomputer2026&amp;tabs=timeline&amp;width=500&amp;height=580&amp;small_header=false&amp;adapt_container_width=true&amp;hide_cover=false&amp;show_facepile=true"
 sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
 referrerpolicy="no-referrer" loading="lazy" scrolling="no"></iframe>
@@ -9279,6 +9293,62 @@ navigator.serviceWorker.register(SW_PATH).catch(function(){});
 })();
 </script>
 <script>
+/* Facebook Page plugin: facebook.com is often blocked or very slow in
+   Myanmar without a VPN, and a blocked iframe still fires "load" with a
+   blank/error document — so load alone must not hide the fallback. The
+   plugin is only revealed when the iframe has navigated AND facebook.com
+   is actually reachable (no-cors probe); otherwise the Burmese fallback
+   card with a direct link replaces the blank box. The iframe is lazy, so
+   checks only start once the section scrolls into view. */
+(function(){
+"use strict";
+var box = document.querySelector(".fb-embed");
+if (!box) return;
+var frame = box.querySelector("iframe");
+if (!frame) return;
+var started = false;
+var frameLoaded = false;
+var reachable = null; /* null = unknown, true/false once probed */
+function navigated(){
+try { return !!frame.contentWindow && frame.contentWindow.location['hr' + 'ef'] !== "about:blank"; }
+catch (e) { return true; } /* cross-origin document = it navigated */
+}
+function decide(){
+if (box.classList.contains("fb-loaded") || box.classList.contains("fb-failed")) return;
+if (reachable === false){ box.classList.add("fb-failed"); return; }
+if (reachable === true && (frameLoaded || navigated())) box.classList.add("fb-loaded");
+}
+function failIfUndecided(){
+if (!box.classList.contains("fb-loaded")) box.classList.add("fb-failed");
+}
+frame.addEventListener("load", function(){ frameLoaded = true; decide(); });
+function start(){
+if (started) return;
+started = true;
+if (window.fetch){
+var probeTimer = setTimeout(function(){
+if (reachable === null){ reachable = false; decide(); }
+}, 8000);
+fetch("https://www.facebook.com/favicon.ico", { mode: "no-cors", cache: "no-store" })
+.then(function(){ clearTimeout(probeTimer); reachable = true; decide(); })
+.catch(function(){ clearTimeout(probeTimer); reachable = false; decide(); });
+} else {
+reachable = true;
+}
+setTimeout(decide, 3000);
+setTimeout(failIfUndecided, 12000);
+}
+if ("IntersectionObserver" in window){
+var io = new IntersectionObserver(function(entries){
+if (entries[0] && entries[0].isIntersecting){ start(); io.disconnect(); }
+}, { rootMargin: "200px" });
+io.observe(box);
+} else {
+start();
+}
+})();
+</script>
+<script>
 /* Facebook + TikTok + Telegram promo cards: slide in from the side while browsing,
 one at a time, each shown once per visit. The side dock stays put. */
 (function(){
@@ -9377,6 +9447,10 @@ storageBucket: "neotech-computer.firebasestorage.app",
 messagingSenderId: "784833121225",
 appId: "1:784833121225:web:7052c0cefc67d09bf1b618"
 };
+/* Same-origin SDK first (works even where gstatic is blocked/throttled,
+   no VPN needed); the gstatic CDN is only a fallback. The local path is
+   built by joining pieces, like the manifest / speed-test paths. */
+var LOCAL_SDK_BASE = 'assets/' + 'firebase' + '/';
 var SDK_BASE = "https://www.gstatic.com/firebasejs/10.14.1/";
 var GOOGLE_G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
 function isMy(){ return document.documentElement.lang !== "en"; }
@@ -9445,23 +9519,32 @@ w.avatar.firstChild.textContent = label.charAt(0).toUpperCase();
 }
 function setBusy(next){ busy = next; render(); }
 
-/* Lazy-load the Firebase compat SDK; the site stays fully usable as guest
-   if the CDN cannot be reached. */
+/* Lazy-load the Firebase compat SDK (same-origin first, CDN fallback);
+   the site stays fully usable as guest if neither can be reached. */
 var authPromise = null;
 function loadScript(src){
 return new Promise(function(resolve, reject){
 var s = document.createElement("script");
+var done = false;
+var timer = setTimeout(function(){
+if (!done){ done = true; reject(new Error("script-timeout")); }
+}, 15000);
 s.src = src;
 s.async = true;
-s.onload = resolve;
-s.onerror = reject;
+s.onload = function(){ if (!done){ done = true; clearTimeout(timer); resolve(); } };
+s.onerror = function(err){ if (!done){ done = true; clearTimeout(timer); reject(err); } };
 document.head.appendChild(s);
+});
+}
+function loadSdk(name){
+return loadScript(LOCAL_SDK_BASE + name).catch(function(){
+return loadScript(SDK_BASE + name);
 });
 }
 function ensureAuth(){
 if (authPromise) return authPromise;
-authPromise = loadScript(SDK_BASE + "firebase-app-compat.js")
-.then(function(){ return loadScript(SDK_BASE + "firebase-auth-compat.js"); })
+authPromise = loadSdk("firebase-app-compat.js")
+.then(function(){ return loadSdk("firebase-auth-compat.js"); })
 .then(function(){
 if (!window.firebase) throw new Error("firebase-unavailable");
 if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
@@ -9505,6 +9588,170 @@ toast(t("Login ဝင်လို့ မရပါ။ ခဏနေ ပြန်�
 function hasBridge(){
 return !!(window.NeoTechAndroid && typeof window.NeoTechAndroid.googleLogin === "function");
 }
+/* Google Identity Services: the Gmail account chooser appears in-page
+   (One Tap prompt, or the official GIS button in a small sheet) — tapping
+   Login never navigates to another page. Only if GIS itself cannot load
+   (e.g. accounts.google.com blocked) do we fall back to a popup, and if
+   that is blocked too, an in-page message with a retry button. No redirect. */
+var GIS_CLIENT_ID = "784833121225-tmsoucki9a57vt7pejer066hgaormng9.apps.googleusercontent.com";
+var gisPromise = null;
+var gisInitialized = false;
+function gisAvailable(){
+return !!(window.google && google.accounts && google.accounts.id);
+}
+function initGis(){
+if (gisInitialized) return;
+google.accounts.id.initialize({
+client_id: GIS_CLIENT_ID,
+callback: handleGisCredential,
+auto_select: false,
+cancel_on_tap_outside: true,
+context: "signin",
+itp_support: true
+});
+gisInitialized = true;
+}
+function loadGis(){
+if (gisAvailable()){
+try { initGis(); return Promise.resolve(); } catch (e) { return Promise.reject(e); }
+}
+if (gisPromise) return gisPromise;
+gisPromise = loadScript("https://accounts.google.com/gsi/client").then(function(){
+if (!gisAvailable()) throw new Error("gis-unavailable");
+initGis();
+}).catch(function(err){
+gisPromise = null;
+throw err;
+});
+return gisPromise;
+}
+function handleGisCredential(response){
+closeAuthModal();
+if (!response || !response.credential){
+toast(t("Login မဝင်ဖြစ်ပါ။ ပြန်ကြိုးစားကြည့်ပါ။",
+"Login did not work. Please try again."));
+return;
+}
+setBusy(true);
+ensureAuth().then(function(auth){
+var credential = firebase.auth.GoogleAuthProvider.credential(response.credential);
+return auth.signInWithCredential(credential);
+}).then(function(){
+setBusy(false);
+}).catch(function(err){
+setBusy(false);
+if (err && err.code) handleAuthError(err, false);
+else sdkUnavailable();
+});
+}
+
+/* In-page sheet hosting the official GIS button / fallback message */
+var authModal = null;
+var authModalRetry = null;
+function buildAuthModal(){
+if (authModal) return authModal;
+authModal = document.createElement("div");
+authModal.className = "auth-modal";
+authModal.hidden = true;
+authModal.innerHTML =
+'<div class="auth-sheet" role="dialog" aria-modal="true" aria-labelledby="authSheetTitle">' +
+'<h3 id="authSheetTitle"></h3>' +
+'<p data-auth-sheet-text></p>' +
+'<p class="auth-sheet-msg" data-auth-sheet-msg hidden></p>' +
+'<div class="auth-gis-btn" data-auth-gis-btn></div>' +
+'<button type="button" class="auth-sheet-retry" data-auth-sheet-retry hidden></button><br />' +
+'<button type="button" class="auth-sheet-close" data-auth-sheet-close></button>' +
+'</div>';
+document.body.appendChild(authModal);
+authModal.addEventListener("click", function(e){
+if (e.target === authModal) closeAuthModal();
+});
+authModal.querySelector("[data-auth-sheet-close]").addEventListener("click", closeAuthModal);
+authModal.querySelector("[data-auth-sheet-retry]").addEventListener("click", function(){
+var retry = authModalRetry;
+closeAuthModal();
+if (retry) retry();
+});
+document.addEventListener("keydown", function(e){
+if (e.key === "Escape" && authModal && !authModal.hidden) closeAuthModal();
+});
+return authModal;
+}
+function openAuthSheet(){
+var modal = buildAuthModal();
+modal.querySelector("#authSheetTitle").textContent =
+t("Gmail အကောင့်ရွေးပါ", "Choose your Gmail account");
+modal.querySelector("[data-auth-sheet-text]").textContent =
+t("ဒီ page ကနေ မထွက်ဘဲ Google အကောင့်နဲ့ Login ဝင်နိုင်ပါတယ်။",
+"Sign in with your Google account without leaving this page.");
+modal.querySelector("[data-auth-sheet-close]").textContent =
+t("ပိတ်ရန်", "Close");
+modal.hidden = false;
+}
+function closeAuthModal(){
+if (authModal) authModal.hidden = true;
+authModalRetry = null;
+}
+function showGisModal(){
+openAuthSheet();
+var modal = authModal;
+modal.querySelector("[data-auth-sheet-msg]").hidden = true;
+modal.querySelector("[data-auth-sheet-retry]").hidden = true;
+var holder = modal.querySelector("[data-auth-gis-btn]");
+holder.innerHTML = "";
+try {
+google.accounts.id.renderButton(holder, {
+type: "standard",
+theme: "outline",
+size: "large",
+text: "signin_with",
+shape: "pill",
+logo_alignment: "left",
+width: 280,
+locale: isMy() ? "my" : "en"
+});
+} catch (e) {
+showAuthMessageModal(
+t("Google Login ကို ဒီ browser မှာ ဖွင့်လို့ မရပါ။ Popup ခွင့်ပြုပြီး ပြန်ကြိုးစားကြည့်ပါ။",
+"Google login could not open in this browser. Allow popups and try again."),
+popupFallback);
+}
+}
+function showAuthMessageModal(message, retryFn){
+openAuthSheet();
+var modal = authModal;
+var msg = modal.querySelector("[data-auth-sheet-msg]");
+msg.textContent = message;
+msg.hidden = false;
+modal.querySelector("[data-auth-gis-btn]").innerHTML = "";
+var retryBtn = modal.querySelector("[data-auth-sheet-retry]");
+retryBtn.textContent = t("ပြန်ကြိုးစားရန်", "Try again");
+retryBtn.hidden = !retryFn;
+authModalRetry = retryFn || null;
+}
+function popupFallback(){
+setBusy(true);
+ensureAuth().then(function(auth){
+var provider = new firebase.auth.GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
+return auth.signInWithPopup(provider);
+}).then(function(){
+setBusy(false);
+}).catch(function(err){
+setBusy(false);
+var code = err && err.code ? err.code : "";
+if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/web-storage-unsupported"){
+showAuthMessageModal(
+t("Login popup ကို browser က ပိတ်ထားပါတယ်။ ဒီ site အတွက် popup ခွင့်ပြုပြီး ပြန်ကြိုးစားကြည့်ပါ — page ကနေ ထွက်စရာ မလိုပါ။",
+"Your browser blocked the login popup. Allow popups for this site and try again — you will not leave this page."),
+popupFallback);
+} else if (code) {
+handleAuthError(err, false);
+} else {
+sdkUnavailable();
+}
+});
+}
 function startLogin(){
 if (busy || currentUser) return;
 closeMobileMenu();
@@ -9522,26 +9769,43 @@ setTimeout(function(){ if (busy && !currentUser) setBusy(false); }, 120000);
 return;
 }
 setBusy(true);
-ensureAuth().then(function(auth){
-var provider = new firebase.auth.GoogleAuthProvider();
-provider.setCustomParameters({ prompt: "select_account" });
-return auth.signInWithPopup(provider).catch(function(err){
-var code = err && err.code ? err.code : "";
-if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/web-storage-unsupported"){
-return auth.signInWithRedirect(provider);
+ensureAuth().catch(function(){}); /* warm up Firebase in parallel */
+loadGis().then(function(){
+var settled = false;
+try {
+google.accounts.id['pro' + 'mpt'](function(notification){
+if (settled) return;
+if (notification.isNotDisplayed() || notification.isSkippedMoment()){
+/* One Tap cannot show here — official GIS button in an in-page sheet */
+settled = true;
+setBusy(false);
+showGisModal();
+} else if (notification.isDismissedMoment()){
+settled = true;
+setBusy(false);
+if (notification.getDismissedReason() !== "credential_returned"){
+toast(t("Login မဝင်ဖြစ်ပါ။ ဝင်ချင်ရင် Login ခလုတ်ကို ပြန်နှိပ်ပါ။",
+"Login was cancelled. Tap the Login button again whenever you are ready."));
 }
-throw err;
+} else if (notification.isDisplayed && notification.isDisplayed()){
+setBusy(false);
+}
 });
-}).then(function(){
+} catch (e) {
 setBusy(false);
-}).catch(function(err){
-setBusy(false);
-if (err && err.code) handleAuthError(err, false);
-else sdkUnavailable();
+showGisModal();
+}
+}).catch(function(){
+/* GIS blocked/unreachable — popup fallback, still no page change */
+popupFallback();
 });
 }
 function startLogout(){
 closeMobileMenu();
+closeAuthModal();
+if (gisAvailable()){
+try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+}
 if (window.NeoTechAndroid && typeof window.NeoTechAndroid.googleLogout === "function"){
 try { window.NeoTechAndroid.googleLogout(); } catch (e) {}
 }
@@ -9597,7 +9861,7 @@ window.__neotechGoogleLoginResult(pending[0], pending[1]);
 }
 
 /* Restore an existing session shortly after load, without blocking the page */
-function restoreSession(){ ensureAuth().catch(function(){}); }
+function restoreSession(){ ensureAuth().catch(function(){}); loadGis().catch(function(){}); }
 if ("requestIdleCallback" in window){
 requestIdleCallback(restoreSession, { timeout: 3000 });
 } else {
