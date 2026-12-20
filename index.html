@@ -625,7 +625,6 @@
   /* Computer Service & Tech News */
   .news-toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:26px 0 6px}
   .news-toolbar .search{margin-left:0;max-width:420px}
-  .news-admin-btn{margin-left:auto}
   .news-count{color:var(--muted);font-weight:600;margin:8px 2px 0;min-height:1.5em}
   .news-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:22px}
   .news-card{background:var(--card-bg);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--card-shadow);display:flex;flex-direction:column}
@@ -677,7 +676,6 @@
   @media (max-width:640px){
     .tabbar{grid-template-columns:repeat(5,1fr)}
     .tabbar a{font-size:.66rem}
-    .news-admin-btn{margin-left:0;width:100%}
     .news-toolbar .search{max-width:none;flex:1 1 100%}
     .admin-panel{padding:24px 20px}
     .news-actions .btn{flex:1 1 100%}
@@ -1359,10 +1357,6 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input type="search" id="newsSearchInput" data-en-ph="Search news — e.g. Windows, BIOS, SSD…" data-my-ph="သတင်း ရှာရန် — ဥပမာ Windows, BIOS, SSD…" placeholder="သတင်း ရှာရန် — ဥပမာ Windows, BIOS, SSD…" aria-label="Search tech news" />
       </form>
-      <button class="btn btn-ghost news-admin-btn" type="button" id="newsAdminToggle" aria-expanded="false">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        <span data-en="Admin: add / edit news" data-my="Admin: သတင်း ထည့် / ပြင်ရန်">Admin: သတင်း ထည့် / ပြင်ရန်</span>
-      </button>
     </div>
     <div class="filters" id="newsFilters" role="group" aria-label="Filter news by category" style="margin-top:18px"></div>
     <p class="news-count" id="newsCount" role="status"></p>
@@ -2605,13 +2599,6 @@
         window.scrollTo(0,0);
       }
     });
-    var toggle = document.getElementById("newsAdminToggle");
-    toggle.addEventListener("click", function(){
-      var panel = document.getElementById("newsAdmin");
-      panel.hidden = !panel.hidden;
-      toggle.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
-      if (!panel.hidden){ renderNews(); panel.scrollIntoView({behavior:"smooth", block:"start"}); }
-    });
     document.getElementById("naCancel").addEventListener("click", function(){
       resetAdminForm(); adminMsg("");
     });
@@ -2816,6 +2803,7 @@
     if (parts[0] === "software") return {name:"software",param:null};
     if (parts[0] === "app" && parts[1] && appById(parts[1])) return {name:"app",param:parts[1]};
     if (parts[0] === "services") return {name:"services",param:null};
+    if (parts[0] === "news-admin") return {name:"news",param:"admin"};
     if (parts[0] === "news") return {name:"news",param:null};
     if (parts[0] === "contact") return {name:"contact",param:null};
     return {name:"home",param:null};
@@ -2834,6 +2822,10 @@
     if (currentRoute.name === "category") renderCategoryPage(catById(currentRoute.param));
     if (currentRoute.name === "app") renderAppPage(appById(currentRoute.param));
     if (currentRoute.name === "software") applyPendingSearch();
+    var adminPanel = document.getElementById("newsAdmin");
+    var showAdmin = currentRoute.name === "news" && currentRoute.param === "admin";
+    if (adminPanel) adminPanel.hidden = !showAdmin;
+    if (showAdmin) renderNews();
     var title = TITLES[currentRoute.name] ? t(TITLES[currentRoute.name]) : null;
     if (currentRoute.name === "category") title = t(catById(currentRoute.param).name)+" — Software | NeoTech Computer";
     if (currentRoute.name === "app"){
@@ -2843,6 +2835,7 @@
     if (title) document.title = title;
     closeMenu();
     if (!keepScroll) window.scrollTo(0,0);
+    if (showAdmin && !keepScroll && adminPanel) adminPanel.scrollIntoView({block:"start"});
   }
   window.addEventListener("hashchange", function(){ route(false); });
 
