@@ -116,6 +116,25 @@
   .follow-band>div:first-child{flex:1 1 300px;min-width:0}
   .follow-band .social-row{flex:1 1 600px;max-width:660px;flex-wrap:nowrap}
   .follow-band .social-row .btn{flex:1 1 0;min-width:0;padding:12px 8px;font-size:.9rem;gap:7px}
+  .request-band{
+    margin-top:22px;background:linear-gradient(160deg,var(--card-2),#071a33);
+    border:1px solid var(--line);border-radius:24px;padding:32px 38px;
+  }
+  .request-band h2{font-size:clamp(1.35rem,3vw,1.8rem)}
+  .request-band .request-desc{color:var(--muted);margin:10px 0 0;max-width:680px}
+  .request-form{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:flex-end}
+  .request-field{flex:1 1 280px;min-width:0}
+  .request-field label{display:block;font-weight:800;margin-bottom:8px}
+  .request-input{
+    width:100%;min-height:52px;border-radius:12px;border:1px solid var(--line);
+    background:#04101f;color:var(--text);padding:12px 16px;outline:none;
+  }
+  .request-input::placeholder{color:#7d94b0}
+  .request-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,189,248,.2)}
+  .request-actions{display:flex;gap:12px;flex-wrap:wrap}
+  .request-actions .btn{min-height:52px}
+  .request-hint{color:#fbbf24;font-weight:700;margin:12px 0 0}
+  .request-hint[hidden]{display:none}
   .contact-card .social-row{margin-top:12px}
   .contact-card .social-row .btn{width:auto}
   .contact-follow-label{font-weight:800;color:var(--text)!important;margin:22px 0 0!important}
@@ -446,6 +465,9 @@
     .cta-band{padding:28px 22px}
     .cta-band .btn{width:100%}
     .follow-band{padding:26px 22px}
+    .request-band{padding:26px 22px}
+    .request-actions{width:100%}
+    .request-actions .btn{flex:1 1 100%}
     .follow-band .social-row{gap:10px}
     .follow-band .social-row .btn{
       flex-direction:column;gap:5px;padding:12px 6px;min-height:74px;
@@ -660,6 +682,30 @@
           </a>
         </div>
       </div>
+      <div class="request-band">
+        <p class="kicker" data-en="Can't find it?" data-my="ရှာမတွေ့ဘူးလား?">ရှာမတွေ့ဘူးလား?</p>
+        <h2 data-en="Request software" data-my="Software တောင်းဆိုရန်">Software တောင်းဆိုရန်</h2>
+        <p class="request-desc" data-en="If the software you need is not on the website yet, type its name and send us a request on Telegram — or just call us."
+           data-my="လိုချင်တဲ့ software ကို website မှာ မတွေ့ရင် နာမည်ရိုက်ထည့်ပြီး Telegram ကနေ တောင်းဆိုနိုင်ပါတယ်။ ဖုန်းဆက်ပြီးလည်း မေးနိုင်ပါတယ်။">
+          လိုချင်တဲ့ software ကို website မှာ မတွေ့ရင် နာမည်ရိုက်ထည့်ပြီး Telegram ကနေ တောင်းဆိုနိုင်ပါတယ်။ ဖုန်းဆက်ပြီးလည်း မေးနိုင်ပါတယ်။</p>
+        <form class="request-form" data-request-form autocomplete="off">
+          <div class="request-field">
+            <label for="homeRequestName" data-en="Software name" data-my="Software နာမည်">Software နာမည်</label>
+            <input class="request-input" type="text" id="homeRequestName" data-en-ph="Type the software name — e.g. Photoshop, AutoCAD…" data-my-ph="Software နာမည် ရိုက်ထည့်ပါ — ဥပမာ Photoshop, AutoCAD…" placeholder="Software နာမည် ရိုက်ထည့်ပါ — ဥပမာ Photoshop, AutoCAD…" aria-label="လိုချင်တဲ့ software နာမည်" />
+          </div>
+          <div class="request-actions">
+            <a class="btn btn-telegram request-telegram" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fneotechcomputer2026" target="_blank" rel="noopener noreferrer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.8Z"/></svg>
+              <span data-en="Request on Telegram" data-my="Telegram ကနေ တောင်းဆိုရန်">Telegram ကနေ တောင်းဆိုရန်</span>
+            </a>
+            <a class="btn btn-call" href="tel:+959692887691">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span data-en="Call to request" data-my="ဖုန်းဆက် တောင်းဆိုရန်">ဖုန်းဆက် တောင်းဆိုရန်</span>&nbsp;<span class="phone-num">09692887691</span>
+            </a>
+          </div>
+        </form>
+        <p class="request-hint" role="status" hidden></p>
+      </div>
     </div>
   </section>
 </div>
@@ -704,6 +750,31 @@
             09692887691 ကို ဖုန်းခေါ်ပါ၊ NeoTech Computer က software ကို တပ်ဆင် setup လုပ်ပေးပါမယ်။</p>
         </div>
         <a class="btn" href="tel:+959692887691"><span class="phone-num">09692887691</span></a>
+      </div>
+
+      <div class="request-band" style="margin-top:28px">
+        <p class="kicker" data-en="Can't find it?" data-my="ရှာမတွေ့ဘူးလား?">ရှာမတွေ့ဘူးလား?</p>
+        <h2 data-en="Request software" data-my="Software တောင်းဆိုရန်">Software တောင်းဆိုရန်</h2>
+        <p class="request-desc" data-en="If the software you need is not on the website yet, type its name and send us a request on Telegram — or just call us."
+           data-my="လိုချင်တဲ့ software ကို website မှာ မတွေ့ရင် နာမည်ရိုက်ထည့်ပြီး Telegram ကနေ တောင်းဆိုနိုင်ပါတယ်။ ဖုန်းဆက်ပြီးလည်း မေးနိုင်ပါတယ်။">
+          လိုချင်တဲ့ software ကို website မှာ မတွေ့ရင် နာမည်ရိုက်ထည့်ပြီး Telegram ကနေ တောင်းဆိုနိုင်ပါတယ်။ ဖုန်းဆက်ပြီးလည်း မေးနိုင်ပါတယ်။</p>
+        <form class="request-form" data-request-form autocomplete="off">
+          <div class="request-field">
+            <label for="softwareRequestName" data-en="Software name" data-my="Software နာမည်">Software နာမည်</label>
+            <input class="request-input" type="text" id="softwareRequestName" data-en-ph="Type the software name — e.g. Photoshop, AutoCAD…" data-my-ph="Software နာမည် ရိုက်ထည့်ပါ — ဥပမာ Photoshop, AutoCAD…" placeholder="Software နာမည် ရိုက်ထည့်ပါ — ဥပမာ Photoshop, AutoCAD…" aria-label="လိုချင်တဲ့ software နာမည်" />
+          </div>
+          <div class="request-actions">
+            <a class="btn btn-telegram request-telegram" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fneotechcomputer2026" target="_blank" rel="noopener noreferrer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.8Z"/></svg>
+              <span data-en="Request on Telegram" data-my="Telegram ကနေ တောင်းဆိုရန်">Telegram ကနေ တောင်းဆိုရန်</span>
+            </a>
+            <a class="btn btn-call" href="tel:+959692887691">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span data-en="Call to request" data-my="ဖုန်းဆက် တောင်းဆိုရန်">ဖုန်းဆက် တောင်းဆိုရန်</span>&nbsp;<span class="phone-num">09692887691</span>
+            </a>
+          </div>
+        </form>
+        <p class="request-hint" role="status" hidden></p>
       </div>
     </div>
   </section>
@@ -1584,6 +1655,7 @@
     renderDynamic();
     route(true);
     updateBrief();
+    updateRequestLinks();
   }
   langEn.addEventListener("click", function(){ setLang("en"); });
   langMy.addEventListener("click", function(){ setLang("my"); });
@@ -1671,10 +1743,69 @@
     } else { fallback(); }
   });
 
+  /* ---------- Software request ---------- */
+  var requestForms = document.querySelectorAll("[data-request-form]");
+  function requestMessage(name){
+    return lang === "my"
+      ? "မင်္ဂလာပါ NeoTech Computer၊ \""+name+"\" software ကို လိုချင်ပါတယ်။ Website မှာ တင်ပေးလို့ ရမလား သိချင်ပါတယ်။ ကျေးဇူးတင်ပါတယ်။"
+      : "Hello NeoTech Computer, I would like to request \""+name+"\". Could you please add it to the website? Thank you!";
+  }
+  function updateRequestLinks(){
+    requestForms.forEach(function(form){
+      var input = form.querySelector(".request-input");
+      var link = form.querySelector(".request-telegram");
+      var hint = form.parentElement.querySelector(".request-hint");
+      var name = input.value.trim();
+      input.setAttribute("aria-label", lang === "my" ? "လိုချင်တဲ့ software နာမည်" : "Software name you want");
+      var text = name ? requestMessage(name)
+        : (lang === "my"
+            ? "မင်္ဂလာပါ NeoTech Computer၊ software တစ်ခု တောင်းဆိုချင်ပါတယ်။"
+            : "Hello NeoTech Computer, I would like to request a software.");
+      link.href = "https://t.me/share/url?url="+encodeURIComponent("https://t.me/neotechcomputer2026")
+        +"&text="+encodeURIComponent(text);
+      if (hint && !hint.hidden){
+        hint.textContent = lang === "my"
+          ? "ကျေးဇူးပြု၍ software နာမည် အရင် ရိုက်ထည့်ပါ။"
+          : "Please type the software name first.";
+      }
+    });
+  }
+  requestForms.forEach(function(form){
+    var input = form.querySelector(".request-input");
+    var link = form.querySelector(".request-telegram");
+    var hint = form.parentElement.querySelector(".request-hint");
+    function requireName(e){
+      if (input.value.trim()){
+        hint.hidden = true;
+        updateRequestLinks();
+        return true;
+      }
+      e.preventDefault();
+      hint.hidden = false;
+      updateRequestLinks();
+      input.focus();
+      return false;
+    }
+    input.addEventListener("input", function(){
+      requestForms.forEach(function(other){
+        var otherInput = other.querySelector(".request-input");
+        if (otherInput !== input) otherInput.value = input.value;
+      });
+      if (input.value.trim()) hint.hidden = true;
+      updateRequestLinks();
+    });
+    link.addEventListener("click", requireName);
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      if (requireName(e)) window.open(link.href, "_blank", "noopener");
+    });
+  });
+
   /* ---------- Init ---------- */
   renderDynamic();
   route();
   updateBrief();
+  updateRequestLinks();
 })();
 </script>
 </body>
