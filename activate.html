@@ -108,18 +108,37 @@ function parseLicenseKey(key){
   var m=String(key).trim().toUpperCase().match(/^NT-POS-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
   if(!m) return null;
   var payload=m[1]+m[2], code=payload.slice(0,2);
-  if((code==="LT" || /^(0[1-9]|10)$/.test(code)) && licChecksum(payload,LIC_SALT_V2)===m[3])
-    return {valid:true, lifetime:code==="LT", years:code==="LT"?null:Number(code), legacy:false};
+  if(licChecksum(payload,LIC_SALT_V2)===m[3]){
+    if(code==="LT")
+      return {valid:true, lifetime:true, years:null, months:null, legacy:false, code:code};
+    if(/^(0[1-9]|10)$/.test(code))
+      return {valid:true, lifetime:false, years:Number(code), months:null, legacy:false, code:code};
+    var mm=code.match(/^M([1-9ABC])$/);
+    if(mm){
+      var months="123456789ABC".indexOf(mm[1])+1;
+      return {valid:true, lifetime:false, years:null, months:months, legacy:false, code:code};
+    }
+  }
   if(licChecksum(payload)===m[3])
-    return {valid:true, lifetime:true, years:null, legacy:true};
+    return {valid:true, lifetime:true, years:null, months:null, legacy:true, code:code};
   return null;
 }
-var MY_NUM=["၀","၁","၂","၃","၄","၅","၆","၇","၈","၉","၁၀"];
-function planLabel(years){
-  if(years==null) return "တစ်သက်စာ / Lifetime";
-  return MY_NUM[years]+" နှစ်စာ / "+years+" Year"+(years>1?"s":"");
+var MY_NUM=["၀","၁","၂","၃","၄","၅","၆","၇","၈","၉","၁၀","၁၁","၁၂"];
+/* Accepts a parsed key / license status object, a bare year count
+   (back-compat), or null for lifetime. */
+function planLabel(plan){
+  if(plan==null) return "တစ်သက်စာ / Lifetime";
+  if(typeof plan==="number")
+    return MY_NUM[plan]+" နှစ်စာ / "+plan+" Year"+(plan>1?"s":"");
+  var months=plan.months||plan.planMonths||null;
+  if(months)
+    return MY_NUM[months]+" လစာ / "+months+" Month"+(months>1?"s":"");
+  var years=plan.years||plan.planYears||null;
+  if(years)
+    return MY_NUM[years]+" နှစ်စာ / "+years+" Year"+(years>1?"s":"");
+  return "တစ်သက်စာ / Lifetime";
 }
-function planCode(parsed){ return !parsed?null:(parsed.lifetime?"LT":parsed.years+"Y"); }
+function planCode(parsed){ return !parsed?null:(parsed.lifetime?"LT":parsed.months?parsed.months+"M":parsed.years+"Y"); }
 function normalizeKey(key){ return String(key||"").trim().toUpperCase(); }
 function sha256Hex(str){
   var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
@@ -186,7 +205,7 @@ function deviceCode(){
 function refreshMeta(){
   var parsed = parseLicenseKey($("key").value);
   $("meta").innerHTML =
-    "သက်တမ်း — <b>" + (parsed ? planLabel(parsed.years) : "Key မမှန်သေးပါ") + "</b><br>"
+    "သက်တမ်း — <b>" + (parsed ? planLabel(parsed) : "Key မမှန်သေးပါ") + "</b><br>"
     + "စက် (Device Code) — <b>" + deviceCode() + "</b>";
   $("activateBtn").disabled = !(currentUser && parsed && deviceId);
 }
@@ -294,7 +313,7 @@ function activate(){
     }).then(function(r){
       if(!r) return null;
       if(r.ok){
-        showMsg("🎉 Activation အောင်မြင်ပါသည် — " + planLabel(parsed.years)
+        showMsg("🎉 Activation အောင်မြင်ပါသည် — " + planLabel(parsed)
           + " · " + currentUser.email + " နဲ့ ဒီစက်မှာ ချိတ်ပြီးပါပြီ။ "
           + "POS software ဆီ ပြန်သွားပြီး «စစ်ဆေးရန်» နှိပ်ပါ။", "ok");
         return null;
