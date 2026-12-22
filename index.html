@@ -1486,6 +1486,17 @@ header .wrap{max-width:1520px}
 @media (max-width:640px){.hero{padding-top:22px}
 .hero p.sub{margin:14px 0 18px}
 #heroSearch{margin-bottom:16px!important}}
+/* Header fit with the extra POS Software link */
+@media (min-width:1201px) and (max-width:1400px){.nav{gap:8px}
+.nav-links a{padding:10px 6px;font-size:.88rem}}
+/* NeoTech POS advertisement inside the Video page */
+.video-pos-promo{margin-top:52px}
+.pos-promo-brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.pos-promo-brand .nt-logo{width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(0,10,40,.5),0 0 22px rgba(46,230,255,.35)}
+.pos-promo-brand strong{display:block;color:#fff;font-size:1.06rem;line-height:1.35}
+.pos-promo-brand small{display:block;color:#aac8e6;font-weight:700;line-height:1.5}
+.video-pos-points{grid-template-columns:1fr 1fr}
+@media (max-width:640px){.pos-promo-brand .nt-logo{width:50px;height:50px}}
 </style>
 <script>
 /* NeoTech Android app bridge: defined early so the native Google sign-in
@@ -1507,6 +1518,7 @@ window.__neotechPendingGoogleLogin = [idToken || "", errorMessage || ""];
 <a href="#/software" data-route="software">Software</a>
 <a href="#/products" data-route="products">Products</a>
 <a href="#/services" data-route="services">Services</a>
+<a href="pos.html">POS Software</a>
 <a href="#/news" data-route="news">Tech News</a>
 <a href="#/videos" data-route="videos">Video</a>
 <a href="#/second" data-route="second">Second Computer</a>
@@ -1535,6 +1547,7 @@ window.__neotechPendingGoogleLogin = [idToken || "", errorMessage || ""];
 <a href="#/software" data-route="software">Software</a>
 <a href="#/products" data-route="products">Products</a>
 <a href="#/services" data-route="services">Services</a>
+<a href="pos.html">POS Software</a>
 <a href="#/news" data-route="news">Tech News</a>
 <a href="#/videos" data-route="videos">Video</a>
 <a href="#/second" data-route="second">Second Computer</a>
@@ -2660,6 +2673,42 @@ NeoTech ရဲ့ ပြင်ဆင်နည်း Video တွေကို ဒ
 <div class="no-results" id="videoNoResults" hidden>
 <strong data-en="No episode found" data-my="အပိုင်း မတွေ့ပါ">အပိုင်း မတွေ့ပါ</strong>
 <span data-en="Try another category or search word." data-my="အခြား အမျိုးအစား သို့မဟုတ် ရှာဖွေစကားလုံးနဲ့ စမ်းကြည့်ပါ။">အခြား အမျိုးအစား သို့မဟုတ် ရှာဖွေစကားလုံးနဲ့ စမ်းကြည့်ပါ။</span>
+</div>
+<!-- NeoTech POS advertisement -->
+<div class="pos-promo pos-promo-compact video-pos-promo" aria-labelledby="posVideoTitle">
+<div>
+<div class="pos-promo-brand">
+<span class="nt-logo" role="img" aria-label="NeoTech Computer logo"></span>
+<span><strong>NeoTech POS</strong><small data-en="For Computer Sale &amp; Service shops" data-my="Computer Sale &amp; Service ဆိုင်များအတွက်">Computer Sale &amp; Service ဆိုင်များအတွက်</small></span>
+</div>
+<p class="kicker" data-en="NeoTech POS · Windows software for shops" data-my="NeoTech POS · ဆိုင်သုံး Windows Software">NeoTech POS · ဆိုင်သုံး Windows Software</p>
+<h2 id="posVideoTitle" data-en="NeoTech POS — sales, stock and service for your computer shop, all in one place" data-my="NeoTech POS — ဆိုင်အရောင်း၊ Stock နဲ့ Service ကို တစ်နေရာတည်းမှာ စီမံနိုင်တဲ့ Software">NeoTech POS — ဆိုင်အရောင်း၊ Stock နဲ့ Service ကို တစ်နေရာတည်းမှာ စီမံနိုင်တဲ့ Software</h2>
+<p class="lede" data-en="Built by NeoTech for Myanmar Computer Sale &amp; Service shops. It runs on your own Windows PC, so the shop keeps selling whether the internet works or not."
+data-my="မြန်မာ Computer Sale &amp; Service ဆိုင်တွေအတွက် NeoTech ကိုယ်တိုင် တည်ဆောက်ထားတဲ့ Software ပါ။ ကိုယ့်ဆိုင်က Windows PC ပေါ်မှာပဲ အလုပ်လုပ်တာမို့ Internet ရှိရှိ မရှိရှိ အရောင်း မရပ်ပါဘူး။">
+မြန်မာ Computer Sale &amp; Service ဆိုင်တွေအတွက် NeoTech ကိုယ်တိုင် တည်ဆောက်ထားတဲ့ Software ပါ။ ကိုယ့်ဆိုင်က Windows PC ပေါ်မှာပဲ အလုပ်လုပ်တာမို့ Internet ရှိရှိ မရှိရှိ အရောင်း မရပ်ပါဘူး။</p>
+<ul class="pos-points video-pos-points">
+<li><span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3ee6a8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span><span data-en="Works offline — keep selling even when the internet is down" data-my="Offline သုံးလို့ရ — Internet ပြတ်နေလည်း အရောင်း မရပ်ပါ">Offline သုံးလို့ရ — Internet ပြတ်နေလည်း အရောင်း မရပ်ပါ</span></li>
+<li><span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3ee6a8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span><span data-en="Myanmar language, with English if you prefer it" data-my="မြန်မာဘာသာဖြင့် သုံးနိုင်ပြီး English ကိုလည်း ပြောင်းနိုင်ပါတယ်">မြန်မာဘာသာဖြင့် သုံးနိုင်ပြီး English ကိုလည်း ပြောင်းနိုင်ပါတယ်</span></li>
+<li><span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3ee6a8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span><span data-en="Barcode POS — scan, sell and print the voucher fast" data-my="Barcode POS — scan လုပ်၊ ရောင်း၊ voucher ကို မြန်မြန် ထုတ်နိုင်ပါတယ်">Barcode POS — scan လုပ်၊ ရောင်း၊ voucher ကို မြန်မြန် ထုတ်နိုင်ပါတယ်</span></li>
+<li><span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3ee6a8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span><span data-en="Stock, service jobs and daily reports — Print / PDF / Excel" data-my="လက်ကျန် Stock၊ Service အလုပ်များနှင့် နေ့စဉ် Report များ — Print / PDF / Excel">လက်ကျန် Stock၊ Service အလုပ်များနှင့် နေ့စဉ် Report များ — Print / PDF / Excel</span></li>
+</ul>
+</div>
+<div class="pos-compact-side">
+<div class="pos-offer">
+<span class="pos-trial"><span data-en="15-day free trial" data-my="၁၅ ရက် အခမဲ့ စမ်းသုံးနိုင်">၁၅ ရက် အခမဲ့ စမ်းသုံးနိုင်</span></span>
+<span class="pos-price"><span data-en="From" data-my="တစ်လ">တစ်လ</span>&nbsp;<b>25,000 Ks</b>&nbsp;<span data-en="a month" data-my="မှစ">မှစ</span></span>
+</div>
+<div class="pos-actions">
+<a class="btn btn-primary" href="pos.html">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+<span data-en="See details / Download" data-my="အသေးစိတ်ကြည့်ရန် / Download">အသေးစိတ်ကြည့်ရန် / Download</span>
+</a>
+<a class="btn btn-telegram" href="https://t.me/kohtike1367" target="_blank" rel="noopener noreferrer" aria-label="Ask about NeoTech POS on Telegram — @kohtike1367">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.8Z"/></svg>
+<span data-en="Ask on Telegram" data-my="Telegram နဲ့ မေးမြန်းရန်">Telegram နဲ့ မေးမြန်းရန်</span>
+</a>
+</div>
+</div>
 </div>
 <div class="cta-band" style="margin-top:52px">
 <div>
@@ -7709,6 +7758,32 @@ return '<a class="episode-nav-card '+(dir==="next"?"next":"prev")+'" href="#/vid
 + '<span class="news-date" style="color:#aac8e6;font-size:.84rem;font-weight:700">'+esc(newsDateLabel(v.date))+' · '+esc(t(v.durationShort||v.duration))+'</span>'
 + '</span></a>';
 }
+var POS_TICK_SVG='<span class="tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3ee6a8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg></span>';
+function videoPosPromoHtml(){
+var my=lang==="my";
+var points=[
+my ? "Offline သုံးလို့ရ — Internet ပြတ်နေလည်း အရောင်း မရပ်ပါ" : "Works offline — keep selling even when the internet is down",
+my ? "မြန်မာဘာသာဖြင့် သုံးနိုင်ပြီး English ကိုလည်း ပြောင်းနိုင်ပါတယ်" : "Myanmar language, with English if you prefer it",
+my ? "Barcode POS — scan လုပ်၊ ရောင်း၊ voucher ကို မြန်မြန် ထုတ်နိုင်ပါတယ်" : "Barcode POS — scan, sell and print the voucher fast",
+my ? "လက်ကျန် Stock၊ Service အလုပ်များနှင့် နေ့စဉ် Report များ — Print / PDF / Excel" : "Stock, service jobs and daily reports — Print / PDF / Excel"
+];
+return '<div class="pos-promo pos-promo-compact video-pos-promo" aria-labelledby="posVideoDetailTitle">'
++ '<div><div class="pos-promo-brand"><span class="nt-logo" role="img" aria-label="NeoTech Computer logo"></span>'
++ '<span><strong>NeoTech POS</strong><small>'+(my ? "Computer Sale &amp; Service ဆိုင်များအတွက်" : "For Computer Sale &amp; Service shops")+'</small></span></div>'
++ '<p class="kicker">'+(my ? "NeoTech POS · ဆိုင်သုံး Windows Software" : "NeoTech POS · Windows software for shops")+'</p>'
++ '<h2 id="posVideoDetailTitle">'+(my ? "NeoTech POS — ဆိုင်အရောင်း၊ Stock နဲ့ Service ကို တစ်နေရာတည်းမှာ စီမံနိုင်တဲ့ Software" : "NeoTech POS — sales, stock and service for your computer shop, all in one place")+'</h2>'
++ '<p class="lede">'+(my ? "မြန်မာ Computer Sale &amp; Service ဆိုင်တွေအတွက် NeoTech ကိုယ်တိုင် တည်ဆောက်ထားတဲ့ Software ပါ။ ကိုယ့်ဆိုင်က Windows PC ပေါ်မှာပဲ အလုပ်လုပ်တာမို့ Internet ရှိရှိ မရှိရှိ အရောင်း မရပ်ပါဘူး။" : "Built by NeoTech for Myanmar Computer Sale &amp; Service shops. It runs on your own Windows PC, so the shop keeps selling whether the internet works or not.")+'</p>'
++ '<ul class="pos-points video-pos-points">'
++ points.map(function(x){ return '<li>'+POS_TICK_SVG+'<span>'+esc(x)+'</span></li>'; }).join("")
++ '</ul></div>'
++ '<div class="pos-compact-side"><div class="pos-offer">'
++ '<span class="pos-trial"><span>'+(my ? "၁၅ ရက် အခမဲ့ စမ်းသုံးနိုင်" : "15-day free trial")+'</span></span>'
++ '<span class="pos-price"><span>'+(my ? "တစ်လ" : "From")+'</span>&nbsp;<b>25,000 Ks</b>&nbsp;<span>'+(my ? "မှစ" : "a month")+'</span></span>'
++ '</div><div class="pos-actions">'
++ '<a class="btn btn-primary" href="pos.html"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span>'+(my ? "အသေးစိတ်ကြည့်ရန် / Download" : "See details / Download")+'</span></a>'
++ '<a class="btn btn-telegram" href="https://t.me/kohtike1367" target="_blank" rel="noopener noreferrer" aria-label="Ask about NeoTech POS on Telegram — @kohtike1367"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.8Z"/></svg><span>'+(my ? "Telegram နဲ့ မေးမြန်းရန်" : "Ask on Telegram")+'</span></a>'
++ '</div></div></div>';
+}
 function renderVideoDetail(v){
 var box=document.getElementById("videoDetail");
 if (!box) return;
@@ -7749,7 +7824,7 @@ box.innerHTML='<div class="wrap video-detail-head">'
 + '</aside></div>'
 + '<nav class="episode-nav" aria-label="'+(lang==="my"?"အပိုင်းများ":"Episodes")+'">'
 + episodeNavCard(prev,"prev") + episodeNavCard(next,"next")
-+ '</nav></div>'
++ '</nav>' + videoPosPromoHtml() + '</div>'
 + '<section style="padding-top:44px"><div class="wrap"><div class="cta-band">'
 + '<div><h2>'+(lang==="my"?"ကိုယ်တိုင်ပြင်ဖို့ အန္တရာယ်များလား?":"Too risky to repair yourself?")+'</h2>'
 + '<p>'+(lang==="my"?"NeoTech Computer ကို ယူလာပါ — Laptop/Desktop ပြင်ဆင်ခြင်း၊ Windows တင်ပေးခြင်းနဲ့ software setup။ ဖုန်းခေါ်ပြီး ပြဿနာကို ပြောပြပါ။":"Bring it to NeoTech Computer — laptop and desktop repair, Windows installation and software setup. Call us and describe the problem.")+'</p></div>'
