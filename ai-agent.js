@@ -2118,6 +2118,45 @@ function generateImage(input, ctx, fetchFn) {
   }).catch(function () { return imageErrorReply(req, lang, quota); });
 }
 
+/* On-device Offline AI (Android app only): Gemma-4 E2B via LiteRT-LM,
+   model downloaded on demand by the native bridge (NeoTechNative).
+   Online Gemini stays default/better; offline model answers general
+   questions when the user turns Offline mode on or has no internet. */
+var OFFLINE_MODELS = [
+  { id: 'e2b', name: 'Gemma-4 E2B', sizeGB: 2.6, minRamGB: 6, tag: 'Best overall — အကြံပြုထားပါတယ်',
+    url: 'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm' },
+  { id: 'e4b', name: 'Gemma-4 E4B', sizeGB: 3.7, minRamGB: 8, tag: 'အဖြေအရည်အသွေး ပိုကောင်းတယ် — RAM ပိုလိုတယ်',
+    url: 'https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm' }
+];
+var OFFLINE_MODEL = OFFLINE_MODELS[1]; // E4B primary (user choice 2026-12-24)
+function recommendOfflineModel(ramMB) {
+  return (ramMB && ramMB >= 7600) ? 'e4b' : 'e2b';
+}
+function offlineSystemPrompt() {
+  return 'You are NeoTech AI, the assistant of NeoTech Computer, Pyinmana, Nay Pyi Taw, Myanmar. ' +
+    'Open daily 9 AM-7 PM. Phone 09692887691. Telegram @kohtike1367. Website https://neotechmm.github.io/ . ' +
+    'Reply in the same language as the user: natural Burmese, English, or mixed. Be helpful and step-by-step. ' +
+    'NeoTech POS prices: 1 month 25,000 Ks, 3 months 60,000 Ks, 6 months 110,000 Ks, 1 year 200,000 Ks, ' +
+    '3 years 450,000 Ks, 15-day free trial, NO lifetime plan. Never invent prices, stock, warranty or delivery; ' +
+    'direct to phone 09692887691 / Telegram @kohtike1367. Only legitimate/free software; refuse cracked software ' +
+    'and suggest a free alternative. You are running offline on the phone; say so if asked about live news/prices.';
+}
+function buildOfflinePrompt(messages, input) {
+  var lines = [];
+  (messages || []).slice(-8).forEach(function (m) {
+    var c = String((m && (m.content || m.text)) || '').slice(0, 1200).trim();
+    if (c) lines.push((m.role === 'user' ? 'User: ' : 'NeoTech AI: ') + c);
+  });
+  var q = String(input || '').trim();
+  if (!lines.length || lines[lines.length - 1].indexOf(q) === -1)
+    lines.push('User: ' + q);
+  return lines.join('\n').slice(-6000);
+}
+function shouldUseOffline(ctx) {
+  return !!(ctx && typeof ctx.offlineAi === 'function' &&
+    (ctx.offlineMode === true || ctx.online === false));
+}
+
 /* Hybrid router: local exact facts first, Gemini (via worker) for general
    questions only, local fallback on empty/error/timeout/quota. */
 var LOCAL_FIRST = true;
@@ -2131,6 +2170,28 @@ function routeAnswer(input, ctx, fetchFn) {
   var endpoint = (ctx.endpoint !== undefined ? ctx.endpoint : CONFIG.endpoint) || '';
   var doFetch = fetchFn || (typeof fetch === 'function' ? fetch : null);
   var hasImage = !!(ctx.image && ctx.image.data && ctx.image.mime);
+  if (!hasImage && local.intent === 'fallback' && shouldUseOffline(ctx)) {
+    var offLang = isMy(norm(input)) ? 'my' : 'en';
+    return Promise.resolve()
+      .then(function () { return ctx.offlineAi(buildOfflinePrompt(ctx.messages, input)); })
+      .then(function (text) {
+        text = String(text || '').trim();
+        if (!text) throw new Error('offline-empty');
+        return reply('offline-ai', text,
+          { chips: followUpChips('remote', offLang), memory: detectMemory(expandRoman(norm(input)), ctx.memory) });
+      })
+      .catch(function () {
+        if (ctx.online === false)
+          return reply('offline', pick(offLang,
+            'Internet မရှိသေးဘူးနော် 📶 Offline AI Model ကို ဆက်တင်ထဲမှာ အရင် Download လုပ်ထားရင် Internet မရှိလည်း မေးလို့ရပါတယ်။ NeoTech ဈေးနှုန်း/Software တွေကိုတော့ အခုလည်း မေးလို့ရပါတယ်။',
+            'No internet 📶 Download the Offline AI model in Settings first, then I can answer without internet. NeoTech prices/software still answer now.'),
+            { buttons: contactButtons(), chips: CHIPS, retryText: String(input || '') });
+        return null; // online: fall through to Gemini below
+      })
+      .then(function (r) { return r || routeRemote(); });
+  }
+  return routeRemote();
+  function routeRemote() {
   if (!hasImage && local.intent === 'fallback' && ctx.online === false)
     return Promise.resolve(reply('offline', remoteErrorText('offline', isMy(norm(input)) ? 'my' : 'en'),
       { buttons: contactButtons(), chips: CHIPS, retryText: String(input || '') }));
@@ -2193,6 +2254,7 @@ function routeAnswer(input, ctx, fetchFn) {
           { buttons: contactButtons(), chips: CHIPS, retryText: String(input || '') });
       return local;
     });
+  }
 }
 
 function posBuyText(lang) {
@@ -2547,6 +2609,32 @@ function authUiState(user) {
     label: String(user.displayName || user.email || 'Customer').slice(0, 60),
     photo: String(user.photoURL || '') };
 }
+/* Login route (2026-12-24 fix): NEVER signInWithPopup/Redirect — that sends
+   users to neotech-computer.firebaseapp.com/__/auth/handler which showed
+   "The requested action is invalid." Direct Google account chooser instead:
+   site page -> window.NeoTechAuth (GIS in-page); Android app native bridge;
+   WebView without bridge -> open website login in system browser (Google
+   blocks OAuth inside WebViews); normal web (ai.html) -> GIS One Tap/button
+   + signInWithCredential, no page change. */
+function loginRoute(env) {
+  env = env || {};
+  if (env.hasSiteAuth) return 'site';
+  if (env.hasNative) return 'native';
+  if (env.isWebView) return 'browser';
+  return 'gis';
+}
+function authErrorText(code) {
+  code = String(code || '');
+  if (code === 'auth/unauthorized-domain')
+    return 'Login domain ခွင့်ပြုချက် မရသေးပါ — NeoTech ကို အသိပေးပါ။ Guest အနေနဲ့ ဆက်သုံးလို့ရပါတယ်။';
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled')
+    return 'Login မဝင်ဖြစ်ပါ။ ဝင်ချင်ရင် Login ခလုတ်ကို ပြန်နှိပ်ပါနော်။';
+  if (code === 'auth/network-request-failed')
+    return 'Internet ချိတ်ဆက်မှု မရသေးပါ။ လိုင်းစစ်ပြီး ပြန်ကြိုးစားပါနော်။ Guest အနေနဲ့ ဆက်သုံးလို့ရပါတယ်။';
+  if (code === 'auth/operation-not-allowed')
+    return 'Google Login စနစ် မဖွင့်ရသေးပါ — NeoTech ကို အသိပေးပါ။ Guest အနေနဲ့ ဆက်သုံးလို့ရပါတယ်။';
+  return 'Login မရသေးပါဘူး — ခဏနေ ပြန်ကြိုးစားပါနော်။ Guest အနေနဲ့ ဆက်သုံးလို့ရပါတယ်။';
+}
 function toFsFields(obj) {
   var fields = {};
   Object.keys(obj || {}).forEach(function (k) {
@@ -2570,9 +2658,13 @@ var NeoTechAI = { CONFIG: CONFIG, answer: answer, routeAnswer: routeAnswer, sear
   voiceLangFor: voiceLangFor, ttsText: ttsText, EMBEDDED_VIDEOS: EMBEDDED_VIDEOS,
   searchVideos: searchVideos, isDownloadCommand: isDownloadCommand, appDownloadUrl: appDownloadUrl,
   stripPii: stripPii, trainingRecord: trainingRecord, trainToggleState: trainToggleState,
-  authUiState: authUiState, toFsFields: toFsFields, followUpChips: followUpChips,
+  authUiState: authUiState, loginRoute: loginRoute, authErrorText: authErrorText,
+  toFsFields: toFsFields, followUpChips: followUpChips,
   clarifyReply: clarifyReply, suggestionsForHour: suggestionsForHour,
-  exportChatText: exportChatText, pruneStore: pruneStore, remoteErrorText: remoteErrorText };
+  exportChatText: exportChatText, pruneStore: pruneStore, remoteErrorText: remoteErrorText,
+  OFFLINE_MODEL: OFFLINE_MODEL, OFFLINE_MODELS: OFFLINE_MODELS,
+  recommendOfflineModel: recommendOfflineModel, offlineSystemPrompt: offlineSystemPrompt,
+  buildOfflinePrompt: buildOfflinePrompt, shouldUseOffline: shouldUseOffline };
 if (typeof module !== 'undefined' && module.exports) module.exports = NeoTechAI;
 if (typeof window !== 'undefined') window.NeoTechAI = NeoTechAI;
 
@@ -2717,6 +2809,8 @@ var CSS = [
 '.ntai-train{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;color:#f2f2f2;font-size:14.5px;line-height:1.55;cursor:pointer}',
 '.ntai-train input{width:20px;height:20px;margin-top:3px;flex:none}',
 '.ntai-privacy{padding:0 12px 10px;font-size:12.5px;line-height:1.6;color:#a9c2ec}',
+'.ntai-offlinebar{height:8px;border-radius:99px;background:#1e293b;margin:2px 12px 10px;overflow:hidden}',
+'.ntai-offlinebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#2563eb);transition:width .4s}',
 '@media (max-width:860px){',
 '.ntai-side{position:fixed;top:var(--ntai-top,0px);bottom:0;left:0;z-index:60;width:min(340px,92vw);transform:translateX(-105%);transition:transform .22s ease;background:rgba(2,8,26,.94)}',
 '.ntai-page.sidehide .ntai-side{display:flex}',
@@ -2817,6 +2911,17 @@ function init() {
         '<div class="ntai-privacy">ဖွင့်ထားရင် မေးခွန်းနဲ့ အဖြေကို နာမည်/ဖုန်း/Email ဖယ်ပြီး NeoTech AI ပိုကောင်းလာအောင် သင်ယူဖို့ပဲ သုံးပါမယ်။ ကိုယ်ရေးအချက်အလက် မသိမ်းပါ။ မလိုချင်ရင် ပိတ်ထားလို့ရပါတယ်။ <span data-act="train-status"></span></div>' +
         '<button type="button" class="ntai-lang" data-act="voice-lang" aria-label="Voice language">🎙️ အသံဘာသာ: မြန်မာ</button>' +
         '<button type="button" class="ntai-tts" data-act="tts" aria-label="Voice reply on/off">🔈 အသံနဲ့မေးရင် အသံနဲ့ဖြေမယ်</button>' +
+        '<div class="ntai-offlineai">' +
+        '<label class="ntai-train"><input type="checkbox" data-act="offline-toggle">' +
+        '<span>📴 Offline AI (Internet မရှိလည်း ဖြေမယ်)</span></label>' +
+        '<div class="ntai-privacy" data-act="offline-status">Offline AI က Android App မှာပဲ ရပါတယ်။ Model (Gemma-4 E4B, 3.7 GB — အကောင်းဆုံး) ကို တစ်ခါ Download လုပ်ထားရင် Internet မရှိလည်း ဖုန်းထဲမှာပဲ ဖြေပေးပါမယ်။ RAM 8 GB အထက် + နေရာလွတ် 4 GB အထက် လိုပါတယ်။</div>' +
+        '<div class="ntai-offlinebar" hidden><i></i></div>' +
+        '<button type="button" data-act="offline-model-e2b" hidden>⭐ Gemma-4 E2B (2.6 GB) — Best overall</button>' +
+        '<button type="button" data-act="offline-model-e4b" hidden>🏆 Gemma-4 E4B (3.7 GB) — အကောင်းဆုံး၊ RAM 8GB+</button>' +
+        '<button type="button" data-act="offline-download" hidden>⬇️ Offline Model Download</button>' +
+        '<button type="button" data-act="offline-cancel" hidden>✕ Download ရပ်ရန်</button>' +
+        '<button type="button" data-act="offline-delete" hidden>🗑 Offline Model ဖျက်ရန်</button>' +
+        '</div>' +
         '<button type="button" data-act="export-chat">📤 Chat ထုတ်ယူရန် / Share</button>' +
         '<button type="button" data-act="font-down">A− စာသေးရန်</button>' +
         '<button type="button" data-act="font-up">A+ စာကြီးရန်</button>' +
@@ -3210,7 +3315,10 @@ function init() {
     typing.appendChild(stopBtn);
     colEl.appendChild(typing); scrollBottom();
     pendingAbort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    stopBtn.addEventListener('click', function () { if (pendingAbort) pendingAbort.abort(); });
+    stopBtn.addEventListener('click', function () {
+      if (pendingAbort) pendingAbort.abort();
+      var nb = nativeBridge(); if (nb && nb.offlineCancelChat) try { nb.offlineCancelChat(); } catch (e) {}
+    });
     function done(r) { pendingAbort = null; typing.remove(); applyReply(r, viaVoice); collectTraining(text, r); }
     var history = session.messages.map(function (m) { return { role: m.role, content: m.text }; });
     if (attach && attach.kind === 'text' && history.length)
@@ -3227,6 +3335,8 @@ function init() {
       memory: session.context.memory || {},
       image: attach && attach.kind === 'image' ? { mime: attach.mime, data: attach.data } : null,
       online: (typeof navigator === 'undefined' || navigator.onLine !== false),
+      offlineMode: !!offlineMode,
+      offlineAi: nativeOfflineChat,
       signal: pendingAbort ? pendingAbort.signal : null
     }).then(function (r) {
       var wait = Math.max(0, 450 - (Date.now() - started));
@@ -3300,6 +3410,135 @@ function init() {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   });
+  /* ---- Offline AI (Android app native bridge; website shows note only) ---- */
+  var offlineMode = false, offlineModelId = 'e4b', offlinePending = {}, offlineSeq = 0;
+  try {
+    offlineMode = window.localStorage.getItem('neotech-ai-offline-mode') === '1';
+    offlineModelId = window.localStorage.getItem('neotech-ai-offline-model') || 'e4b';
+  } catch (e) {}
+  function nativeBridge() {
+    return (window.NeoTechNative && typeof window.NeoTechNative.offlineStatus === 'function')
+      ? window.NeoTechNative : null;
+  }
+  function offlineStatus() {
+    var nb = nativeBridge(); if (!nb) return null;
+    try { return JSON.parse(nb.offlineStatus()); } catch (e) { return null; }
+  }
+  function syncOfflineUi() {
+    var st = offlineStatus();
+    var statusEl = page.querySelector('[data-act="offline-status"]');
+    var toggle = page.querySelector('[data-act="offline-toggle"]');
+    var dlBtn = page.querySelector('[data-act="offline-download"]');
+    var cancelBtn = page.querySelector('[data-act="offline-cancel"]');
+    var delBtn = page.querySelector('[data-act="offline-delete"]');
+    var bar = page.querySelector('.ntai-offlinebar');
+    if (toggle) toggle.checked = offlineMode;
+    if (!st) return; // website: keep explanatory note, buttons stay hidden
+    var rec = recommendOfflineModel(st.ramMB);
+    ['e2b', 'e4b'].forEach(function (id) {
+      var b = page.querySelector('[data-act="offline-model-' + id + '"]');
+      if (!b) return;
+      b.hidden = false;
+      var m = OFFLINE_MODELS.filter(function (x) { return x.id === id; })[0];
+      var have = st.models && st.models[id] && st.models[id].downloaded;
+      b.textContent = (offlineModelId === id ? '✅ ' : '') +
+        (id === 'e2b' ? '⭐ ' : '🏆 ') + m.name + ' (' + m.sizeGB + ' GB)' +
+        (have ? ' — Download ပြီးသား' : '') + (rec === id ? ' · ဒီဖုန်းအတွက် အကြံပြုတယ်' : '');
+    });
+    var cur = (st.models && st.models[offlineModelId]) || {};
+    var model = OFFLINE_MODELS.filter(function (x) { return x.id === offlineModelId; })[0] || OFFLINE_MODEL;
+    if (dlBtn) {
+      dlBtn.hidden = !!cur.downloaded || !!st.downloading;
+      dlBtn.textContent = '⬇️ ' + model.name + ' Download (' + model.sizeGB + ' GB)';
+    }
+    if (cancelBtn) cancelBtn.hidden = !st.downloading;
+    if (delBtn) delBtn.hidden = !cur.downloaded;
+    if (bar) bar.hidden = !st.downloading;
+    if (statusEl) {
+      statusEl.textContent = st.downloading
+        ? 'Download လုပ်နေပါတယ်… ' + (st.progress || 0) + '% (' + (st.downloadedMB || 0) + ' / ' + (st.totalMB || Math.round(model.sizeGB * 1024)) + ' MB) — App ကို မပိတ်ပါနဲ့နော်'
+        : cur.downloaded
+          ? '✅ ' + model.name + ' အဆင်သင့်ပါ။ Offline AI ဖွင့်ထားရင် Internet မရှိလည်း ဖုန်းထဲမှာပဲ ဖြေပေးပါမယ်။ (နေရာလွတ် ' + (st.freeMB || 0) + ' MB · RAM ' + Math.round((st.ramMB || 0) / 1024) + ' GB)'
+          : model.name + ' (' + model.sizeGB + ' GB, ' + model.tag + ') ကို Wi-Fi နဲ့ Download လုပ်ထားရင် Internet မရှိလည်း ဖြေနိုင်ပါမယ်။ နေရာလွတ် ' + (st.freeMB || 0) + ' MB · RAM ' + Math.round((st.ramMB || 0) / 1024) + ' GB' + (st.wifi ? '' : ' · ⚠️ အခု Wi-Fi မချိတ်ထားပါ');
+    }
+  }
+  window.__ntaiOfflineProgress = function () { syncOfflineUi(); };
+  window.__ntaiOfflineDone = function () { syncOfflineUi(); };
+  window.__ntaiOfflineError = function (msg) {
+    var statusEl = page.querySelector('[data-act="offline-status"]');
+    if (statusEl) statusEl.textContent = '⚠️ ' + String(msg || 'Offline AI အဆင်မပြေပါ');
+    syncOfflineUi();
+  };
+  window.__ntaiOfflineResult = function (id, text) {
+    var p = offlinePending[id]; if (!p) return;
+    delete offlinePending[id]; clearTimeout(p.timer); p.resolve(String(text || ''));
+  };
+  window.__ntaiOfflineChatError = function (id, msg) {
+    var p = offlinePending[id]; if (!p) return;
+    delete offlinePending[id]; clearTimeout(p.timer); p.reject(new Error(String(msg || 'offline-error')));
+  };
+  function nativeOfflineChat(prompt) {
+    var nb = nativeBridge();
+    if (!nb || typeof nb.offlineChat !== 'function') return Promise.reject(new Error('no-bridge'));
+    var st = offlineStatus();
+    var cur = st && st.models && st.models[offlineModelId];
+    if (!cur || !cur.downloaded) return Promise.reject(new Error('model-not-downloaded'));
+    return new Promise(function (resolve, reject) {
+      var id = 'off' + (++offlineSeq);
+      var timer = setTimeout(function () {
+        delete offlinePending[id];
+        try { if (nb.offlineCancelChat) nb.offlineCancelChat(); } catch (e) {}
+        reject(new Error('offline-timeout'));
+      }, 240000);
+      offlinePending[id] = { resolve: resolve, reject: reject, timer: timer };
+      try { nb.offlineChat(id, offlineModelId, offlineSystemPrompt(), prompt); }
+      catch (e) { delete offlinePending[id]; clearTimeout(timer); reject(e); }
+    });
+  }
+  (function wireOfflineUi() {
+    var toggle = page.querySelector('[data-act="offline-toggle"]');
+    if (toggle) toggle.addEventListener('change', function () {
+      offlineMode = !!toggle.checked;
+      try { window.localStorage.setItem('neotech-ai-offline-mode', offlineMode ? '1' : '0'); } catch (e) {}
+      syncOfflineUi();
+    });
+    ['e2b', 'e4b'].forEach(function (id) {
+      var b = page.querySelector('[data-act="offline-model-' + id + '"]');
+      if (b) b.addEventListener('click', function () {
+        offlineModelId = id;
+        try { window.localStorage.setItem('neotech-ai-offline-model', id); } catch (e) {}
+        syncOfflineUi();
+      });
+    });
+    var dlBtn = page.querySelector('[data-act="offline-download"]');
+    if (dlBtn) dlBtn.addEventListener('click', function () {
+      var nb = nativeBridge(); if (!nb) return;
+      var st = offlineStatus();
+      var model = OFFLINE_MODELS.filter(function (x) { return x.id === offlineModelId; })[0] || OFFLINE_MODEL;
+      var needMB = Math.round(model.sizeGB * 1024) + 300;
+      if (st && st.freeMB && st.freeMB < needMB) {
+        window.__ntaiOfflineError('နေရာလွတ် မလောက်ပါ — ' + needMB + ' MB လိုပါတယ်၊ အခု ' + st.freeMB + ' MB ပဲ ရှိပါတယ်');
+        return;
+      }
+      if (st && !st.wifi && !window.confirm(model.name + ' က ' + model.sizeGB + ' GB ရှိပါတယ်။ Wi-Fi မဟုတ်ဘဲ Mobile Data နဲ့ Download လုပ်မလား?'))
+        return;
+      try { nb.offlineDownload(offlineModelId); } catch (e) { window.__ntaiOfflineError(String(e)); }
+      syncOfflineUi();
+    });
+    var cancelBtn = page.querySelector('[data-act="offline-cancel"]');
+    if (cancelBtn) cancelBtn.addEventListener('click', function () {
+      var nb = nativeBridge(); if (nb) try { nb.offlineCancelDownload(); } catch (e) {}
+      setTimeout(syncOfflineUi, 600);
+    });
+    var delBtn = page.querySelector('[data-act="offline-delete"]');
+    if (delBtn) delBtn.addEventListener('click', function () {
+      var nb = nativeBridge(); if (!nb) return;
+      if (!window.confirm('Offline Model ကို ဖျက်မလား? နောက်တစ်ခါ သုံးချင်ရင် ပြန် Download လုပ်ရပါမယ်။')) return;
+      try { nb.offlineDelete(offlineModelId); } catch (e) {}
+      syncOfflineUi();
+    });
+    syncOfflineUi();
+  })();
   document.addEventListener('keydown', function (e) {
     if (!page.classList.contains('open')) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -3580,6 +3819,8 @@ function init() {
     if (!st.loggedIn) {
       box.innerHTML = '<div class="who">👤 Guest အနေနဲ့ သုံးနေပါတယ်</div>' +
         '<button type="button" data-act="ai-login">Google နဲ့ Login ဝင်ရန်</button>' +
+        '<div data-gis-holder style="margin-top:8px"></div>' +
+        (syncStatus ? '<div class="note">' + esc(syncStatus) + '</div>' : '') +
         '<div class="note">Login မဝင်ဘဲလည်း အကုန်သုံးလို့ရပါတယ်။ ဝင်ထားရင် Chat မှတ်တမ်း စက်အမျိုးမျိုးမှာ တူညီနေမယ်။</div>';
       box.querySelector('[data-act="ai-login"]').addEventListener('click', startAiLogin);
     } else {
@@ -3626,19 +3867,105 @@ appId: "1:784833121225:web:7052c0cefc67d09bf1b618"
       });
     return aiAuthPromise;
   }
-  function startAiLogin() {
+  var GIS_CLIENT_ID = '784833121225-tmsoucki9a57vt7pejer066hgaormng9.apps.googleusercontent.com';
+  var gisInit = false;
+  function gisCredential(response) {
+    if (!response || !response.credential) {
+      syncStatus = authErrorText('auth/user-cancelled'); renderAccount(); return;
+    }
     syncStatus = 'Login ဝင်နေပါတယ်…'; renderAccount();
-    var p = (window.NeoTechAuth && window.NeoTechAuth.login)
-      ? Promise.resolve(window.NeoTechAuth.login())
-      : ensureAiAuth().then(function (auth) {
-          var provider = new firebase.auth.GoogleAuthProvider();
-          provider.setCustomParameters({ prompt: 'select_account' });
-          return auth.signInWithPopup(provider);
-        });
-    Promise.resolve(p).catch(function () {
-      syncStatus = 'Login မရသေးပါဘူး — Guest အနေနဲ့ ဆက်သုံးလို့ရပါတယ်။';
-      if (!aiUser) renderAccount();
+    ensureAiAuth().then(function (auth) {
+      var cred = firebase.auth.GoogleAuthProvider.credential(response.credential);
+      return auth.signInWithCredential(cred);
+    }).catch(function (err) {
+      syncStatus = authErrorText(err && err.code); if (!aiUser) renderAccount();
     });
+  }
+  function showGisButton() {
+    var box = page.querySelector('.ntai-account');
+    var holder = box && box.querySelector('[data-gis-holder]');
+    if (!holder || !(window.google && google.accounts && google.accounts.id)) return false;
+    holder.innerHTML = '';
+    try {
+      google.accounts.id.renderButton(holder, { type: 'standard', theme: 'outline',
+        size: 'large', text: 'signin_with', shape: 'pill', logo_alignment: 'left',
+        width: 260, locale: 'my' });
+      syncStatus = 'Google အကောင့်ကို ရွေးပေးပါနော် 👇';
+      var note = box.querySelector('.note'); if (note) note.textContent = syncStatus;
+      return true;
+    } catch (e) { return false; }
+  }
+  function startGisLogin() {
+    ensureAiAuth().catch(function () {}); /* warm Firebase in parallel */
+    var ready = (window.google && google.accounts && google.accounts.id)
+      ? Promise.resolve()
+      : loadScriptOnce('https://accounts.google.com/gsi/client');
+    ready.then(function () {
+      if (!(window.google && google.accounts && google.accounts.id))
+        throw new Error('gis-unavailable');
+      if (!gisInit) {
+        google.accounts.id.initialize({ client_id: GIS_CLIENT_ID,
+          callback: gisCredential, auto_select: false,
+          cancel_on_tap_outside: true, context: 'signin', itp_support: true });
+        gisInit = true;
+      }
+      var settled = false;
+      google.accounts.id.prompt(function (n) {
+        if (settled) return;
+        if (n.isNotDisplayed() || n.isSkippedMoment()) {
+          settled = true;
+          if (!showGisButton()) {
+            syncStatus = authErrorText(''); renderAccount();
+          }
+        } else if (n.isDismissedMoment()) {
+          settled = true;
+          if (n.getDismissedReason() !== 'credential_returned') {
+            syncStatus = authErrorText('auth/user-cancelled'); renderAccount();
+          }
+        }
+      });
+    }).catch(function () {
+      syncStatus = 'Google Login ဖွင့်လို့ မရသေးပါ — Internet စစ်ပြီး ပြန်ကြိုးစားပါနော်။ Guest အနေနဲ့ ဆက်သုံးလို့ရပါတယ်။';
+      renderAccount();
+    });
+  }
+  function startAiLogin() {
+    var ua = navigator.userAgent || '';
+    var route = loginRoute({
+      hasSiteAuth: !!(window.NeoTechAuth && window.NeoTechAuth.login),
+      hasNative: !!(window.NeoTechAndroid &&
+        typeof window.NeoTechAndroid.googleLogin === 'function'),
+      isWebView: /;\s*wv\)/.test(ua) || !!window.NeoTechNative
+    });
+    if (route === 'site') {
+      syncStatus = 'Google အကောင့်ကို ရွေးပေးပါနော် 👇'; renderAccount();
+      try { window.NeoTechAuth.login(); } catch (e) {
+        syncStatus = authErrorText(e && e.code); renderAccount();
+      }
+      return;
+    }
+    if (route === 'native') {
+      syncStatus = 'Login ဝင်နေပါတယ်…'; renderAccount();
+      if (!window.__neotechGoogleLoginResult) {
+        window.__neotechGoogleLoginResult = function (idToken, errMsg) {
+          if (idToken) gisCredential({ credential: idToken });
+          else { syncStatus = authErrorText(''); renderAccount(); }
+        };
+      }
+      try { window.NeoTechAndroid.googleLogin(); } catch (e) {
+        syncStatus = authErrorText(''); renderAccount();
+      }
+      return;
+    }
+    if (route === 'browser') {
+      /* Google blocks OAuth in WebViews: open website login in system browser */
+      syncStatus = 'App ထဲမှာ Google Login တိုက်ရိုက် မရသေးပါ — Browser မှာ ဖွင့်ပေးမယ်နော်။ Guest အနေနဲ့လည်း ဆက်သုံးလို့ရပါတယ်။';
+      renderAccount();
+      try { window.open('https://neotechmm.github.io/#/ai', '_blank'); } catch (e) {}
+      return;
+    }
+    syncStatus = 'Login ဝင်နေပါတယ်…'; renderAccount();
+    startGisLogin();
   }
   function idToken() {
     return aiUser && aiUser.getIdToken ? aiUser.getIdToken() : Promise.reject(new Error('no-user'));

@@ -11943,29 +11943,19 @@ retryBtn.hidden = !retryFn;
 authModalRetry = retryFn || null;
 }
 function popupFallback(){
-setBusy(true);
-ensureAuth().then(function(auth){
-var provider = new firebase.auth.GoogleAuthProvider();
-provider.setCustomParameters({ prompt: "select_account" });
-return auth.signInWithPopup(provider);
-}).then(function(){
-setBusy(false);
-}).catch(function(err){
-setBusy(false);
-var code = err && err.code ? err.code : "";
-if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/web-storage-unsupported"){
+/* 2026-12-24: never signInWithPopup/Redirect — firebaseapp.com auth handler
+   showed "The requested action is invalid." Direct Google chooser only:
+   retry GIS in-page sheet. */
+loadGis().then(function(){
+showGisModal();
+}).catch(function(){
 showAuthMessageModal(
-t("Login popup ကို browser က ပိတ်ထားပါတယ်။ ဒီ site အတွက် popup ခွင့်ပြုပြီး ပြန်ကြိုးစားကြည့်ပါ — page ကနေ ထွက်စရာ မလိုပါ။",
-"Your browser blocked the login popup. Allow popups for this site and try again — you will not leave this page."),
+t("Google Login ကို ဖွင့်လို့ မရသေးပါ။ Internet စစ်ပြီး ပြန်ကြိုးစားကြည့်ပါ — Login မဝင်ဘဲလည်း ဆက်သုံးလို့ ရပါတယ်။",
+"Google login could not open. Check your internet and try again — you can keep browsing without logging in."),
 popupFallback);
-} else if (code) {
-handleAuthError(err, false);
-} else {
-sdkUnavailable();
-}
 });
 }
-function startLogin(){
+function startLoginfunction startLogin(){
 if (busy || currentUser) return;
 closeMobileMenu();
 if (hasBridge()){
@@ -14551,6 +14541,6 @@ var savedAccent=read("neotech-accent");
 if(savedAccent&&/^#[0-9a-fA-F]{6}$/.test(savedAccent))applyAccent(savedAccent,false);
 })();
 </script>
-<script src="ai-agent.js?v=10" defer></script>
+<script src="ai-agent.js?v=11" defer></script>
 </body>
 </html>
