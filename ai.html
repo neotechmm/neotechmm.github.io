@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NeoTech AI</title>
+<meta name="description" content="NeoTech AI — မြန်မာ/English မေးလို့ရတဲ့ NeoTech Computer ရဲ့ AI Assistant">
+<meta name="theme-color" content="#050b1e">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#050b1e;color:#fff;
+    font-family:"Manrope","Noto Sans Myanmar","Pyidaungsu","Myanmar Text",system-ui,sans-serif}
+  #ntai-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:14px;text-align:center;padding:24px;z-index:10;
+    background:radial-gradient(90% 70% at 50% 110%,#1d6fe0 0%,#0b2f66 45%,#050b1e 100%)}
+  #ntai-splash .logo{width:84px;height:84px;border-radius:24px;display:flex;align-items:center;
+    justify-content:center;font-size:46px;font-weight:800;color:#fff;
+    background:linear-gradient(145deg,#2b8cff,#0b2f66 75%);
+    box-shadow:0 18px 44px rgba(0,16,48,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+  #ntai-splash h1{margin:0;font-size:28px;font-weight:800}
+  #ntai-splash p{margin:0;font-size:16px;line-height:1.7;color:#c3d4f5;max-width:420px}
+  #ntai-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%);z-index:2000;max-width:min(92vw,520px);
+    background:rgba(10,26,58,.94);border:1px solid rgba(125,211,252,.55);color:#eaf2ff;
+    border-radius:14px;padding:11px 16px;font-size:14.5px;line-height:1.65;text-align:center;
+    box-shadow:0 14px 36px rgba(0,10,36,.55);display:none}
+</style>
+</head>
+<body>
+<div id="ntai-splash" aria-live="polite">
+  <div class="logo" aria-hidden="true">N</div>
+  <h1>NeoTech AI</h1>
+  <p id="ntai-splash-text">ဖွင့်နေပါတယ်… ခဏစောင့်ပါနော်</p>
+</div>
+<div id="ntai-toast" role="status"></div>
+<script>
+(function () {
+  'use strict';
+  /* NeoTech AI standalone shell (website ai.html + Android/Windows apps).
+     AI-only screen: no website header/menus. Loads the LATEST ai-agent.js
+     from the website at every launch (auto-update, no reinstall), with a
+     bundled local copy as fallback. Site-control navigation (menus, app
+     pages, videos…) opens the real website externally so the app stays
+     AI-only. */
+  window.__NTAI_STANDALONE = true;
+  var SITE = 'https://neotechmm.github.io/';
+  var REMOTE_JS = SITE + 'ai-agent.js';
+  var toastEl = document.getElementById('ntai-toast');
+  var toastTimer = null;
+  function toast(msg, ms) {
+    toastEl.textContent = msg;
+    toastEl.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.style.display = 'none'; }, ms || 6000);
+  }
+  window.__NTAI_TOAST = toast;
+
+  /* Always start on the AI page. */
+  try { history.replaceState(null, '', '#/ai'); } catch (e) { location.hash = '#/ai'; }
+
+  function openSite(path) {
+    var url = SITE + String(path || '').replace(/^\//, '');
+    var w = window.open(url, '_blank', 'noopener');
+    if (!w) toast('Browser မှာ ဖွင့်ပေးလို့ မရပါဘူးနော် — ' + url + ' ကို ကိုယ်တိုင် ဖွင့်ကြည့်ပါ။');
+  }
+
+  /* Card/button clicks that point at website hash routes (#/app/…, #/videos…)
+     open the website externally instead of leaving the AI screen. */
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('#/') === 0 && href !== '#/ai') {
+      ev.preventDefault(); ev.stopPropagation();
+      openSite(href);
+    }
+  }, true);
+
+  /* Voice/site-control commands navigate by setting location.hash.
+     Intercept any route away from #/ai and open it on the website. */
+  window.addEventListener('hashchange', function () {
+    var h = location.hash || '';
+    if (h === '#/ai' || h === '' || h === '#') return;
+    if (h.indexOf('#/') === 0) {
+      openSite(h);
+      try { history.replaceState(null, '', '#/ai'); } catch (e) { location.hash = '#/ai'; }
+      /* Re-fire so the agent re-syncs to the AI page. */
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }
+  });
+
+  /* Voice input bridge: Android WebView has no webkitSpeechRecognition, so
+     the app exposes NeoTechNative.startSpeech(lang) (native SpeechRecognizer)
+     and calls back window.__ntaiSpeechResult/Error/End. Shim the standard
+     API the agent expects. In Electron, Chromium speech recognition exists
+     but usually has no speech service — surface an honest message on error
+     instead of failing silently. */
+  if (!window.SpeechRecognition && !window.webkitSpeechRecognition &&
+      window.NeoTechNative && window.NeoTechNative.startSpeech) {
+    var currentRec = null;
+    window.__ntaiSpeechResult = function (text) {
+      if (currentRec && currentRec.onresult)
+        currentRec.onresult({ results: [[{ transcript: text }]] });
+    };
+    window.__ntaiSpeechError = function (code) {
+      if (code === 'no-permission')
+        toast('အသံနဲ့ မေးဖို့ Mic ခွင့်ပြုချက် လိုပါတယ်နော်။ Settings မှာ NeoTech AI ကို Microphone ခွင့်ပြုပေးပါ။', 9000);
+      else if (code === 'unavailable')
+        toast('ဒီဖုန်းမှာ အသံမှတ်သားတဲ့ ဝန်ဆောင်မှု မရပါဘူးနော်။ စာရိုက်ပြီး မေးလို့ရပါတယ်။', 9000);
+      if (currentRec && currentRec.onerror) currentRec.onerror({ error: code });
+    };
+    window.__ntaiSpeechEnd = function () {
+      if (currentRec && currentRec.onend) currentRec.onend();
+      currentRec = null;
+    };
+    window.webkitSpeechRecognition = function () {
+      this.lang = 'my-MM'; this.interimResults = false;
+      this.onresult = null; this.onerror = null; this.onend = null;
+    };
+    window.webkitSpeechRecognition.prototype.start = function () {
+      currentRec = this;
+      try { window.NeoTechNative.startSpeech(this.lang || 'my-MM'); }
+      catch (e) { if (this.onerror) this.onerror({ error: 'native' }); }
+    };
+    window.webkitSpeechRecognition.prototype.stop = function () {
+      try { window.NeoTechNative.stopSpeech && window.NeoTechNative.stopSpeech(); } catch (e) {}
+    };
+  } else if (/Electron/.test(navigator.userAgent) && window.webkitSpeechRecognition) {
+    var NativeRec = window.webkitSpeechRecognition;
+    window.webkitSpeechRecognition = function () {
+      var rec = new NativeRec();
+      var userError = null;
+      Object.defineProperty(rec, 'onerror', {
+        get: function () { return userError; },
+        set: function (fn) { userError = fn; }
+      });
+      rec.addEventListener('error', function (e) {
+        toast('Windows App မှာ အသံနဲ့ မေးတာက မရသေးပါဘူးနော် 🙏 စာရိုက်ပြီး မေးပါ၊ ' +
+          'အဖြေကိုတော့ အသံနဲ့ ဖတ်ပြပေးပါမယ်။', 9000);
+        if (userError) userError(e);
+      });
+      return rec;
+    };
+  }
+
+  function hideSplash() {
+    var s = document.getElementById('ntai-splash');
+    if (s) s.remove();
+  }
+  function runCode(code) {
+    var s = document.createElement('script');
+    s.textContent = code;
+    document.body.appendChild(s);
+    hideSplash();
+  }
+  function loadFallback(reason) {
+    var s = document.createElement('script');
+    s.src = 'ai-agent.js';
+    s.onload = function () {
+      hideSplash();
+      toast('Internet မရလို့ App ထဲက NeoTech AI version ကို သုံးနေပါတယ်။ ' +
+        'အမေးအဖြေနဲ့ ပုံထုတ်တာအတွက် Internet လိုပါတယ်နော်။', 9000);
+    };
+    s.onerror = function () {
+      var t = document.getElementById('ntai-splash-text');
+      if (t) t.textContent = 'NeoTech AI ဖွင့်လို့ မရပါဘူးနော်။ Internet ချိတ်ပြီး ပြန်ဖွင့်ကြည့်ပါ။ ' +
+        'အကူအညီလိုရင် ဖုန်း 09692887691 ကို ဆက်သွယ်ပါ။';
+    };
+    document.body.appendChild(s);
+  }
+
+  /* Auto-update: fetch the newest ai-agent.js from the website every launch
+     (cache-busted). Fall back to the bundled copy when offline. */
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
+  fetch(REMOTE_JS + '?t=' + Date.now(), ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
+    .then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.text();
+    })
+    .then(function (code) {
+      if (!code || code.indexOf('NeoTech') === -1) throw new Error('bad payload');
+      runCode(code);
+    })
+    .catch(function () { clearTimeout(timer); loadFallback(); });
+})();
+</script>
+</body>
+</html>
