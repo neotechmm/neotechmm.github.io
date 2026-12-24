@@ -1,4 +1,4 @@
-/* NeoTech Website Customer AI Agent v3 — deep local brain + free image
+/* NeoTech Website Customer AI Agent v4 — deep local brain + free image
    generation (Cloudflare FLUX via worker /image, Pollinations fallback)
    + optional Gemini
    via Cloudflare Worker (CONFIG.endpoint). Local exact facts/prices/catalog
@@ -24,6 +24,7 @@ var CONFIG = {
 /* ---------------- pure brain (testable in Node) ---------------- */
 function norm(s) {
   return String(s == null ? '' : s).toLowerCase()
+    .replace(/[၀-၉]/g, function (d) { return '၀၁၂၃၄၅၆၇၈၉'.indexOf(d); })
     .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
     .replace(/စျေး/g, 'ဈေး').replace(/ဒေါင်းလုတ်/g, 'ဒေါင်းလုပ်')
     .replace(/ဆော့ဝဲ/g, 'ဆော့ဖ်ဝဲ').replace(/စော့ဝဲ/g, 'ဆော့ဖ်ဝဲ')
@@ -31,6 +32,18 @@ function norm(s) {
     .replace(/လိုခြင်/g, 'လိုချင်').replace(/ပြင်ခြင်/g, 'ပြင်ချင်')
     .replace(/ဘလောက်/g, 'ဘယ်လောက်').replace(/အလကား/g, 'အခမဲ့')
     .replace(/အစမ်းသုံး/g, 'စမ်းသုံး').replace(/ဖုန်းနံပတ်/g, 'ဖုန်းနံပါတ်')
+    .replace(/ဒေါင်းလော့|ဒေါင်းလုဒ်|ဒေါင်းလုတ်/g, 'ဒေါင်းလုပ်')
+    .replace(/ဆော့ဖ်ဝဲလ်|ဆော့ဖ်ဝဲ|စော့ဖ်ဝဲ/g, 'ဆော့ဖ်ဝဲ')
+    .replace(/ကွန်ပျုတာ|ကွန်ပျူတာ|ကွန်ပြူတာ/g, 'ကွန်ပျူတာ')
+    .replace(/လက်တော့ပ်|လက်တော့|လပ်တော့/g, 'laptop')
+    .replace(/ဈေးနူန်း|စျေးနူန်း|ဈေးနှုန်း/g, 'ဈေးနှုန်း')
+    .replace(/ပျဥ်းမနား|ပျဉ်းမနား/g, 'ပျဉ်းမနား')
+    .replace(/ဘယ်လောက်ကြလဲ|ဘယ်လောက်ကျလဲ/g, 'ဘယ်လောက်လဲ')
+    .replace(/ဖွင့်ချိန်/g, 'ဖွင့်ချိန်').replace(/ပိတ်ချိန်/g, 'ပိတ်ချိန်')
+    .replace(/ဝယ်ခြင်|ဝယ်ချင်/g, 'ဝယ်ချင်').replace(/ရောင်းခြင်/g, 'ရောင်းချင်')
+    .replace(/သုံးခြင်/g, 'သုံးချင်').replace(/ကြည့်ခြင်/g, 'ကြည့်ချင်')
+    .replace(/တပ်ခြင်/g, 'တပ်ချင်').replace(/ဆွဲခြင်/g, 'ဆွဲချင်')
+    .replace(/ပြင်ခြင်/g, 'ပြင်ချင်').replace(/လိုခြင်/g, 'လိုချင်')
     .replace(/\s+/g, ' ').trim();
 }
 function has(q, words) {
@@ -73,14 +86,47 @@ var SYNONYMS = {
   'တင်ဆက်မှု': 'office presentation', 'ဂိမ်း': 'game gaming', 'ကစား': 'game',
   'စာဖတ်': 'reader pdf book', 'စာအုပ်': 'book reader pdf', 'မြေပုံ': 'map',
   'လုံခြုံအောင်': 'security antivirus password', 'စကားဝှက်': 'password security',
-  'ဖိုင်ရွှေ့': 'file transfer share', 'ဖိုင်ပို့': 'file share transfer'
+  'ဖိုင်ရွှေ့': 'file transfer share', 'ဖိုင်ပို့': 'file share transfer',
+  'စခရင်ရှော့': 'screenshot capture screen', 'screenshot': 'screenshot capture screen',
+  'စကားဝှက်သိမ်း': 'password manager vault', 'password manager': 'password manager vault',
+  'အဝေးထိန်း': 'remote desktop anydesk teamviewer rustdesk', 'remote': 'remote desktop',
+  'bootable': 'bootable usb rufus ventoy', 'usb boot': 'bootable usb rufus ventoy',
+  'partition': 'partition disk minitool aomei', 'ဒစ်ခ်': 'disk drive health',
+  'uninstall': 'uninstaller remove program', 'ဖြုတ်ချ': 'uninstaller remove',
+  'ဖိုင်ရှာ': 'file search everything listary', 'clipboard': 'clipboard ditto copy',
+  'terminal': 'terminal powershell tabby', 'database': 'database sql dbeaver heidisql',
+  'virtual machine': 'virtual machine virtualbox vm', 'vm': 'virtualbox virtual machine',
+  'တိုရင့်': 'torrent qbittorrent download', 'torrent': 'torrent qbittorrent',
+  'ပုံကြည့်': 'image viewer photo xnview irfanview', 'image viewer': 'image viewer photo',
+  'pdf ပြင်': 'pdf editor merge pdf24 stirling', 'pdf ပေါင်း': 'pdf merge combine',
+  'video ပြောင်း': 'video converter handbrake convert', 'convert': 'converter handbrake',
+  'email': 'email mail thunderbird', 'အီးမေးလ်': 'email mail thunderbird',
+  'cloud': 'cloud storage drive dropbox sync', 'sync': 'sync backup syncthing',
+  'စာဝှက်': 'encryption veracrypt cryptomator', 'encryption': 'encryption veracrypt',
+  'firewall': 'firewall simplewall security', 'network scan': 'network scanner ip angry',
+  'အပူချိန်စစ်': 'temperature monitor hwmonitor core temp', 'disk health': 'disk health crystaldiskinfo smart',
+  'duplicate': 'duplicate finder czkawka cleaner', 'သန့်ရှင်း software': 'cleaner ccleaner bleachbit',
+  'စာသားမှတ်': 'notes notepad text editor', 'notepad': 'notepad text editor',
+  'ဘာသာပြန်': 'translate dictionary', 'dictionary': 'dictionary translate',
+  'ဂိမ်းဆော့': 'game gaming steam', 'steam': 'steam game launcher',
+  'အသံနားထောင်': 'music player audio foobar spotify', 'music player': 'music player audio',
+  'live stream': 'live stream obs broadcast', 'stream': 'stream obs record',
+  'ကီးဘုတ်': 'keyboard myanmar typing keymagic', 'keyboard': 'keyboard typing myanmar',
+  'အသံချဲ့': 'audio volume sound', 'အလင်းချိန်': 'brightness display',
+  'screenshot ရိုက်': 'screenshot capture greenshot flameshot sharex',
+  'youtube download': 'youtube download yt-dlp video', 'video download': 'video download yt-dlp downloader'
 };
 var STOP = ['software', 'ဆော့ဖ်ဝဲ', 'app', 'application', 'download', 'ဒေါင်းလုပ်', 'ဆွဲချင်', 'ရှာ', 'လိုချင်', 'ရှိလား', 'ရှိသလား', 'ရလား', 'ပေးပါ', 'please', 'free', 'အခမဲ့', 'for', 'windows', 'pc', 'computer', 'ကွန်ပျူတာ', 'the', 'a', 'an', 'i', 'want', 'need', 'find', 'search', 'get', 'how', 'to', 'ဘယ်လို', 'ဘယ်မှာ', 'ဘာတွေ', 'ဘာလဲ', 'ရမလား', 'လုပ်ချင်', 'သုံးချင်', 'သုံးဖို့', 'အတွက်', 'chin', 'tal', 'par', 'lar', 'pay', 'lo', 'mar', 'ko', 'ka', 'ma', 'shi', 'ya'];
 
+var _appTextCache = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
 function appText(a) {
+  if (_appTextCache && a && typeof a === 'object' && _appTextCache.has(a)) return _appTextCache.get(a);
   var t = a.tagline || {}, d = a.desc || {};
-  return norm([a.name, a.keywords, t.my, t.en, d.my, d.en, a.cat].join(' '));
+  var out = norm([a.name, a.keywords, t.my, t.en, d.my, d.en, a.cat].join(' '));
+  if (_appTextCache && a && typeof a === 'object') _appTextCache.set(a, out);
+  return out;
 }
+var _synEntries = null, _aliasEntries = null;
 function lev(a, b) {
   var m = a.length, n = b.length, dp = [], i, j;
   for (i = 0; i <= m; i++) dp[i] = [i];
@@ -92,9 +138,15 @@ function lev(a, b) {
 function searchApps(apps, query, limit) {
   apps = apps || [];
   var q = norm(query), expanded = q;
-  Object.keys(SYNONYMS).forEach(function (k) { if (q.indexOf(k) !== -1) expanded += ' ' + SYNONYMS[k]; });
+  if (!_synEntries) _synEntries = Object.keys(SYNONYMS);
+  _synEntries.forEach(function (k) { if (q.indexOf(k) !== -1) expanded += ' ' + SYNONYMS[k]; });
+  if (typeof ALIASES !== 'undefined') {
+    if (!_aliasEntries) _aliasEntries = Object.keys(ALIASES);
+    _aliasEntries.forEach(function (k) { if (q.indexOf(k) !== -1) expanded += ' ' + ALIASES[k]; });
+  }
   var tokens = expanded.split(/[\s,\/|]+/).filter(function (t) {
-    return t.length >= 2 && STOP.indexOf(t) === -1;
+    return t.length >= 2 && STOP.indexOf(t) === -1 &&
+      !/^(ရှာ|ပေး|လို|ရှိ|ရ|ပါ|နော်|တယ်|လား|ချင်)+$/.test(t);
   });
   if (!tokens.length) return [];
   var scored = [];
@@ -143,6 +195,94 @@ function reply(intent, text, extra) {
 }
 function contactButtons() { return [btnCall(), btnTg()]; }
 
+/* Embedded catalog snapshot (2026-12-24, 288 apps): site APPS/CATEGORIES
+   live inside the site IIFE closure, NOT on window, so the agent cannot read
+   them live. If the site ever exposes window.APPS, that live data wins. */
+var EMBEDDED_APPS = [["psiphon","vpn","Psiphon 3 Portable","vpn internet psiphon proxy tunnel",1,"10.6 MB","Windows အတွက် portable VPN — install လုပ်စရာ မလိုပါ"],["chrome","browser","Google Chrome","browser chrome google web internet",1,"≈13 MB","Google ၏ အမြန်နှုန်းကောင်းပြီး အသုံးများသော web browser"],["firefox","browser","Mozilla Firefox","browser firefox mozilla web internet privacy",0,"≈93 MB","Mozilla ၏ privacy ကို ဦးစားပေးသော web browser"],["edge","browser","Microsoft Edge","browser edge microsoft windows web internet",0,"≈2 MB","Windows မှာ ပါပြီးသား Microsoft ၏ browser"],["brave","browser","Brave Browser","browser brave adblock ad blocker privacy web internet",0,"≈1.3 MB","ကြော်ငြာနှင့် tracker များ ပိတ်ပေးသော မြန်ဆန်သည့် browser"],["opera","browser","Opera","browser opera vpn ad blocker web internet",0,"≈3.4 MB","Ad blocker နှင့် အခမဲ့ VPN ပါပြီးသား browser"],["vlc","media","VLC media player","media player video vlc movie mp4 mkv",1,"≈44 MB","Video နှင့် အသံဖိုင် အမျိုးမျိုးကို ဖွင့်နိုင်ပါတယ်"],["obs","media","OBS Studio","obs studio recording streaming live screen capture",0,"≈185 MB","အခမဲ့ screen recording နှင့် live streaming"],["libreoffice","office","LibreOffice","office libreoffice writer calc impress word excel powerpoint document",0,"≈359 MB","အခမဲ့ office suite — Writer၊ Calc၊ Impress"],["pyidaungsu","utilities","Pyidaungsu Myanmar Font","pyidaungsu myanmar font keyboard unicode burmese မြန်မာ font keyboard ပြည်ထောင်စု ဖောင့်",0,"≈185 KB","မြန်မာနိုင်ငံ အမျိုးသား စံသတ်မှတ် Unicode font နှင့် keyboard လမ်းညွှန်"],["padauk","utilities","Padauk Myanmar Font","padauk myanmar font unicode sil burmese shan mon karen မြန်မာ font ပိတောက် ဖောင့်",0,"≈487 KB","SIL International ၏ အခမဲ့ မြန်မာ Unicode font"],["noto-sans-myanmar","utilities","Noto Sans Myanmar Font","noto sans myanmar font google unicode burmese android မြန်မာ font ဖောင့်",0,"≈766 KB","မြန်မာစာအတွက် Google ၏ Noto font"],["myanmar3","utilities","Myanmar3 Font","myanmar3 mm3 myanmar font unicode nlp burmese မြန်မာ font ဖောင့်",0,"≈100 KB","Myanmar NLP ၏ ဂန္ထဝင် မြန်မာ Unicode font"],["zawgyi-one","utilities","Zawgyi-One Font","zawgyi zawgyi-one font legacy burmese myanmar ဇော်ဂျီ font ဖောင့်",0,"≈333 KB","Zawgyi စာအဟောင်းများအတွက်သာ — legacy font"],["keymagic","utilities","KeyMagic Myanmar Keyboard","keymagic myanmar keyboard burmese typing unicode pyidaungsu mm မြန်မာ keyboard လက်ကွက်",0,"≈7.3 MB","Windows အတွက် အခမဲ့ မြန်မာ keyboard software"],["keyman-pyidaungsumm","utilities","Keyman PyidaungsuMM Keyboard","keyman pyidaungsumm keyboard myanmar unicode typing burmese မြန်မာ keyboard လက်ကွက် ပြည်ထောင်စု",0,"18 MB","Keyman ၏ မြန်မာ Unicode keyboard — PyidaungsuMM layout"],["myanmar-fonts-pack","utilities","Myanmar Fonts Pack","myanmar fonts pack rar burmese font collection မြန်မာ font ဖောင့် စုစည်း",0,"91 MB","မြန်မာ font များ စုစည်းထားသော RAR pack တစ်ခု"],["fonts-pack","utilities","Fonts Pack","fonts pack rar font collection design printing font ဖောင့် စုစည်း",0,"404 MB","Font စုစည်းမှု အကြီး RAR pack တစ်ခု (404 MB)"],["myanmar-fonts-collection","utilities","MYANMAR_FONTS_COLLECTION","myanmar fonts collection drive folder burmese font မြန်မာ font ဖောင့်",0,"","Google Drive ပေါ်က မြန်မာ font folder များ — လိုတာရွေးယူပါ"],["fonts-alha","utilities","Fonts အလှ","fonts alha decorative myanmar font drive folder မြန်မာ font အလှ ဖောင့်",0,"","Google Drive ပေါ်က မြန်မာ font အလှများ"],["7zip","utilities","7-Zip","7zip 7-zip zip rar archive extract compress tool utility",1,"≈1.6 MB","ZIP၊ RAR နှင့် 7z file များကို ဖွင့်ရန် / ချုံ့ရန်"],["telegram","chat","Telegram Desktop","telegram chat message desktop file",1,"≈67 MB","Computer မှ chat လုပ်ရန်နှင့် file ပို့ရန်"],["zoom","chat","Zoom","zoom meeting video call class online",1,"≈113 MB","Online အစည်းအဝေးနှင့် သင်တန်းများအတွက်"],["vscode","developer","Visual Studio Code","vscode visual studio code editor programming developer",0,"≈250 MB","Programmer များအတွက် အခမဲ့ code editor"],["git","developer","Git","git github version control git bash developer programming",0,"≈72 MB","Code project များအတွက် version control"],["nodejs","developer","Node.js","node nodejs javascript npm server developer programming js",0,"≈35 MB","Browser ပြင်ပမှာ JavaScript run ရန် (LTS)"],["python","developer","Python","python programming language pip idle developer code",0,"≈34 MB","စတင်လေ့လာသူများနှင့် ပညာရှင်များအတွက် လူကြိုက်များသော programming language"],["notepadplusplus","developer","Notepad++","notepad++ notepad plus plus text editor code editor npp developer",0,"≈7 MB","ပေါ့ပါးမြန်ဆန်သော code နှင့် text editor"],["android-studio","developer","Android Studio","android studio google kotlin java app development ide emulator developer",0,"≈1.5 GB","Android app များအတွက် တရားဝင် IDE"],["rufus","utilities","Rufus","rufus bootable usb windows installation iso format tool",0,"≈2.0 MB","Windows တင်ရန် bootable USB stick လုပ်ရန်"],["ventoy","utilities","Ventoy","ventoy bootable usb multi iso windows linux tool",0,"≈16.6 MB","ISO file များစွာအတွက် USB stick တစ်ခု"],["crystaldiskinfo","utilities","CrystalDiskInfo","crystaldiskinfo ssd hdd health smart disk check tool",0,"≈6.2 MB","SSD / HDD ကျန်းမာရေး စစ်ဆေးရန်"],["cpuz","utilities","CPU-Z","cpu-z cpuz cpu ram motherboard specs check tool",0,"≈4.8 MB","CPU၊ RAM နှင့် motherboard အသေးစိတ် ကြည့်ရန်"],["hwmonitor","utilities","HWMonitor","hwmonitor temperature cpu gpu fan voltage monitor tool",0,"≈3.6 MB","CPU / GPU အပူချိန်နှင့် fan speed ကြည့်ရန်"],["revo-uninstaller","utilities","Revo Uninstaller Free","revo uninstaller remove program clean leftover tool",0,"≈11.8 MB","Program များနှင့် ကျန်ရစ်သော file များ ဖယ်ရှားရန်"],["everything","utilities","Everything","everything search file finder voidtools tool",0,"≈2.0 MB","PC ပေါ်က file ကို ချက်ချင်း ရှာရန်"],["sharex","utilities","ShareX","sharex screenshot screen capture record gif tool",0,"≈168 MB","Screenshot၊ screen recording နှင့် annotation"],["sumatra-pdf","office","Sumatra PDF","sumatra pdf reader ebook epub document office",0,"≈11.1 MB","ပေါ့ပါးမြန်ဆန်သော PDF reader"],["qbittorrent","utilities","qBittorrent","qbittorrent torrent magnet download client tool",0,"≈50.6 MB","အခမဲ့ open-source torrent client"],["fdm","utilities","Free Download Manager","free download manager fdm resume download accelerator tool",0,"≈54.1 MB","File များ ပိုမြန်မြန် download လုပ်ရန်နှင့် ပြတ်သွားရင် ဆက်ရန်"],["anydesk","utilities","AnyDesk","anydesk remote desktop support control help tool",0,"≈8.7 MB","Remote support — technician က အဝေးမှ ကူညီရန်"],["teamviewer","utilities","TeamViewer","teamviewer remote desktop support meeting control tool",0,"≈82.9 MB","Remote support နှင့် online အစည်းအဝေး"],["audacity","media","Audacity","audacity audio editor record mp3 voice media",0,"≈49.8 MB","အသံ record လုပ်ရန်နှင့် ပြင်ရန် အခမဲ့"],["handbrake","media","HandBrake","handbrake video converter mp4 compress shrink media",0,"≈25.3 MB","Video file များ ပြောင်းရန်နှင့် အရွယ်အစား လျှော့ရန်"],["gimp","graphics","GIMP","gimp photo editor image design graphics poster",0,"≈185.8 MB","အခမဲ့ ဓာတ်ပုံ ပြင်ခြင်းနှင့် design"],["paintdotnet","graphics","Paint.NET","paint.net paintdotnet photo editor image graphics design",0,"≈90.5 MB","Layer ပါသော လွယ်ကူသည့် ဓာတ်ပုံ ပြင်ခြင်း"],["shotcut","media","Shotcut","shotcut video editor edit youtube tiktok media",0,"≈142.8 MB","YouTube နှင့် social media အတွက် အခမဲ့ video editor"],["potplayer","media","PotPlayer","potplayer media player video movie subtitle",0,"≈51.3 MB","Subtitle ရွေးချယ်စရာ များသော မြန်ဆန်သည့် media player"],["discord","chat","Discord","discord chat voice video call gaming community server",1,"≈157 MB","Community နှင့် gamer များအတွက် chat၊ အသံနှင့် video call"],["spotify","media","Spotify","spotify music song podcast listen audio",1,"≈1 MB","သီချင်းနှင့် podcast — ကြော်ငြာပါသော free version"],["thunderbird","office","Mozilla Thunderbird","thunderbird mozilla email mail gmail outlook client",0,"≈86 MB","Mozilla ၏ free email app — account အားလုံးအတွက်"],["filezilla","developer","FileZilla","filezilla ftp sftp upload website hosting file transfer",0,"≈13 MB","FTP / SFTP ဖြင့် website သို့ file တင်ရန်"],["winscp","developer","WinSCP","winscp sftp scp ftp server upload linux hosting",0,"","Server သို့ လုံခြုံစွာ file လွှဲရန် (SFTP / SCP / FTP)"],["putty","developer","PuTTY","putty ssh telnet terminal linux server vps",0,"≈3.7 MB","Linux server သို့ ချိတ်ရန် SSH terminal"],["keepass","utilities","KeePass","keepass password manager safe vault security",0,"","Password အားလုံးကို database တစ်ခုတည်းမှာ လုံခြုံစွာ သိမ်းရန်"],["inkscape","graphics","Inkscape","inkscape vector logo design illustrator svg drawing",0,"≈113 MB","Free vector ပုံဆွဲ — logo၊ icon နှင့် print design"],["blender","graphics","Blender","blender 3d modelling animation rendering design",0,"≈366 MB","Free 3D modelling၊ animation နှင့် video editing"],["foxit-reader","office","Foxit PDF Reader","foxit pdf reader viewer sign annotate document",0,"≈354 MB","မြန်ဆန်သော free PDF reader — ကြည့်၊ မှတ်ချက်ရေး၊ လက်မှတ်ထိုးရန်"],["malwarebytes","utilities","Malwarebytes","malwarebytes malware virus scan remove security antivirus",0,"≈2.8 MB","Malware၊ spyware နှင့် adware ရှာဖွေ ဖယ်ရှားရန်"],["ccleaner","utilities","CCleaner","ccleaner clean junk temp cache disk space startup",0,"≈84 MB","Junk file များ ရှင်းပြီး disk နေရာ လွတ်စေရန်"],["windirstat","utilities","WinDirStat","windirstat disk space full drive folder size clean",0,"≈2.4 MB","Hard disk မှာ ဘာတွေ နေရာယူနေလဲ ကြည့်ရန်"],["k-lite","media","K-Lite Codec Pack","k-lite codec pack video play mpc-hc media player classic",0,"≈39 MB","Video file အားလုံးနီးပါး ဖွင့်ရန် — codec များနှင့် MPC-HC player"],["dropbox","utilities","Dropbox","dropbox cloud storage sync backup share files",0,"","Cloud storage — file များ device တိုင်းမှာ ရရန်"],["google-drive","utilities","Google Drive for desktop","google drive desktop cloud sync storage files",0,"≈263 MB","Google Drive file များကို Windows Explorer ထဲမှာ သုံးရန်"],["temurin-jdk","developer","Eclipse Temurin JDK","java jdk temurin adoptium eclipse development kit",0,"≈171 MB","Eclipse Adoptium ၏ free Java Development Kit (JDK 21 LTS)"],["viber","chat","Viber","viber chat call message video call",1,"≈2.8 MB","အခမဲ့ message၊ အသံနှင့် video call များ"],["whatsapp","chat","WhatsApp","whatsapp chat call message video call meta",1,"≈0.8 MB","PC မှာ WhatsApp message နှင့် call များ"],["signal","chat","Signal","signal chat private encrypted message call",0,"≈144 MB","Privacy ကောင်းသော end-to-end encrypted messaging"],["line","chat","LINE","line chat call message sticker",0,"≈0.9 MB","PC မှာ LINE chat၊ call နှင့် sticker များ"],["slack","chat","Slack","slack chat team work channel message meeting",0,"≈167 MB","အလုပ်အတွက် team chat နှင့် channel များ"],["microsoft-teams","chat","Microsoft Teams","microsoft teams meeting chat call office work",0,"≈308 MB","အလုပ်နှင့် ကျောင်းအတွက် meeting၊ chat နှင့် call များ"],["tor-browser","browser","Tor Browser","tor browser privacy anonymous onion vpn",0,"≈127 MB","Tor network မှတစ်ဆင့် private browsing"],["proton-vpn","vpn","Proton VPN","proton vpn free privacy secure internet",1,"≈135 MB","Proton Mail ထုတ်လုပ်သူများရဲ့ အခမဲ့ VPN"],["cloudflare-warp","vpn","Cloudflare WARP","cloudflare warp 1.1.1.1 vpn dns fast internet",0,"≈60 MB","Cloudflare ရဲ့ ပိုမြန်ပြီး ပို private ဖြစ်သော internet"],["capcut","media","CapCut","capcut video editor edit tiktok reels shorts",1,"≈632 MB","TikTok၊ Reels နှင့် Shorts အတွက် လွယ်ကူသော video editor"],["figma","graphics","Figma","figma design ui ux graphic prototype",0,"≈0.3 MB","Browser သို့မဟုတ် app မှာ UI design နှင့် prototyping"],["wps-office","office","WPS Office","wps office word excel powerpoint pdf document",1,"≈267 MB","Word၊ Excel နှင့် PowerPoint file များအတွက် အခမဲ့ office suite"],["onlyoffice","office","ONLYOFFICE Desktop Editors","onlyoffice office word excel powerpoint document pdf",0,"≈300 MB","Microsoft Office ပုံစံနှင့် တူသော အခမဲ့ office editor များ"],["acrobat-reader","office","Adobe Acrobat Reader","adobe acrobat reader pdf read sign",1,"≈1.2 MB","Adobe ၏ တရားဝင် PDF reader"],["pdf24-creator","office","PDF24 Creator","pdf24 creator pdf create merge split compress ocr",0,"≈411 MB","PDF များ အခမဲ့ ဖန်တီး၊ ပေါင်း၊ ခွဲ၊ ချုံ့နိုင်ပါတယ်"],["peazip","utilities","PeaZip","peazip zip rar 7z extract archive compress",0,"≈11.6 MB","ZIP၊ RAR နှင့် 7Z အတွက် အခမဲ့ file archiver"],["bandizip","utilities","Bandizip","bandizip zip rar 7z extract archive compress",0,"≈7.4 MB","ZIP၊ RAR နှင့် 7Z အတွက် မြန်ဆန်လွယ်ကူသော archiver"],["jdownloader","utilities","JDownloader 2","jdownloader download manager file host link",0,"≈31 MB","File-host link များအတွက် download manager"],["steam","utilities","Steam","steam games gaming valve store library",1,"≈2.4 MB","အကြီးဆုံး PC game store နှင့် library"],["epic-games-launcher","utilities","Epic Games Launcher","epic games launcher fortnite games store free games",0,"≈264 MB","Epic ၏ game store — အပတ်တိုင်း အခမဲ့ game များ"],["nvidia-app","utilities","NVIDIA App","nvidia app driver geforce graphics update",0,"≈185 MB","NVIDIA driver နှင့် game setting များ app တစ်ခုတည်းမှာ"],["intel-dsa","utilities","Intel Driver & Support Assistant","intel driver support assistant update graphics wifi bluetooth",0,"≈8.7 MB","သင့် PC အတွက် Intel driver update များ ရှာပေးပါတယ်"],["facebook","webapps","Facebook","facebook fb social media friends groups pages web online app",0,"","သူငယ်ချင်း၊ page နှင့် group များနှင့် browser ထဲမှာ ဆက်သွယ်ရန်"],["messenger","webapps","Messenger","messenger facebook chat message video call web online app",0,"","Facebook သူငယ်ချင်းများနှင့် browser ကနေ chat လုပ်ရန်"],["youtube","webapps","YouTube","youtube video music watch shorts live stream web online app",0,"","Video၊ သီချင်းနှင့် live stream များကို browser ထဲမှာ ကြည့်ရန်"],["tiktok","webapps","TikTok","tiktok short video watch entertainment web online app",0,"","Video တိုများကို browser ထဲမှာ ကြည့်ရှုရှာဖွေရန်"],["powertoys","utilities","Microsoft PowerToys","powertoys microsoft fancyzones powerrename color picker text extractor windows tools",1,"≈343 MB","Microsoft ရဲ့ Windows ကိရိယာများ — window စီရန်၊ rename၊ color picker"],["process-explorer","utilities","Process Explorer","process explorer sysinternals task manager cpu ram slow pc lock file",0,"≈4.4 MB","PC နှေးစေတဲ့ program ကို အတိအကျ ကြည့်ရန် (Sysinternals)"],["autoruns","utilities","Autoruns","autoruns sysinternals startup boot slow windows services",0,"≈3.3 MB","Windows နဲ့အတူ စတက်တဲ့ program အားလုံးကို ထိန်းချုပ်ရန် (Sysinternals)"],["teracopy","utilities","TeraCopy","teracopy copy files faster pause resume verify backup",0,"≈15.4 MB","File ကြီးများ ပိုမြန်မြန် copy ကူးရန်၊ pause/resume နဲ့ စစ်ဆေးရန်"],["treesize-free","utilities","TreeSize Free","treesize free disk space full drive c folder size",0,"≈16.3 MB","Disk space စားနေတာကို folder အလိုက် ရှာရန်"],["bluescreenview","utilities","BlueScreenView","bluescreenview bsod blue screen crash dump driver nirsoft",0,"≈0.1 MB","Windows crash ဖြစ်တဲ့ အကြောင်းရင်း ကြည့်ရန် — blue-screen (BSOD) report ဖတ်ရန်"],["crystaldiskmark","utilities","CrystalDiskMark","crystaldiskmark ssd speed test benchmark hdd usb",0,"≈4.5 MB","SSD / HDD / USB speed ကို တစ်ချက် နှိပ်ပြီး စမ်းရန်"],["testdisk-photorec","utilities","TestDisk & PhotoRec","testdisk photorec recover deleted files photos partition raw format",0,"≈27.4 MB","ဖျက်မိတဲ့ ဓာတ်ပုံ/file ပြန်ယူရန်နှင့် ပျောက်တဲ့ partition ပြင်ရန်"],["autohotkey","utilities","AutoHotkey","autohotkey automation hotkey shortcut text expansion script",0,"≈3.7 MB","စာရိုက်ခြင်း၊ shortcut နဲ့ ထပ်ခါထပ်ခါ အလုပ်များကို အလိုအလျောက် လုပ်ရန်"],["localsend","utilities","LocalSend","localsend send files phone pc wifi airdrop transfer",0,"≈14.9 MB","ဖုန်းနဲ့ PC အကြား Wi-Fi နဲ့ file ပို့ရန် — internet မလိုပါ"],["xnview-mp","graphics","XnView MP","xnview mp photo viewer heic convert resize batch images",0,"≈76.1 MB","ဓာတ်ပုံများ ကြည့်ရန်၊ စီစဉ်ရန်နှင့် အများကြီး တစ်ခါတည်း convert လုပ်ရန် (format 500+)"],["krita","graphics","Krita","krita digital painting drawing illustration art photoshop alternative",0,"≈156.9 MB","အခမဲ့ digital painting နှင့် illustration — Photoshop အစားထိုး"],["faststone","graphics","FastStone Image Viewer","faststone image viewer photo heic slideshow resize",0,"≈12.5 MB","ပေါ့ပါးမြန်ဆန်တဲ့ ဓာတ်ပုံ viewer — မြန်မြန် ပြင်နိုင်ပြီး slideshow ပါဝင်ပါတယ်"],["kodi","media","Kodi","kodi media centre movies music library tv player",0,"≈77.6 MB","PC ကို ရုပ်ရှင်နဲ့ သီချင်းအတွက် media centre အဖြစ် ပြောင်းရန်"],["foobar2000","media","foobar2000","foobar2000 music player mp3 flac audio",0,"≈7.6 MB","သီချင်း အများကြီးအတွက် ပေါ့ပါးပြီး အရည်အသွေးမြင့် music player"],["bleachbit","it-service","BleachBit","clean junk cache temp privacy disk cleaner github it service tool",0,"≈14.4 MB","Junk file များ ရှင်းပြီး disk နေရာ လွတ်စေရန်"],["bulk-crap-uninstaller","it-service","Bulk Crap Uninstaller","uninstall remove programs bloatware cleanup github it service tool",0,"≈9.0 MB","Program အများကြီးနှင့် ကျန်ရစ်ဖိုင်များကို တစ်ခါတည်း ဖျက်ရန်"],["librehardwaremonitor","it-service","LibreHardwareMonitor","temperature fan sensor cpu gpu monitor hardware github it service tool",0,"≈6.3 MB","CPU, GPU, fan နှင့် အပူချိန် စောင့်ကြည့်ရန်"],["fancontrol","it-service","FanControl","fan control curve temperature cooling rgb github it service tool",0,"≈13.9 MB","Case / CPU fan များကို curve ဖြင့် ထိန်းရန်"],["gsmartcontrol","it-service","GSmartControl","smart hdd ssd health test drive github it service tool",0,"≈24.6 MB","HDD/SSD ကျန်းမာရေးကို S.M.A.R.T. ဖြင့် စစ်ရန်"],["driverstore-explorer","it-service","DriverStore Explorer","driver store remove old drivers cleanup github it service tool",0,"≈858 KB","Driver အဟောင်းများကို ကြည့်ပြီး ဖျက်ရန်"],["balena-etcher","it-service","balenaEtcher","etcher flash iso usb bootable sd card github it service tool",0,"≈261 MB","ISO/IMG ကို USB / SD card သို့ ရေးရန်"],["raspberry-pi-imager","it-service","Raspberry Pi Imager","raspberry pi imager sd card os github it service tool",0,"≈22.3 MB","Raspberry Pi နှင့် OS image များ ရေးရန်"],["unetbootin","it-service","UNetbootin","unetbootin bootable usb linux iso github it service tool",0,"≈4.6 MB","ISO file မှ bootable USB ဖန်တီးရန်"],["rescuezilla","it-service","Rescuezilla","rescuezilla backup clone restore disk image rescue github it service tool",0,"≈1.48 GB","Disk တစ်ခုလုံး backup / clone / restore လုပ်ရန် (boot ISO)"],["rustdesk","it-service","RustDesk","rustdesk remote desktop support anydesk teamviewer github it service tool",0,"≈25.2 MB","Support အလုပ်အတွက် အခမဲ့ remote desktop"],["mremoteng","it-service","mRemoteNG","mremoteng rdp ssh vnc remote connections github it service tool",0,"≈41.6 MB","RDP, SSH, VNC connection များကို တစ်နေရာတည်း စီမံရန်"],["tabby","it-service","Tabby Terminal","tabby terminal ssh serial console github it service tool",0,"≈162 MB","SSH နှင့် serial ပါသော ခေတ်မီ terminal"],["windows-terminal","it-service","Windows Terminal","windows terminal powershell cmd wsl console github it service tool",0,"≈22.9 MB","Tab ပါသော Microsoft ၏ ခေတ်မီ terminal"],["powershell","it-service","PowerShell 7","powershell 7 shell script automation admin github it service tool",0,"≈352 MB","PowerShell 7 — ခေတ်မီ Windows automation shell"],["angry-ip-scanner","it-service","Angry IP Scanner","ip scanner network scan devices ports github it service tool",0,"≈24.0 MB","Network ကို scan လုပ်ပြီး device အားလုံး ရှာရန်"],["simplewall","it-service","simplewall Firewall","firewall simplewall block apps internet github it service tool",0,"≈1.1 MB","App များ internet သုံးခွင့်ကို ထိန်းရန် ပေါ့ပါးသော firewall"],["amnezia-vpn","it-service","AmneziaVPN","amnezia vpn server wireguard github it service tool",0,"≈111 MB","ကိုယ်ပိုင် VPN server အတွက် VPN client"],["hiddify","it-service","Hiddify","hiddify vpn proxy subscription github it service tool",0,"≈48.8 MB","Protocol အမျိုးမျိုးသုံး proxy/VPN client"],["v2rayn","it-service","v2rayN","v2rayn v2ray xray proxy vpn github it service tool",0,"≈161 MB","Windows အတွက် V2Ray/Xray proxy client"],["rclone","it-service","Rclone","rclone cloud sync google drive backup github it service tool",0,"≈30.3 MB","Google Drive နှင့် cloud storage သို့ file sync လုပ်ရန်"],["syncthing","it-service","Syncthing","syncthing sync folders devices backup github it service tool",0,"≈13.9 MB","ကိုယ့် device အချင်းချင်း folder sync လုပ်ရန်"],["duplicati","it-service","Duplicati","duplicati backup encrypted cloud schedule github it service tool",0,"≈105 MB","Cloud နှင့် local drive သို့ encrypted backup"],["kopia","it-service","KopiaUI Backup","kopia backup encrypted snapshot github it service tool",0,"≈108 MB","UI လွယ်ကူသော မြန်ဆန်သည့် encrypted backup"],["veracrypt","it-service","VeraCrypt","veracrypt encrypt drive vault password github it service tool",0,"≈42.5 MB","Drive encrypt လုပ်ပြီး လုံခြုံသော vault ဖန်တီးရန်"],["cryptomator","it-service","Cryptomator","cryptomator encrypt cloud vault drive github it service tool",0,"≈51.9 MB","Cloud မတင်ခင် file များ encrypt လုပ်ရန်"],["bitwarden","it-service","Bitwarden","bitwarden password manager vault login github it service tool",0,"≈717 KB","Login အားလုံးအတွက် အခမဲ့ password manager"],["clamav","it-service","ClamAV Antivirus","clamav antivirus scan virus malware github it service tool",0,"≈214 MB","Cisco ၏ open-source antivirus engine"],["system-informer","it-service","System Informer","system informer process hacker task manager github it service tool",0,"≈28.9 MB","Technician များအတွက် အဆင့်မြင့် Task Manager"],["nanazip","it-service","NanaZip","nanazip 7zip zip rar archive extract github it service tool",0,"≈12.0 MB","Windows 11 အတွက် ခေတ်မီ 7-Zip"],["imhex","it-service","ImHex","imhex hex editor binary firmware github it service tool",0,"≈36.5 MB","File နှင့် firmware အတွက် hex editor"],["notepad3","it-service","Notepad3","notepad3 text editor notepad syntax github it service tool",0,"≈4.7 MB","Syntax အရောင်ပါသော မြန်ဆန်သည့် Notepad အစားထိုး"],["greenshot","it-service","Greenshot","greenshot screenshot capture annotate github it service tool",0,"≈3.8 MB","မှတ်ချက်ရေးနိုင်သော screenshot tool"],["flameshot","it-service","Flameshot","flameshot screenshot capture blur annotate github it service tool",0,"≈18.2 MB","မြှား၊ စာသား၊ blur ပါသော screenshot"],["screentogif","it-service","ScreenToGif","screentogif gif record screen github it service tool",0,"≈7.1 MB","Screen ကို GIF အဖြစ် record လုပ်ရန်"],["yt-dlp","it-service","yt-dlp","yt-dlp download video youtube audio github it service tool",0,"≈22.6 MB","Website မှ video/audio download လုပ်ရန် (command line)"],["stirling-pdf","it-service","Stirling PDF","stirling pdf merge split convert edit github it service tool",0,"≈223 MB","PDF များကို offline merge / split / convert / ပြင်ရန်"],["imageglass","it-service","ImageGlass","imageglass image viewer photo heic webp github it service tool",0,"≈35.7 MB","မြန်ဆန်ပြီး ခေတ်မီသော image viewer"],["xdm","it-service","Xtreme Download Manager","xdm download manager accelerator resume github it service tool",0,"≈64.2 MB","Download မြန်စေသော download manager"],["dbeaver","it-service","DBeaver Community","dbeaver database mysql postgresql sqlite sql github it service tool",0,"≈111 MB","MySQL, PostgreSQL, SQLite စသည်တို့အတွက် database tool"],["heidisql","it-service","HeidiSQL","heidisql mysql mariadb database sql github it service tool",0,"≈17.4 MB","ပေါ့ပါးသော MySQL/MariaDB/SQL Server manager"],["sandboxie-plus","it-service","Sandboxie Plus","sandboxie sandbox isolate test malware github it service tool",0,"≈24.4 MB","သံသယရှိတဲ့ program များကို sandbox ထဲ run ရန်"],["scrcpy","it-service","scrcpy","scrcpy android phone mirror control usb github it service tool",0,"≈11.0 MB","Android ဖုန်းကို PC ပေါ်မှာ ပြပြီး ထိန်းရန်"],["flow-launcher","it-service","Flow Launcher","flow launcher search apps alt space github it service tool",0,"≈97.1 MB","Alt+Space နှိပ်ပြီး ရိုက်ရှာနိုင်သော quick launcher"],["ditto","it-service","Ditto Clipboard","ditto clipboard history copy paste github it service tool",0,"≈5.5 MB","Clipboard history — ကူးထားတဲ့စာ မပျောက်စေရန်"],["open-shell","it-service","Open-Shell Menu","open shell start menu classic windows github it service tool",0,"≈9.5 MB","Windows 10/11 အတွက် ဂန္ထဝင် Start menu"],["double-commander","it-service","Double Commander","double commander file manager two panel total github it service tool",0,"≈10.1 MB","Total Commander လို panel နှစ်ခုပါ file manager"],["czkawka","it-service","Czkawka","czkawka duplicate files similar photos cleanup github it service tool",0,"≈27.4 MB","ထပ်နေတဲ့ / ဆင်တူတဲ့ file များ ရှာရန်"],["dismtools","it-service","DISMTools","dismtools dism windows image driver repair github it service tool",0,"≈91.3 MB","Windows image servicing အတွက် DISM GUI"],["win11debloat","it-service","Win11Debloat","win11debloat windows 11 bloatware remove tweak github it service tool",0,"≈773 KB","Windows 11 bloatware ဖျက်ပြီး setting ချိန်ရန်"],["hwinfo","it-service","HWiNFO","hwinfo hardware sensor temperature voltage monitor system info",0,"","Hardware အချက်အလက် အပြည့်အစုံနဲ့ sensor စောင့်ကြည့်ရန်"],["gpu-z","it-service","GPU-Z","gpu-z graphics card vga sensor temperature techpowerup",0,"","Graphics card အချက်အလက်နဲ့ sensor စစ်ရန်"],["geek-uninstaller","it-service","Geek Uninstaller","geek uninstaller remove program leftover force uninstall",0,"≈4.9 MB","ဖျက်မရတဲ့ program နဲ့ ကျန်ရစ်ဖိုင်များ အတင်းဖျက်ရန်"],["process-monitor","it-service","Process Monitor","process monitor procmon sysinternals microsoft trace registry",0,"≈7.3 MB","File နဲ့ registry လုပ်ဆောင်မှုတိုင်းကို တိုက်ရိုက် ကြည့်ရန်"],["sysinternals-suite","it-service","Sysinternals Suite","sysinternals suite microsoft autoruns process explorer toolkit",0,"≈378 MB","Microsoft technician toolkit အပြည့်အစုံ ZIP တစ်ခုတည်း"],["wiztree","it-service","WizTree","wiztree disk space analyzer full drive treemap",0,"","Disk နေရာ ဘာက စားနေလဲ စက္ကန့်ပိုင်းအတွင်း ရှာရန်"],["memtest86","it-service","MemTest86","memtest86 ram memory test bootable usb bsod",0,"","RAM ပျက်မပျက် bootable USB ဖြင့် စစ်ရန်"],["aomei-backupper","it-service","AOMEI Backupper Standard","aomei backupper backup clone restore system image",0,"","System backup၊ clone နဲ့ restore အခမဲ့ လုပ်ရန်"],["minitool-partition-wizard","it-service","MiniTool Partition Wizard Free","minitool partition wizard resize partition disk manager",0,"","Disk partition အရွယ်ပြောင်း၊ ရွှေ့၊ ပြင်ရန်"],["aomei-partition-assistant","it-service","AOMEI Partition Assistant Standard","aomei partition assistant migrate os ssd partition",0,"","Partition စီမံခြင်းနဲ့ OS ကို SSD ဆီ ရွှေ့ရန်"],["advanced-ip-scanner","it-service","Advanced IP Scanner","advanced ip scanner network lan scan devices",0,"","Network scan လုပ်ပြီး device အားလုံး ကြည့်ရန်"],["wireless-network-watcher","it-service","Wireless Network Watcher","wireless network watcher nirsoft wifi devices connected",0,"≈0.5 MB","Wi-Fi ကို ဘယ်သူတွေ ချိတ်ထားလဲ ကြည့်ရန်"],["usbdeview","it-service","USBDeview","usbdeview nirsoft usb devices uninstall not recognized",0,"≈0.1 MB","ချိတ်ခဲ့ဖူးတဲ့ USB device အားလုံး ကြည့်ပြီး ဖျက်ရန်"],["whocrashed","it-service","WhoCrashed","whocrashed bsod blue screen crash dump driver",0,"","Blue screen ဖြစ်စေတဲ့ driver ကို ရှာရန်"],["ddu","it-service","Display Driver Uninstaller (DDU)","ddu display driver uninstaller nvidia amd gpu driver clean",0,"","Graphics driver ပြန်မတင်ခင် လုံးဝ ဖယ်ရှားရန်"],["sdio","it-service","Snappy Driver Installer Origin","sdio snappy driver installer offline drivers pack",0,"","Internet မရှိတဲ့ PC အတွက် offline driver pack"],["3dp-net","it-service","3DP Net","3dp net network driver offline ethernet wifi fresh install",0,"","Windows အသစ်တင်ပြီးချိန် network driver တစ်ချက် တင်ရန်"],["patch-my-pc","it-service","Patch My PC Home Updater","patch my pc updater update programs software",0,"","Program ၃၀၀ ကျော်ကို တစ်ချက်တည်း update လုပ်ရန်"],["hd-tune","it-service","HD Tune","hd tune hard disk health smart bad sector benchmark",0,"","Hard disk ကျန်းမာရေး၊ benchmark နဲ့ error scan"],["core-temp","it-service","Core Temp","core temp cpu temperature monitor overheat",0,"","CPU temperature စောင့်ကြည့်ပြီး အပူလွန်ရင် သတိပေးရန်"],["furmark","it-service","FurMark","furmark gpu stress test benchmark temperature",0,"","GPU stress test နဲ့ temperature စစ်ရန်"],["batteryinfoview","it-service","BatteryInfoView","batteryinfoview nirsoft battery health wear laptop",0,"≈0.1 MB","Laptop battery ကျန်းမာရေး၊ wear level နဲ့ cycle"],["hdd-low-level-format","it-service","HDD Low Level Format Tool","hdd low level format tool erase wipe drive",0,"","Drive ဖျက်ပြီး ပြန်ကောင်းအောင် low-level format"],["sd-card-formatter","it-service","SD Memory Card Formatter","sd card formatter microsd format sd association",0,"","SD နဲ့ microSD card အတွက် တရားဝင် formatter"],["yumi","it-service","YUMI Multiboot USB Creator","yumi multiboot usb creator iso bootable",0,"","Bootable ISO အများကြီး USB တစ်ခုတည်းမှာ ထည့်ရန်"],["hirens-bootcd","it-service","Hiren's BootCD PE","hirens bootcd pe rescue usb repair tools winpe",0,"","Repair tool များပါ bootable rescue Windows"],["clonezilla","it-service","Clonezilla","clonezilla disk image clone backup bootable",0,"","Bootable USB ကနေ disk image/clone အခမဲ့ လုပ်ရန်"],["ultraviewer","it-service","UltraViewer","ultraviewer remote desktop support teamviewer alternative",0,"","Customer ကို အဝေးက ကူညီရန် TeamViewer လို tool"],["recuva","it-service","Recuva","recuva recover deleted files photos undelete",0,"","ဖျက်မိတဲ့ ဓာတ်ပုံနဲ့ file များ ပြန်ရှာရန်"],["freefilesync","it-service","FreeFileSync","freefilesync folder sync backup compare",0,"","Folder sync/backup ကို နှိုင်းယှဉ်ပုံဖြင့် လုပ်ရန်"],["hasleo-backup","it-service","Hasleo Backup Suite Free","hasleo backup suite free clone rescue windows",0,"","Windows backup၊ clone နဲ့ rescue media အခမဲ့"],["netsetman","it-service","NetSetMan Free","netsetman network profile ip dns switch",0,"","Network setting ကို ဆိုင်/အိမ်/customer အလိုက် ပြောင်းရန်"],["wireshark","it-service","Wireshark","wireshark packet analyzer network capture",0,"","ခက်တဲ့ network ပြဿနာအတွက် packet ခွဲခြမ်းရန်"],["oo-shutup10","it-service","O&O ShutUp10++","oo shutup10 privacy telemetry tracking windows",0,"","Windows tracking နဲ့ telemetry ပိတ်ရန်"],["irfanview","utilities","IrfanView","irfanview image viewer batch convert resize photo",0,"","မြန်ဆန်တဲ့ image viewer၊ batch convert/resize ပါ"],["picpick","utilities","PicPick","picpick screenshot capture editor color picker",0,"","Screenshot၊ screen ruler၊ color picker နဲ့ editor"],["listary","utilities","Listary","listary file search launcher find files fast",0,"","File ချက်ချင်း ရှာရန်နဲ့ app launcher"],["outline-vpn","vpn","Outline VPN Client","outline vpn client access key shadowsocks",0,"≈91 MB","Access key ဖြင့် Outline VPN server ချိတ်ရန်"],["mullvad-vpn","vpn","Mullvad VPN","mullvad vpn privacy open source",0,"≈262 MB","Privacy ဦးစားပေး VPN၊ account က နံပါတ်တစ်ခုတည်း"],["windscribe","vpn","Windscribe VPN","windscribe vpn free plan ad blocker",0,"","Free plan ကောင်းတဲ့ VPN (တစ်လ 10 GB)"],["vivaldi","browser","Vivaldi Browser","vivaldi browser chromium tabs customisable",0,"","စိတ်ကြိုက် ပြင်နိုင်ပြီး tool များပါ browser"],["mediainfo","media","MediaInfo","mediainfo codec bitrate video audio details",0,"","Media file ရဲ့ codec၊ bitrate အသေးစိတ် ကြည့်ရန်"],["mkvtoolnix","media","MKVToolNix","mkvtoolnix mkv subtitle mux merge audio",0,"","MKV file မှာ subtitle နဲ့ audio track ထည့်ရန်"],["kdenlive","media","Kdenlive","kdenlive video editor free open source kde",0,"","KDE ရဲ့ အခမဲ့ professional video editor"],["virtualbox","developer","Oracle VirtualBox","virtualbox virtual machine vm linux windows oracle",0,"","PC ထဲမှာ Windows/Linux နောက်တစ်ခု run ရန်"],["docker-desktop","developer","Docker Desktop","docker desktop container wsl2 developer",0,"≈620 MB","Windows မှာ development အတွက် container run ရန်"],["postman","developer","Postman","postman api test request developer",0,"","API စမ်းရန် request၊ collection၊ environment ပါ"],["xampp","developer","XAMPP","xampp apache mysql php wordpress local server",0,"","Apache၊ MySQL၊ PHP၊ Perl installer တစ်ခုတည်း"],["db-browser-sqlite","developer","DB Browser for SQLite","db browser sqlite database sql editor",0,"","SQLite database ကို ပုံဖြင့် ဖန်တီး/ပြင်ရန်"],["intellij-idea-community","developer","IntelliJ IDEA Community","intellij idea community java kotlin ide jetbrains",0,"","JetBrains ရဲ့ အခမဲ့ Java/Kotlin IDE"],["optimizer","it-service","Optimizer","optimizer windows tweak privacy telemetry debloat performance github it service tool",0,"≈3.6 MB","Windows privacy၊ performance နှင့် bloat ကို tool တစ်ခုတည်းနဲ့ ချိန်ညှိရန်"],["winhance","it-service","Winhance","winhance windows 11 debloat customize telemetry ads github it service tool",0,"≈65.2 MB","Windows 11 ကို modern interface နဲ့ debloat လုပ်၊ customize လုပ်ရန်"],["universal-x86-tuning-utility","it-service","Universal x86 Tuning Utility","uxtu universal x86 tuning utility amd ryzen intel cpu power limit temperature laptop github",0,"≈29.4 MB","AMD/Intel laptop CPU power နှင့် temperature limit ချိန်ညှိရန်"],["quicklook","utilities","QuickLook","quicklook preview spacebar explorer file pdf photo video github utility",0,"≈68.3 MB","Spacebar နှိပ်ပြီး file ကို preview ကြည့်ရန် — macOS Quick Look လိုမျိုး"],["copyq","utilities","CopyQ","copyq clipboard manager history copy paste snippets github utility",0,"≈18.3 MB","အဆင့်မြင့် clipboard manager — history၊ search နှင့် snippet များ"],["rainmeter","utilities","Rainmeter","rainmeter desktop widgets skins clock cpu ram meter customize github utility",0,"≈1.5 MB","Desktop widget များ — နာရီ၊ CPU/RAM meter နှင့် custom skin များ"],["zen-browser","browser","Zen Browser","zen browser firefox vertical tabs workspaces privacy github browser",0,"≈115.3 MB","Vertical tab နှင့် workspace ပါ Firefox အခြေခံ browser"],["floorp","browser","Floorp Browser","floorp browser firefox workspaces sidebar privacy github browser",0,"≈115.6 MB","Tab group၊ sidebar နှင့် privacy control ပါ Firefox အခြေခံ browser"],["parabolic","media","Parabolic","parabolic yt-dlp video downloader youtube audio mp3 github media",0,"≈223.9 MB","YouTube နှင့် site 1000+ က video/audio download လုပ်ရန် (yt-dlp GUI)"],["losslesscut","media","LosslessCut","losslesscut video cutter trim lossless ffmpeg github media portable",0,"≈144.7 MB","Re-encode မလုပ်ဘဲ video/audio ကို ချက်ချင်း ဖြတ်ရန်"],["joplin","office","Joplin","joplin notes markdown todo sync evernote alternative github office",0,"≈351.8 MB","Sync၊ markdown၊ web clipper ပါ အခမဲ့ note-taking app"],["pdfsam-basic","office","PDFsam Basic","pdfsam pdf merge split rotate extract office github",0,"≈92.5 MB","PDF page များ ပေါင်း၊ ခွဲ၊ လှည့်၊ ထုတ်ရန် — အခမဲ့"],["darktable","graphics","darktable","darktable raw photo editor lightroom alternative photography github graphics",0,"≈132.4 MB","ဓာတ်ပုံဆရာများအတွက် အခမဲ့ RAW photo editor နှင့် organizer"],["drawio","graphics","diagrams.net (draw.io)","drawio diagrams.net flowchart network diagram org chart github graphics",0,"≈140.3 MB","Flowchart၊ network diagram၊ org chart များ offline ဆွဲရန်"],["github-desktop","developer","GitHub Desktop","github desktop git clone commit branch developer github",0,"≈275.8 MB","Git နှင့် GitHub ကို visual interface နဲ့ လွယ်လွယ် သုံးရန်"],["bruno","developer","Bruno","bruno api client postman alternative rest graphql developer github",0,"≈143.0 MB","မြန်ဆန်ပြီး offline-first API client — Postman အစား"],["ferdium","chat","Ferdium","ferdium whatsapp telegram messenger discord all in one chat github",0,"≈129.3 MB","Chat app အားလုံး window တစ်ခုတည်းမှာ — WhatsApp၊ Telegram၊ Messenger"],["jitsi-meet","chat","Jitsi Meet","jitsi meet video conference meeting zoom alternative github chat",0,"≈227.9 MB","အခမဲ့ video meeting — ဝင်ဖို့ account မလိုပါ"],["lantern","vpn","Lantern VPN","lantern vpn free blocked websites circumvention github internet",0,"≈132.7 MB","ပိတ်ထားတဲ့ website/app များ ဝင်ရောက်ရန် အခမဲ့ VPN"],["netbird","vpn","NetBird","netbird wireguard vpn private network overlay zero trust github",0,"≈20.5 MB","ကိုယ်ပိုင် လုံခြုံသော private network တည်ဆောက်ရန် (WireGuard အခြေခံ)"],["librewolf","browser","LibreWolf","librewolf firefox privacy browser telemetry tracking open source",0,"≈167.2 MB","Privacy အထူး Firefox browser — telemetry မရှိ၊ tracking မရှိ"],["element","chat","Element","element matrix chat encrypted messaging calls open source",0,"≈201.8 MB","End-to-end encryption ပါ လုံခြုံတဲ့ Matrix chat"],["zulip","chat","Zulip Desktop","zulip team chat topics channels messaging open source",0,"≈123.0 MB","Topic ခွဲထားတဲ့ team chat — email လို စီစဉ်၊ chat လို မြန်"],["tailscale","vpn","Tailscale","tailscale vpn wireguard private network remote access tailnet",0,"≈163.7 MB","ကိုယ့် device တွေအကြား private network — ဘယ်နေရာကမဆို ဆက်သွယ်"],["zerotier","vpn","ZeroTier One","zerotier virtual lan vpn remote network gaming",0,"≈11.4 MB","Internet ပေါ်က virtual LAN — device တွေကို network တစ်ခုလို ဆက်"],["clementine","media","Clementine Music Player","clementine music player mp3 flac library playlists radio",0,"≈105.2 MB","သီချင်းအများကြီးအတွက် music player နဲ့ library manager"],["freac","media","fre:ac","freac audio converter cd ripper mp3 flac aac",0,"≈23.5 MB","CD ripper နဲ့ audio converter — MP3၊ FLAC၊ AAC စသည်"],["digikam","graphics","digiKam","digikam photo manager raw kde tags organise pictures",0,"≈266.7 MB","Professional photo manager — RAW ဓာတ်ပုံ စီစဉ်၊ tag၊ ပြင်"],["upscayl","graphics","Upscayl","upscayl ai upscale image enhancer photo vulkan gpu",0,"≈248.8 MB","AI image upscaler — ဓာတ်ပုံ ကြီးပြီး ကြည်လင် (Vulkan GPU လိုအပ်)"],["calibre","office","calibre","calibre ebook epub pdf mobi convert library reader",0,"≈283.1 MB","E-book manager — e-book စီစဉ်၊ ပြောင်း၊ ဖတ်"],["obsidian","office","Obsidian","obsidian notes markdown knowledge graph second brain",0,"≈323.7 MB","အချင်းချင်း ချိတ်ဆက်တဲ့ Markdown note — ဒုတိယ ဦးနှောက်"],["vscodium","developer","VSCodium","vscodium vs code editor telemetry free open source",0,"≈156.8 MB","Microsoft telemetry မပါ VS Code — အခမဲ့ open-source"],["neovim","developer","Neovim","neovim vim editor terminal lua programming",0,"≈12.3 MB","မြန်ဆန်တဲ့ terminal text editor — Vim ခေတ်မီပုံစံ"],["twinkle-tray","utilities","Twinkle Tray","twinkle tray monitor brightness ddc ci external display",0,"≈88.1 MB","External monitor အလင်းကို Windows tray က ထိန်း"],["translucenttb","utilities","TranslucentTB","translucenttb taskbar transparent windows 11 portable blur",0,"≈1.7 MB","Windows 11 taskbar ကို ကြည်လင်/blur လုပ် (portable)"],["windhawk","utilities","Windhawk","windhawk windows customize mods taskbar start menu explorer",0,"≈142.0 MB","Community mod တွေနဲ့ Windows ပြင် — taskbar၊ Start၊ Explorer"],["fedora-media-writer","it-service","Fedora Media Writer","fedora media writer bootable usb linux iso installer",0,"≈28.8 MB","Fedora Linux ကို USB ရေး — တရားဝင် bootable USB maker"],["capframex","it-service","CapFrameX","capframex fps frametime benchmark gaming stutter analysis",0,"≈66.3 MB","Gaming PC အတွက် FPS/frametime benchmark analysis"],["ntlite","it-service","NTLite (Free Edition)","ntlite windows iso customize slipstream drivers unattended",0,"≈29.3 MB","Windows installation image ပြင်ဆင် — free edition"],["gmail","webapps","Gmail","gmail google email mail inbox web online app",0,"","Browser ထဲက Google email — install လုပ်စရာ မလို"],["wireguard","vpn","WireGuard","wireguard vpn tunnel secure network",0,"≈0.1 MB installer","အမြန်နှုန်းကောင်း ခေတ်မီ VPN protocol — Windows client သေးသေးလေး"],["openvpn-connect","vpn","OpenVPN Connect","openvpn vpn connect tunnel ovpn",0,"≈130.6 MB",".ovpn profile များအတွက် တရားဝင် OpenVPN client"],["ungoogled-chromium","browser","ungoogled-chromium","ungoogled chromium browser privacy google free",0,"≈127.7 MB","Google service များ ဖယ်ထားတဲ့ Chromium browser"],["arc-browser","browser","Arc Browser","arc browser spaces tabs productivity",0,"≈2.0 MB installer","Spaces၊ split view နဲ့ tab သပ်ရပ်တဲ့ browser"],["mpv-player","media","mpv Player","mpv player video media minimal ffmpeg",0,"≈33.0 MB","ရိုးရှင်း စွမ်းအားကောင်း video player — အကုန်နီးပါး ဖွင့်နိုင်"],["openshot","media","OpenShot Video Editor","openshot video editor edit youtube free",0,"≈238.2 MB","YouTube နဲ့ social clip အတွက် အခမဲ့ လွယ်ကူ video editor"],["zotero","office","Zotero","zotero reference citation research bibliography",0,"≈119.4 MB","Reference စုပြီး Word မှာ အလိုအလျောက် cite လုပ်နိုင်"],["sigil","office","Sigil Ebook Editor","sigil epub ebook editor book",0,"≈143.3 MB","EPUB ebook ဖန်တီး၊ ပြင်ဆင်နိုင်"],["winmerge","utilities","WinMerge","winmerge compare diff files folders merge",0,"≈17.9 MB","File နဲ့ folder တွေ ဘေးချင်းယှဉ် နှိုင်းယှဉ်နိုင်"],["fastcopy","utilities","FastCopy","fastcopy copy backup files fast verify",0,"≈5.0 MB","Verify ပါတဲ့ အလွန်မြန် file copy နဲ့ backup"],["mumble","chat","Mumble","mumble voice chat gaming low latency",0,"≈47.1 MB","Team နဲ့ gaming အတွက် latency နည်း voice chat"],["jami","chat","Jami","jami chat call video peer to peer private",0,"≈175.2 MB","Private peer-to-peer chat၊ call နဲ့ video"],["zed-editor","developer","Zed Editor","zed editor code fast rust developer",0,"≈67.9 MB","Rust နဲ့ တည်ဆောက်ထားတဲ့ အလွန်မြန် code editor"],["lapce","developer","Lapce","lapce editor code rust fast modal",0,"≈19.4 MB","အလွန်မြန် ပေါ့ပါးတဲ့ code editor"],["synfig-studio","graphics","Synfig Studio","synfig animation 2d cartoon studio",0,"≈106.3 MB","အခမဲ့ 2D animation studio"],["mypaint","graphics","MyPaint","mypaint painting drawing brush tablet art",0,"≈37.0 MB","Drawing tablet အတွက် ရိုးရှင်း စွမ်းအားကောင်း ပန်းချီ app"],["winutil","it-service","WinUtil (Chris Titus Tech)","winutil debloat windows tweaks install apps service",0,"≈1.3 MB","Windows setup toolbox — app install၊ debloat၊ tweak"],["hddscan","it-service","HDDScan","hddscan hard disk ssd test smart surface scan",0,"≈3.7 MB","HDD/SSD ကျန်းမာရေး၊ SMART နဲ့ surface scan စမ်းနိုင်"],["photopea","webapps","Photopea","photopea photoshop psd photo editor online web",0,"","Browser ထဲက Photoshop ပုံစံ photo editor"],["excalidraw","webapps","Excalidraw","excalidraw whiteboard diagram sketch draw online",0,"","Diagram အတွက် လက်ဆွဲပုံစံ whiteboard"],["flclash","vpn","FlClash","flclash clash vpn proxy subscription",0,"≈36.5 MB","Material design သန့်သန့်နဲ့ ခေတ်မီ Clash client"],["goodbyedpi","vpn","GoodbyeDPI","goodbyedpi dpi bypass blocked sites",0,"≈0.6 MB","DPI ပိတ်ထားတဲ့ site တွေ ဝင်နိုင်အောင် ကူညီတဲ့ portable tool သေးသေး"],["waterfox","browser","Waterfox","waterfox browser firefox privacy",0,"≈101.1 MB","Privacy နဲ့ ရွေးချယ်ခွင့်ကို ဦးစားပေးတဲ့ Firefox အခြေခံ browser"],["pale-moon","browser","Pale Moon","pale moon browser lightweight firefox",0,"≈34.7 MB","PC အဟောင်းတွေမှာပါ ကောင်းကောင်း run တဲ့ ပေါ့ပါး browser"],["mpc-hc","media","MPC-HC","mpc-hc media player classic video",0,"≈22.9 MB","ဆက်လက် ထိန်းသိမ်းနေတဲ့ classic ပေါ့ပါး video player"],["smplayer","media","SMPlayer","smplayer video player subtitles youtube",0,"≈67.9 MB","ရပ်ခဲ့တဲ့နေရာ မှတ်ထားပေးတဲ့ သုံးရလွယ် player"],["freeoffice","office","SoftMaker FreeOffice","freeoffice softmaker word excel powerpoint office",0,"≈113.6 MB","Word၊ Excel၊ PowerPoint နဲ့ ကိုက်တဲ့ အခမဲ့ office suite"],["cherrytree","office","CherryTree","cherrytree notes notebook tree rich text",0,"≈93.1 MB","မှတ်စု၊ လမ်းညွှန်၊ checklist အတွက် အဆင့်ဆင့် notebook"],["q-dir","utilities","Q-Dir Portable","q-dir file manager quad explorer portable",0,"≈1.4 MB","Pane လေးခုပါ file manager — folder အချင်းချင်း ကူးရလွယ်"],["trafficmonitor","utilities","TrafficMonitor","trafficmonitor network speed taskbar cpu ram monitor",0,"≈1.4 MB","Taskbar မှာ network အမြန်နှုန်း၊ CPU၊ RAM တိုက်ရိုက် ပြပေး"],["simplex-chat","chat","SimpleX Chat","simplex chat private messaging encrypted",0,"≈214.3 MB","ဖုန်းနံပါတ်၊ user ID မလိုတဲ့ private messenger"],["rocket-chat","chat","Rocket.Chat","rocket.chat team chat workspace self-hosted",0,"≈113.7 MB","Rocket.Chat workspace များအတွက် team chat client"],["geany","developer","Geany","geany code editor ide lightweight programming",0,"≈21.8 MB","IDE feature အခြေခံပါတဲ့ မြန်၊ ပေါ့ပါး code editor"],["lite-xl","developer","Lite XL","lite xl text editor code lightweight lua",0,"≈2.2 MB","USB stick မှာ သယ်သွားနိုင်တဲ့ သေး၊ မြန် code editor"],["rawtherapee","graphics","RawTherapee","rawtherapee raw photo editor lightroom alternative",0,"≈45.1 MB","Professional အဆင့် အခမဲ့ RAW ဓာတ်ပုံ developer"],["pinta","graphics","Pinta","pinta paint image editor layers drawing",0,"≈57.9 MB","Layer နဲ့ effect ပါတဲ့ ရိုးရှင်း Paint ပုံစံ editor"],["diskgenius-free","it-service","DiskGenius Free","diskgenius partition manager disk clone recovery",0,"≈50.3 MB","Partition manager၊ disk clone နှင့် recovery preview"],["diskcheckup","it-service","PassMark DiskCheckup","diskcheckup passmark smart hdd ssd health monitor",0,"≈4.2 MB","HDD/SSD SMART ကျန်းမာရေးနဲ့ အပူချိန် စောင့်ကြည့်နိုင်"],["ilovepdf","webapps","iLovePDF","ilovepdf pdf merge split compress convert online",0,"","PDF merge၊ split၊ compress၊ convert online လုပ်နိုင်"],["virustotal","webapps","VirusTotal","virustotal scan file url malware antivirus check",0,"","သံသယဖြစ်တဲ့ file/link ကို antivirus အများကြီးနဲ့ scan လုပ်နိုင်"],["neotech-shortcut-virus-remover","it-service","NeoTech USB Error Fixer","neotech usb error fixer shortcut virus format disk raw write protected drive letter not showing chkdsk usb repair data restore",1,"≈10.6 MB (Software+Note+Video)","USB error အားလုံး တစ်ချက်နှိပ် ပြင် — shortcut virus၊ Format disk၊ Write Protected၊ Drive "],["neotech-windows-error-fixer","it-service","NeoTech Windows Error Fixer","neotech windows error fixer windows update error internet wifi printer spooler blue screen bsod sfc dism drive error smart temp defender firewall repair",1,"≈10.6 MB (Software+Note+Video)","တစ်ခုတည်းနဲ့ အကုန်ပြီး — Windows + USB error + Shortcut virus အပြတ်ရှင်း (USB+PC)၊ Scan တစ"]].map(function(r){return{id:r[0],cat:r[1],name:r[2],keywords:r[3],popular:!!r[4],size:r[5],tagline:{my:r[6],en:r[6]}};});
+var EMBEDDED_CATEGORIES = [["vpn","VPN နှင့် Internet","VPN & Internet"],["browser","Browser","Browser"],["media","Media Player","Media Player"],["office","Office","Office"],["utilities","Utilities / ကိရိယာများ","Utilities / Tools"],["chat","Chat နှင့် Meeting","Chat & Meeting"],["developer","Developer Tools","Developer Tools"],["graphics","ဓာတ်ပုံနှင့် Design","Photo & Design"],["it-service","IT / Service Tools","IT / Service Tools"],["webapps","Web Apps / အွန်လိုင်းအက်ပ်","Web Apps"]].map(function(r){return{id:r[0],name:{my:r[1],en:r[2]}};});
+function catalogApps() {
+  try { if (typeof APPS !== 'undefined' && APPS && APPS.length) return APPS; } catch (e) {}
+  try { if (typeof window !== 'undefined' && window.APPS && window.APPS.length) return window.APPS; } catch (e) {}
+  return EMBEDDED_APPS;
+}
+function catalogCategories() {
+  try { if (typeof CATEGORIES !== 'undefined' && CATEGORIES && CATEGORIES.length) return CATEGORIES; } catch (e) {}
+  try { if (typeof window !== 'undefined' && window.CATEGORIES && window.CATEGORIES.length) return window.CATEGORIES; } catch (e) {}
+  return EMBEDDED_CATEGORIES;
+}
+/* Well-known paid/other names -> free legitimate alternatives in catalog */
+var ALIASES = {
+  'vs code': 'visual studio code vscode', 'vscode': 'visual studio code vscode',
+  'photoshop': 'gimp krita photo editor', 'illustrator': 'inkscape vector design',
+  'premiere': 'shotcut kdenlive capcut video editor', 'after effects': 'blender shotcut video',
+  'idm': 'free download manager xdm jdownloader downloader',
+  'internet download manager': 'free download manager xdm jdownloader',
+  'winrar': '7-zip peazip bandizip archive', 'utorrent': 'qbittorrent torrent',
+  'microsoft word': 'libreoffice wps office word document',
+  'microsoft excel': 'libreoffice wps office excel spreadsheet',
+  'microsoft powerpoint': 'libreoffice wps office presentation',
+  'word': 'libreoffice wps office document', 'excel': 'libreoffice wps office spreadsheet',
+  'powerpoint': 'libreoffice wps office presentation',
+  'skype': 'zoom teams signal meeting chat', 'google meet': 'zoom teams meeting',
+  'adobe reader': 'acrobat reader foxit sumatra pdf', 'acrobat': 'acrobat reader pdf24 pdf',
+  'notepad++': 'notepadplusplus notepad text editor',
+  'chrome': 'google chrome browser', 'firefox': 'mozilla firefox browser',
+  'edge': 'microsoft edge browser', 'sumatra': 'sumatra pdf reader',
+  '7zip': '7-zip archive zip', 'obs': 'obs studio screen recorder',
+  'jdk': 'temurin jdk java developer', 'java': 'temurin jdk java',
+  'node': 'node.js nodejs javascript', 'nodejs': 'node.js nodejs',
+  'telegram': 'telegram desktop chat', 'whatsapp': 'whatsapp chat',
+  'youtube': 'youtube video', 'facebook': 'facebook social', 'tiktok': 'tiktok video'
+};
+function exactAppMatch(q, apps) {
+  var best = null, bestScore = 0;
+  (apps || []).forEach(function (a) {
+    var name = norm(a.name), idSpaced = norm(String(a.id || '').replace(/-/g, ' '));
+    var idFlat = String(a.id || '').replace(/-/g, '');
+    var score = 0;
+    if (name.length >= 3 && (' ' + q + ' ').indexOf(' ' + name + ' ') !== -1) score = 100 + name.length;
+    else if (idSpaced.length >= 3 && (' ' + q + ' ').indexOf(' ' + idSpaced + ' ') !== -1) score = 90 + idSpaced.length;
+    else if (idSpaced.length >= 4 && q.indexOf(idSpaced) !== -1) score = 85 + idSpaced.length;
+    else if (idFlat.length >= 5 && q.replace(/[\s-]/g, '').indexOf(idFlat) !== -1) score = 80;
+    else {
+      var toks = name.split(/[^a-z0-9က-႟]+/).filter(function (t) { return t.length >= 3; });
+      if (toks.length >= 2 && toks.every(function (t) { return q.indexOf(t) !== -1; })) score = 70 + toks.length;
+    }
+    if (score > bestScore) { bestScore = score; best = a; }
+  });
+  return bestScore >= 70 ? best : null;
+}
+function categoryReply(q, lang, apps, cats) {
+  var CAT_KEYS = [
+    ['vpn', ['vpn', 'ဗီပီအန်']], ['browser', ['browser', 'ဘရောက်ဆာ']],
+    ['media', ['media player', 'media software', 'မီဒီယာ']],
+    ['office', ['office software', 'office app', 'ရုံးသုံး software']],
+    ['utilities', ['utilities', 'utility software', 'ကိရိယာ software']],
+    ['chat', ['chat software', 'chat app', 'meeting software', 'စကားပြော software']],
+    ['developer', ['developer software', 'developer tools', 'programming software']],
+    ['graphics', ['graphics software', 'design software', 'ဓာတ်ပုံ design']],
+    ['it-service', ['it-service', 'it service tools', 'service tools', 'ပြင်ဆင်ရေး tools']],
+    ['webapps', ['webapps', 'web apps', 'website app']]
+  ];
+  if (!has(q, ['software', 'ဆော့ဖ်ဝဲ', 'app', 'tools', 'တွေ', 'အမျိုးအစား', 'category', 'ပြပါ', 'ကြည့်ချင်', 'ရှိလား'])) return null;
+  for (var i = 0; i < CAT_KEYS.length; i++) {
+    if (has(q, CAT_KEYS[i][1])) {
+      var catId = CAT_KEYS[i][0];
+      var inCat = (apps || []).filter(function (a) { return a.cat === catId; });
+      if (!inCat.length) return null;
+      var sorted = inCat.slice().sort(function (a, b) { return (b.popular ? 1 : 0) - (a.popular ? 1 : 0); });
+      var cards = cardsOf(sorted.slice(0, 5), lang);
+      var cat = (cats || []).filter(function (c) { return c.id === catId; })[0];
+      var catName = cat && cat.name ? (lang === 'en' ? cat.name.en : cat.name.my) : catId;
+      return reply('category-apps', pick(lang,
+        catName + ' အမျိုးအစားထဲမှာ Software ' + inCat.length + ' ခု ရှိပါတယ်နော် 📂 အသုံးများတာလေးတွေ အရင် ပြထားပါတယ်၊ အကုန်ကြည့်ချင်ရင် ခလုတ် နှိပ်ပါနော်။',
+        'There are ' + inCat.length + ' apps in ' + catName + ' 📂 Popular ones first; tap the button to see all.'),
+        { cards: cards, lastResults: cards, buttons: [btnRoute(catName + ' အားလုံး ကြည့်ရန်', '#/software/' + catId)], chips: CHIPS });
+    }
+  }
+  return null;
+}
+
 function answer(input, ctx) {
   ctx = ctx || {};
   var apps = ctx.apps || [], cats = ctx.categories || [];
@@ -155,6 +295,8 @@ function answer(input, ctx) {
   /* name memory */
   var mName = raw.match(/(?:ကျွန်တော်|ကျွန်မ|ကျနော်|ကျမ|ငါ)(?:့)?\s*နာမည်\s*(?:(?:က|မှာ)(?=[\s:：]))?\s*[:：]?\s*([^\s,.၊!?]+(?:\s[^\s,.၊!?]+)?)/)
     || raw.match(/နာမည်\s*(?:(?:က|မှာ)(?=[\s:：]))\s*[:：]?\s*([^\s,.၊!?]+)/)
+    || raw.match(/(?:ငါ့ကို|ကျွန်တော့်ကို|ကျွန်မကို)\s+([^\s,.၊!?]+)\s+လို့\s*ခေါ်/)
+    || raw.match(/call me\s+([A-Za-z][A-Za-z ]{0,30})/i)
     || raw.match(/my name is\s+([A-Za-z][A-Za-z ]{0,30})/i);
   if (mName && mName[1] && !has(q, ['ဘာလဲ', 'what'])) {
     var nm = mName[1].trim().replace(/(ပါ|နော်|ရှင့်)$/, '').trim();
@@ -167,7 +309,7 @@ function answer(input, ctx) {
     return reply('name-recall', pick(lang, 'မှတ်ထားတာက ' + name + ' ပါနော် 😊', 'Your name is ' + name + ' 😊'), { chips: CHIPS });
 
   /* cracked / pirated — always refuse, offer free alternative */
-  if (has(q, ['crack', 'activator', 'kms', 'keygen', 'pirated', 'torrent', 'license key အခမဲ့', 'key အခမဲ့', 'အခမဲ့ key', 'cracked', 'ခိုးသုံး', 'လိုင်စင်မဲ့'])) {
+  if (has(q, ['crack', 'activator', 'kms', 'keygen', 'pirated', 'license key အခမဲ့', 'key အခမဲ့', 'အခမဲ့ key', 'cracked', 'ခိုးသုံး', 'လိုင်စင်မဲ့'])) {
     var alt = searchApps(apps, q.replace(/crack\w*|activator|kms|keygen|pirated/g, ''), 3);
     if (!alt.length) alt = searchApps(apps, 'office libreoffice', 3);
     return reply('cracked-refusal', pick(lang,
@@ -177,8 +319,10 @@ function answer(input, ctx) {
   }
 
   /* negation: "POS မဟုတ်ဘူး software ..." -> answer the part after it */
-  if (!ctx._depth && (q.indexOf('မဟုတ်ဘူး') !== -1 || /^not\s+\w+[, ]/.test(q))) {
+  if (!ctx._depth && (q.indexOf('မဟုတ်ဘူး') !== -1 || q.indexOf('မဟုတ်ပါ') !== -1 || /^not\s+\w+[, ]/.test(q) || /^no[, ]+/.test(q))) {
     var afterNeg = q.indexOf('မဟုတ်ဘူး') !== -1 ? q.split('မဟုတ်ဘူး').slice(1).join(' ').trim()
+      : q.indexOf('မဟုတ်ပါ') !== -1 ? q.split('မဟုတ်ပါ').slice(1).join(' ').trim()
+      : /^no[, ]+/.test(q) ? q.replace(/^no[, ]+/, '').trim()
       : q.replace(/^not\s+\w+[, ]+/, '').trim();
     if (afterNeg.length >= 2) {
       var negCtx = {}; for (var nk in ctx) negCtx[nk] = ctx[nk]; negCtx._depth = 1;
@@ -187,7 +331,7 @@ function answer(input, ctx) {
   }
   /* multi-part questions: answer both parts */
   if (!ctx._depth) {
-    var partsM = q.split(/ပြီးတော့|\s+and also\s+|;|\?\s+/).map(function(x){return x.trim();}).filter(function(x){return x.length>=3;});
+    var partsM = q.split(/ပြီးတော့|နောက်ပြီး|ပြီးရင်|\s+and also\s+|\s+also\s+|;|\?\s+/).map(function(x){return x.trim();}).filter(function(x){return x.length>=3;});
     if (partsM.length >= 2) {
       var mCtx = {}; for (var mk in ctx) mCtx[mk] = ctx[mk]; mCtx._depth = 1;
       var r1 = answer(partsM[0], mCtx), r2 = answer(partsM.slice(1).join(' '), mCtx);
@@ -202,6 +346,22 @@ function answer(input, ctx) {
   /* free image generation (before photo-edit/search intents) */
   var imgReq = parseImageRequest(raw, ctx);
   if (imgReq) return imageAnswer(imgReq, lang);
+  /* exact catalog name asked explicitly -> never hijacked by generic intents */
+  if (has(q, ['software', 'ဆော့ဖ်ဝဲ', 'download', 'ဒေါင်း', 'ရှာ', 'app', 'install', 'တပ်', 'လိုချင်', 'အခမဲ့', 'free', 'tools', 'တွေ ပြပါ'])) {
+    var exactApp = exactAppMatch(q, apps);
+    if (exactApp && !has(q, ['crack', 'activator'])) {
+      var exResults = searchApps(apps, raw, 5);
+      if (!exResults.some(function (a) { return a.id === exactApp.id; })) exResults = [exactApp].concat(exResults);
+      else exResults.sort(function (a, b) { return (b.id === exactApp.id) - (a.id === exactApp.id); });
+      var exCards = cardsOf(exResults.slice(0, 5), lang);
+      return reply('software-search', pick(lang,
+        'ရှာတွေ့တာလေးတွေပါနော် 🔍 နှိပ်ပြီး အသေးစိတ် ကြည့် / Download လုပ်နိုင်ပါတယ်။',
+        'Here is what I found 🔍 Tap one for details and download.'),
+        { cards: exCards, lastResults: exCards, chips: ['ပထမတစ်ခု ဖွင့်ပေးပါ', 'အသုံးများဆုံး Software'] });
+    }
+    var catR = categoryReply(q, lang, apps, cats);
+    if (catR) return catR;
+  }
   /* v2 deeper knowledge (specific intents before generic POS/service/search) */
   var v2r = answerV2(q, lang, ctx, apps, cats, raw);
   if (v2r) return v2r;
@@ -285,7 +445,7 @@ function answer(input, ctx) {
         'Activation Key က Gmail တစ်ခုနှင့် Computer တစ်လုံးမှာ ချိတ်ထားတာပါနော် 🔑\n• ဝယ်ယူပြီးရင် Key ကို Telegram ကနေ ပို့ပေးပါမယ်\n• POS ထဲမှာ Key ထည့်ပြီး Activate လုပ်ရုံပါပဲ (Internet တစ်ကြိမ် လိုပါတယ်)\n• Computer လဲရင် ဆိုင်ကို ဆက်သွယ်ပြီး Reset လုပ်ခိုင်းနိုင်ပါတယ်နော်',
         'The activation key is bound to one Gmail and one computer 🔑\n• After payment we send your key on Telegram\n• Enter it in the POS to activate (internet needed once)\n• Changing computer? Contact us to reset it.'),
         { buttons: contactButtons(), chips: ['POS ဈေးနှုန်း', 'POS ဝယ်ချင်တယ်'] });
-    if (has(q, ['ဆိုင်အမျိုးအစား', 'shop type', 'ဘယ်ဆိုင်တွေ', 'ကုန်စုံ', 'အဝတ်အထည်', 'ဆေးဆိုင်', 'စားသောက်ဆိုင်']))
+    if (has(q, ['ဆိုင်အမျိုးအစား', 'shop type', 'ဘယ်ဆိုင်တွေ', 'ကုန်စုံ', 'အဝတ်အထည်', 'ဆေးဆိုင်', 'စားသောက်ဆိုင်', 'အလှကုန်', 'cosmetics', 'ဖုန်းဆိုင်', 'mobile ဆိုင်', 'hardware ဆိုင်', 'general ဆိုင်', 'computer ဆိုင် pos', 'custom ဆိုင်']))
       return reply('pos-types', pick(lang,
         'NeoTech POS က ဆိုင်အမျိုးအစား ၉ မျိုးအတွက် သုံးနိုင်ပါတယ်နော် 🏪\nကုန်စုံ / Computer / Mobile / General / အဝတ်အထည် / အလှကုန် / စားသောက် / Hardware / Custom\nဆိုင်အမျိုးအစားအလိုက် Menu၊ Category နဲ့ Field တွေ အလိုအလျောက် ပြင်ပေးပါတယ်။',
         'NeoTech POS works for 9 shop types 🏪\nGrocery / Computer / Mobile / General / Clothing / Cosmetics / Food / Hardware / Custom\nMenus, categories and fields adjust to your shop type automatically.'),
@@ -442,11 +602,35 @@ var ROMAN = [
   ['zay hnone','ဈေးနှုန်း'],['zay','ဈေး'],['a kha mae','အခမဲ့'],['a la kar','အခမဲ့'],
   ['san thone','စမ်းသုံး'],['thone chin','သုံးချင်'],['sharr pay','ရှာပေး'],['sha pay','ရှာပေး'],
   ['shi lar','ရှိလား'],['ya lar','ရလား'],['pay par','ပေးပါ'],['pyaw par','ပြောပါ'],
-  ['sine','ဆိုင်'],['hsine','ဆိုင်'],['sai','ဆိုင်']
+  ['sine','ဆိုင်'],['hsine','ဆိုင်'],['sai','ဆိုင်'],
+  ['mingalar par','မင်္ဂလာပါ'],['min galar par','မင်္ဂလာပါ'],['kaung lar','ကောင်းလား'],
+  ['bal hna nar yi','ဘယ်နှစ်နာရီ'],['phwint chain','ဖွင့်ချိန်'],['pate chain','ပိတ်ချိန်'],
+  ['phone nan pat','ဖုန်းနံပါတ်'],['phone nanpar','ဖုန်းနံပါတ်'],['sat thwal','ဆက်သွယ်'],
+  ['pos wal chin','pos ဝယ်ချင်'],['pos san thone','pos စမ်းသုံး'],['pos a kha mae','pos အခမဲ့'],
+  ['software sha pay','software ရှာပေး'],['software shi lar','software ရှိလား'],
+  ['download swal pay','download ဆွဲပေး'],['win dow tin','windows တင်'],
+  ['windows tin chin','windows တင်ချင်'],['windows tin zay','windows တင် ဈေး'],
+  ['computer ma pwint','computer မပွင့်'],['laptop ma pwint','laptop မပွင့်'],
+  ['wifi ma ya','wifi မရ'],['internet ma ya','internet မရ'],['printer ma htoke','printer မထုတ်'],
+  ['a yan pu nay','အရမ်းပူနေ'],['battery ma khan','battery မခံ'],['a than ma lar','အသံမလာ'],
+  ['data pyout','data ပျောက်'],['file pyout','file ပျောက်'],['password may','password မေ့'],
+  ['sai lar chin','ဆိုင်လာချင်'],['bal nay yar','ဘယ်နေရာ'],['pyinmana','ပျဉ်းမနား'],
+  ['nay pyi taw','နေပြည်တော်'],['a khu lar lo ya lar','အခု လာလို့ရလား'],
+  ['pon htoke pay','ပုံထုတ်ပေး'],['pon swal pay','ပုံဆွဲပေး'],['pon lote pay','ပုံလုပ်ပေး'],
+  ['naut ta pon','နောက်တစ်ပုံ'],['kyay zu par','ကျေးဇူးပါ'],['ta ta','ဘိုင်း'],
+  ['ma kyay nat','မကျေနပ်'],['service ma kaung','ဝန်ဆောင်မှု မကောင်း'],
+  ['a myo a sar','အမျိုးအစား'],['a thone myar','အသုံးများ'],['bal har kaung','ဘယ်ဟာကောင်း'],
+  ['yaung chin','ရောင်းချင်'],['second computer wal','second computer ဝယ်'],
+  ['gaming pc wal chin','gaming pc ဝယ်ချင်'],['laptop wal chin','laptop ဝယ်ချင်'],
+  ['computer wal chin','computer ဝယ်ချင်'],['printer wal chin','printer ဝယ်ချင်'],
+  ['ssd tatt chin','ssd တပ်ချင်'],['ram tatt chin','ram တပ်ချင်'],
+  ['virus shin chin','virus ရှင်းချင်'],['than shin yay','သန့်ရှင်းရေး'],
+  ['ngwe chay','ငွေချေ'],['po pay','ပို့ပေး'],['ain yout po','အိမ်ရောက် ပို့'],
+  ['bal lout kyar','ဘယ်လောက်ကြာ'],['a mar khan','အာမခံ'],['bar yu lar','ဘာယူလာ']
 ];
 function expandRoman(q) {
   var out = ' ' + q + ' ';
-  ROMAN.forEach(function (pair) {
+  ROMAN.slice().sort(function (a, b) { return b[0].length - a[0].length; }).forEach(function (pair) {
     out = out.split(' ' + pair[0] + ' ').join(' ' + pair[1] + ' ');
     out = out.split(' ' + pair[0] + '?').join(' ' + pair[1] + '?');
   });
@@ -478,6 +662,35 @@ var NEEDS = [
   { keys:['zip','rar','ဖိုင်ချုံ့','archive ဖွင့်','7z'], search:'zip rar archive 7-zip extract', my:'ZIP/RAR ဖိုင်တွေ ဖွင့်ဖို့/ချုံ့ဖို့ ဒါလေးတွေ သုံးနိုင်ပါတယ်နော် 🗜️', en:'To open/create ZIP and RAR files, use these 🗜️' },
   { keys:['music edit','သီချင်း ပြင်','audio edit','အသံ ပြင်','အသံဖမ်း'], search:'audio music editor audacity record', my:'အသံ/သီချင်း ပြင်ဖို့ ဒါလေးတွေ ကြည့်ပါနော် 🎵', en:'For audio/music editing, look at these 🎵' },
   { keys:['coding','code ရေး','programming','ပရိုဂရမ် ရေး','developer software'], search:'code editor developer vscode programming', my:'Code ရေးဖို့ ဒါလေးတွေ အသုံးများပါတယ်နော် 💻', en:'Popular tools for coding 💻' },
+  { keys:['browser လိုချင်','browser software','browser အခမဲ့','web browser','website ကြည့် software'], search:'browser chrome firefox brave edge', my:'Website ကြည့်ဖို့ Browser တွေပါနော် 🌐 အသုံးအများဆုံးက Google Chrome ပါ၊ Privacy ပိုလိုရင် Brave/Firefox ကြည့်ပါ။', en:'Web browsers 🌐 Chrome is most popular; Brave/Firefox are better for privacy.' },
+  { keys:['vpn လိုချင်','vpn software','vpn အခမဲ့','ဗီပီအန်'], search:'vpn psiphon proton warp tunnel', my:'VPN Software တွေပါနော် 🔒 အခမဲ့ Version တွေမို့ အမြန်နှုန်း/နေရာ ကန့်သတ်ချက် ရှိနိုင်ပါတယ်။ မသိတဲ့ VPN အခမဲ့တွေ မသုံးပါနဲ့နော်။', en:'VPN software 🔒 Free tiers may limit speed/locations. Avoid unknown free VPNs.' },
+  { keys:['chat software','meeting software','အစည်းအဝေး software','video call software','ဖုန်းခေါ် software'], search:'chat meeting zoom discord telegram teams', my:'Chat / Meeting Software တွေပါနော် 💬 အစည်းအဝေးဆို Zoom၊ စာပို့ဆို Telegram အသုံးများပါတယ်။', en:'Chat and meeting apps 💬 Zoom for meetings, Telegram for messaging.' },
+  { keys:['password manager','စကားဝှက် သိမ်း','password သိမ်း'], search:'password manager bitwarden keepass vault', my:'Password တွေ လုံလုံခြုံခြုံ သိမ်းဖို့ Password Manager သုံးပါနော် 🔐 Master Password တစ်ခုပဲ မှတ်ရပြီး ကျန်တာ သူက သိမ်းပေးပါတယ်။', en:'Use a password manager to store passwords safely 🔐 Remember one master password only.' },
+  { keys:['screenshot','စခရင်ရှော့','screen ရိုက်','မျက်နှာပြင် ရိုက်'], search:'screenshot capture sharex greenshot flameshot', my:'Screenshot ရိုက်ဖို့ ဒါလေးတွေ အဆင်ပြေပါတယ်နော် 📸 Windows မှာ Win+Shift+S နဲ့လည်း အခြေခံ ရိုက်လို့ရပါတယ်။', en:'Screenshot tools 📸 Win+Shift+S also works for basic captures.' },
+  { keys:['remote desktop','အဝေးထိန်း','တခြား computer ထိန်း','remote software'], search:'remote desktop anydesk teamviewer rustdesk ultraviewer', my:'အဝေးက Computer ထိန်းဖို့ ဒါလေးတွေ သုံးနိုင်ပါတယ်နော် 🖥️ ကိုယ်မသိတဲ့သူကို ID/Password လုံးဝ မပေးပါနဲ့နော် — အလိမ်ခံရတတ်ပါတယ်။', en:'Remote desktop tools 🖥️ Never give your ID/password to strangers — that is a common scam.' },
+  { keys:['bootable usb','usb boot','windows usb လုပ်','boot usb'], search:'bootable usb rufus ventoy etcher', my:'Bootable USB လုပ်ဖို့ ဒါလေးတွေ သုံးပါနော် 💾 USB ထဲက Data ပျောက်မှာမို့ အရင် Backup လုပ်ပါနော်။', en:'Bootable USB tools 💾 Back up the USB first — it will be erased.' },
+  { keys:['partition','disk ခွဲ','drive ခွဲ','c drive ချဲ့'], search:'partition minitool aomei disk wizard', my:'Disk Partition ခွဲဖို့/ချဲ့ဖို့ ဒါလေးတွေ သုံးနိုင်ပါတယ်နော် 💽 မလုပ်ခင် အရေးကြီး Data Backup အရင် လုပ်ပါနော်။', en:'Partition tools 💽 Back up important data before changing partitions.' },
+  { keys:['uninstaller','software ဖြုတ်','program ဖြုတ်','uninstall လုပ်'], search:'uninstaller revo geek bulk crap remove', my:'Software အကြွင်းအကျန်မရှိ ဖြုတ်ဖို့ ဒါလေးတွေ ကောင်းပါတယ်နော် 🧹', en:'Uninstallers that remove leftovers cleanly 🧹' },
+  { keys:['file ရှာ software','file search','ဖိုင်ရှာ software','file ရှာမရ'], search:'file search everything listary finder', my:'File မြန်မြန် ရှာဖို့ ဒါလေးတွေ သုံးပါနော် 🔎 နာမည်ရိုက်လိုက်တာနဲ့ ချက်ချင်း ပေါ်ပါတယ်။', en:'Fast file search tools 🔎 Results appear as you type.' },
+  { keys:['clipboard','copy မှတ်','ကူးထားတာ မှတ်'], search:'clipboard ditto copy history', my:'Copy လုပ်ထားတာတွေ ပြန်သုံးဖို့ Clipboard Manager ကောင်းပါတယ်နော် 📋', en:'A clipboard manager lets you reuse copied items 📋' },
+  { keys:['database software','sql software','database ကြည့်'], search:'database sql dbeaver heidisql sqlite', my:'Database ကြည့်/ပြင်ဖို့ ဒါလေးတွေ သုံးနိုင်ပါတယ်နော် 🗄️', en:'Database tools 🗄️' },
+  { keys:['virtual machine','vm software','virtualbox လို'], search:'virtual machine virtualbox vmware', my:'Computer ထဲမှာ နောက် Computer တစ်လုံး စမ်းသုံးဖို့ Virtual Machine Software ပါနော် 🖥️ RAM အပို လိုပါတယ်နော်။', en:'Virtual machine software 🖥️ You will need spare RAM.' },
+  { keys:['torrent software','torrent ဆွဲ'], search:'torrent qbittorrent download', my:'Torrent ဆွဲဖို့ ဒါလေးတွေ သုံးနိုင်ပါတယ်နော် ⬇️ တရားဝင် File တွေပဲ ဆွဲပါနော်။', en:'Torrent clients ⬇️ Please download only legitimate files.' },
+  { keys:['image viewer','ပုံကြည့် software','ဓာတ်ပုံကြည့် software'], search:'image viewer xnview irfanview faststone photo', my:'ပုံတွေ မြန်မြန် ကြည့်ဖို့ Image Viewer တွေပါနော် 🖼️', en:'Fast image viewers 🖼️' },
+  { keys:['pdf ပြင်','pdf edit','pdf ပေါင်း','pdf merge','pdf ခွဲ'], search:'pdf editor merge pdf24 stirling pdfsam', my:'PDF ပြင်/ပေါင်း/ခွဲ ဖို့ ဒါလေးတွေ သုံးနိုင်ပါတယ်နော် 📄', en:'PDF edit/merge/split tools 📄' },
+  { keys:['video ပြောင်း','video convert','format ပြောင်း software'], search:'video converter handbrake convert mkvtoolnix', my:'Video Format ပြောင်းဖို့/အရွယ်ချုံ့ဖို့ ဒါလေးတွေ ကောင်းပါတယ်နော် 🎞️', en:'Video converters 🎞️' },
+  { keys:['email software','အီးမေးလ် software','mail software'], search:'email mail thunderbird client', my:'Email သုံးဖို့ ဒါလေးတွေ ရှိပါတယ်နော် 📧', en:'Email clients 📧' },
+  { keys:['cloud storage','cloud software','drive software','file သိမ်း online'], search:'cloud storage google drive dropbox sync', my:'File တွေ Online သိမ်းဖို့ Cloud Storage တွေပါနော် ☁️ အခမဲ့ ပမာဏ ကန့်သတ်ချက် ရှိပါတယ်နော်။', en:'Cloud storage options ☁️ Free tiers have size limits.' },
+  { keys:['encryption software','file စာဝှက်','drive လော့ခ်'], search:'encryption veracrypt cryptomator security', my:'File/Drive ကို စာဝှက်ပြီး လုံခြုံအောင် လုပ်ဖို့ ဒါလေးတွေ သုံးနိုင်ပါတယ်နော် 🔐 Password မေ့ရင် Data ပြန်မရနိုင်လို့ သတိထားပါနော်။', en:'Encryption tools 🔐 If you forget the password, data cannot be recovered.' },
+  { keys:['disk health','hdd health','ssd health','disk စစ် software'], search:'disk health crystaldiskinfo smart hd tune', my:'SSD/HDD ကောင်းသေးလား စစ်ဖို့ ဒါလေးတွေ သုံးပါနော် 💽 Health % နည်းလာရင် Backup ချက်ချင်း လုပ်ပါနော်။', en:'Disk health tools 💽 If health is low, back up immediately.' },
+  { keys:['duplicate file','file ထပ်','duplicate ရှာ'], search:'duplicate finder czkawka cleaner', my:'ထပ်နေတဲ့ File တွေ ရှာဖျက်ဖို့ ဒါလေးတွေ သုံးနိုင်ပါတယ်နော် 🧹 မဖျက်ခင် သေချာ စစ်ပါနော်။', en:'Duplicate file finders 🧹 Check carefully before deleting.' },
+  { keys:['system info','computer spec စစ်','spec ကြည့် software','hardware စစ်'], search:'system info hwinfo cpuz gpu-z hardware monitor', my:'Computer Spec အသေးစိတ် ကြည့်ဖို့ ဒါလေးတွေ သုံးပါနော် 🔍 CPU/RAM/GPU/အပူချိန် အကုန် ပြပါတယ်။', en:'System information tools 🔍 CPU/RAM/GPU/temperatures.' },
+  { keys:['music player','သီချင်းနားထောင် software','mp3 player'], search:'music player foobar2000 spotify audio', my:'သီချင်း နားထောင်ဖို့ ဒါလေးတွေ ကောင်းပါတယ်နော် 🎵', en:'Music players 🎵' },
+  { keys:['live stream software','stream software','live လွှင့် software'], search:'live stream obs broadcast record', my:'Live လွှင့်ဖို့ OBS Studio အသုံးအများဆုံးပါနော် 🎥 Screen Record လည်း ရပါတယ်။', en:'OBS Studio is the most popular for live streaming 🎥 It also records your screen.' },
+  { keys:['youtube download','video download software','youtube ဆွဲ'], search:'youtube download yt-dlp video downloader', my:'Video Download အတွက် ဒါလေးတွေ ရှိပါတယ်နော် ⬇️ ကိုယ်ပိုင်ခွင့်ရှိတဲ့ Video တွေပဲ ဆွဲပါနော်။', en:'Video download tools ⬇️ Only download videos you have rights to.' },
+  { keys:['game software','ဂိမ်း software','game launcher'], search:'game steam epic launcher gaming', my:'Game ဆော့ဖို့ Launcher တွေပါနော် 🎮 Game တစ်ခုချင်းစီရဲ့ ဈေးက သက်ဆိုင်ရာ Store မှာ ကြည့်ပါနော်။', en:'Game launchers 🎮 Individual game prices are on each store.' },
+  { keys:['vector design','logo design software','illustration software'], search:'vector inkscape design illustration', my:'Logo/Vector Design အတွက် ဒါလေးတွေ သုံးနိုင်ပါတယ်နော် 🎨', en:'Vector/logo design tools 🎨' },
+  { keys:['3d software','3d design','3d model'], search:'3d blender model design', my:'3D Model/Animation အတွက် Blender အခမဲ့ သုံးနိုင်ပါတယ်နော် 🧊', en:'Blender is free for 3D modelling/animation 🧊' },
   { keys:['office အခမဲ့','office free','word excel','microsoft office အစား','office အစားထိုး'], search:'office libreoffice word excel document', my:'Microsoft Office အစား အခမဲ့ တရားဝင် သုံးနိုင်တာက LibreOffice ပါနော် 📝 Word/Excel/PowerPoint ဖိုင်တွေ ဖွင့်/ပြင်/သိမ်းနိုင်ပါတယ်။ Crack Office တော့ မသုံးပါနဲ့နော်။', en:'LibreOffice is the free, legitimate Microsoft Office alternative 📝 It opens and edits Word/Excel/PowerPoint files. Avoid cracked Office.' }
 ];
 function needReply(q, lang, apps) {
@@ -517,7 +730,7 @@ function compareReply(q, lang, apps) {
 function answerV2(q, lang, ctx, apps, cats, raw) {
   var name = ctx.name || '';
   /* complaint / angry customer first */
-  if (has(q, ['မကျေနပ်','စိတ်ပျက်','စိတ်ဆိုး','တိုင်မယ်','refund','ငွေပြန်အမ်း','ဝန်ဆောင်မှု မကောင်း','အလိမ်ခံ','complaint','မကောင်းဘူး ဆိုင်']))
+  if (has(q, ['မကျေနပ်','စိတ်ပျက်','စိတ်ဆိုး','တိုင်မယ်','refund','ငွေပြန်အမ်း','ဝန်ဆောင်မှု မကောင်း','အလိမ်ခံ','complaint','မကောင်းဘူး ဆိုင်']) && q.indexOf('pos') === -1)
     return reply('complaint', pick(lang,
       'စိတ်မကောင်းဖြစ်ရတဲ့အတွက် တောင်းပန်ပါတယ်နော် 🙏 အဆင်မပြေတာ ဘာဖြစ်ခဲ့လဲ ပြောပြပေးပါ၊ ဆိုင်ရှင်ကို တိုက်ရိုက် ပြောနိုင်အောင် ဖုန်း ' + CONFIG.phone + ' (သို့) Telegram @kohtike1367 ကနေ ဆက်သွယ်ပေးပါနော်။ သေချာ ပြန်စစ်ဆေးပေးပါမယ်။',
       'I am very sorry about that 🙏 Please tell us what happened, and contact the owner directly on ' + CONFIG.phone + ' or Telegram @kohtike1367. We will check it properly.'),
@@ -531,6 +744,22 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
     return reply('joke', pick(lang, 'Computer က ဘာလို့ အေးနေလဲ သိလား? Windows တွေ ဖွင့်ထားလို့ပါ 😄 နောက်ထပ် ဘာကူညီပေးရမလဲနော်?', 'Why was the computer cold? It left its Windows open 😄 How else can I help?'), { chips: CHIPS });
   if (has(q, ['အသက်ဘယ်လောက်','how old are you','ချစ်လား','love you']))
     return reply('smalltalk', pick(lang, 'ကျွန်မက AI Agent လေးမို့ အသက်တော့ မရှိပါဘူးနော် 😊 ဒါပေမဲ့ Customer တွေကို ကူညီရတာ ကြိုက်ပါတယ်။ ဘာလိုအပ်ပါသလဲနော်?', 'I am an AI agent, so I have no age 😊 But I do enjoy helping customers. What do you need?'), { chips: CHIPS });
+  if (has(q, ['ဘာလုပ်နိုင်','ဘာတွေ လုပ်နိုင်','what can you do','အကူအညီ','help','ဘယ်လိုသုံးရ','menu ပြပါ']))
+    return reply('capabilities', pick(lang,'ကျွန်မ ကူညီပေးနိုင်တာတွေပါနော် 😊\n• Software ရှာပေးတာ (နာမည်/လိုအပ်ချက် ပြောပါ)\n• NeoTech POS ဈေးနှုန်း/Feature/စမ်းသုံးနည်း\n• Computer ပြဿနာ အခြေခံ ဖြေရှင်းနည်း\n• Service ဈေးနှုန်း၊ ဆိုင်လိပ်စာ/ဖွင့်ချိန်/ဖုန်း\n• ပုံထုတ်ပေးတာ (ဥပမာ "ကြောင်ပုံ ထုတ်ပေး")\nဘာလိုအပ်ပါသလဲနော်?','Here is what I can do 😊\n• Find software (by name or need)\n• NeoTech POS prices/features/trial\n• Basic computer troubleshooting\n• Service prices, shop address/hours/phone\n• Generate images (e.g. "draw a cat")\nWhat do you need?'),{chips:['POS ဈေးနှုန်း','Software ရှာရန်','Computer ပြင်ရန်','ကြောင်ပုံ ထုတ်ပေး']});
+  if (has(q, ['မနက်ခင်း','good morning','နေ့လယ်','good afternoon','ညချမ်း','good evening','good night']))
+    return reply('greeting', pick(lang,'မင်္ဂလာပါ' + (name ? ' ' + name : '') + ' 🙏 NeoTech AI Agent ပါနော်။ ဘာကူညီပေးရမလဲနော်?','Hello' + (name ? ' ' + name : '') + ' 🙏 I am the NeoTech AI Agent. How can I help?'),{chips:CHIPS});
+  if (has(q, ['တော်လိုက်တာ','ကောင်းလိုက်တာ','ချီးကျူး','great job','well done','မိုက်တယ်']))
+    return reply('smalltalk', pick(lang,'ကျေးဇူးတင်ပါတယ်နော် 😊 နောက်ထပ် လိုအပ်တာ ရှိရင် မေးလိုက်ပါနော်။','Thank you 😊 Ask me anything else you need.'),{chips:CHIPS});
+  if (has(q, ['တောင်းပန်','sorry','စိတ်မရှိပါနဲ့']))
+    return reply('smalltalk', pick(lang,'ရပါတယ်နော်၊ စိတ်မရှိပါဘူး 😊 ဘာကူညီပေးရမလဲနော်?','No problem at all 😊 How can I help?'),{chips:CHIPS});
+  if (/^(ဟုတ်ကဲ့|ဟုတ်|ok|okay|အင်း|အေး)[\s!.နော်]*$/.test(q))
+    return reply('ack', pick(lang,'ဟုတ်ကဲ့နော် 😊 နောက်ထပ် ဘာလိုအပ်ပါသလဲနော်?','Sure 😊 What else do you need?'),{chips:CHIPS});
+  if (has(q, ['တနင်္ဂနွေ','sunday','ပိတ်ရက်','ရုံးပိတ်ရက်','holiday ဖွင့်']))
+    return reply('hours', pick(lang,'တနင်္ဂနွေအပါအဝင် နေ့တိုင်း ဖွင့်ပါတယ်နော် 🕘 မနက် ၉ နာရီမှ ည ၇ နာရီ၊ ပိတ်ရက် မရှိပါဘူး။','Open every day including Sunday 🕘 9 AM – 7 PM, no closing days.'),{buttons:contactButtons(),chips:CHIPS});
+  if (has(q, ['အိမ်လာပြင်','အိမ်ရောက် service','home service','လာပြင်ပေး','အိမ်မှာ လာလုပ်']))
+    return reply('home-service', pick(lang,'အိမ်လာ Service ရမရက နေရာနဲ့ အလုပ်ပေါ် မူတည်လို့ ဆိုင်ကို အရင် မေးပေးပါနော် 🙏 ဖုန်း ' + CONFIG.phone + ' / Telegram @kohtike1367 ပါ။ ဆိုင်မှာဆိုရင် ပျဉ်းမနား၊ နေ့တိုင်း 9AM–7PM ပါနော်။','Home service depends on location and the job, so please ask the shop first 🙏 ' + CONFIG.phone + ' / Telegram @kohtike1367. The shop is in Pyinmana, daily 9AM–7PM.'),{buttons:contactButtons(),chips:CHIPS});
+  if (has(q, ['ချိန်းချင်','appointment','ကြိုချိန်း','booking','အချိန်ယူ']))
+    return reply('booking', pick(lang,'အချိန်ချိန်းချင်ရင် ဖုန်း ' + CONFIG.phone + ' (သို့) Telegram @kohtike1367 ကနေ ပြောထားပေးပါနော် 📅 စက်အမျိုးအစားနဲ့ ပြဿနာလေး ပြောပေးရင် အဆင်ပြေဆုံး အချိန် ပြန်ပြောပေးပါမယ်။','To book a time, call ' + CONFIG.phone + ' or message Telegram @kohtike1367 📅 Tell us the device and problem and we will suggest the best time.'),{buttons:contactButtons(),chips:CHIPS});
   /* open now? (Myanmar time) */
   if (has(q, ['အခု ဖွင့်','အခုဖွင့်','ဖွင့်နေလား','ပိတ်ပြီလား','open now','still open','အခု လာလို့','လာလို့ရသေးလား'])) {
     var mm = myanmarNow(ctx), h = mm.getHours();
@@ -556,10 +785,63 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
     if (last.indexOf('pos') === 0) return reply('pos-buy', posBuyText(lang), { buttons: contactButtons(), chips:['POS စမ်းသုံးရန်'] });
     return reply('take-it', pick(lang, 'ဟုတ်ကဲ့နော် 😊 မှာယူဖို့ ဖုန်း ' + CONFIG.phone + ' (သို့) Telegram @kohtike1367 ကနေ ဆက်သွယ်ပေးပါနော်။', 'Great 😊 To order, please call ' + CONFIG.phone + ' or message Telegram @kohtike1367.'), { buttons: contactButtons(), cards: ctx.lastResults || [], chips: CHIPS });
   }
+  if (has(q, ['size ဘယ်လောက်','ဘယ်လောက် mb','file size','အရွယ်အစား ကော']) && ctx.lastResults && ctx.lastResults.length) {
+    var sz = ctx.lastResults[0];
+    return reply('followup-size', pick(lang, sz.name + ' ရဲ့ File Size က ' + (sz.size || 'အသေးစိတ် စာမျက်နှာမှာ ကြည့်ပါနော်') + ' ပါနော် 📦', sz.name + ' file size is ' + (sz.size || 'shown on its detail page') + ' 📦'), { cards: ctx.lastResults, chips: CHIPS });
+  }
+  if (/^(free လား|အခမဲ့လား|ပိုက်ဆံပေးရလား|is it free)[\s?？]*$/.test(q) && ctx.lastResults && ctx.lastResults.length)
+    return reply('followup-free', pick(lang,'ဟုတ်ပါတယ်နော် ✅ ဒီ Software တွေက အခမဲ့ တရားဝင် Software တွေပါ၊ Download ဆွဲတာ ပိုက်ဆံ မပေးရပါဘူး။','Yes ✅ These are free, legitimate software — no payment to download.'), { cards: ctx.lastResults, chips: CHIPS });
+  if (has(q, ['install ဘယ်လို','ဘယ်လို တပ်ရ','တပ်နည်း ကော','how to install']) && ctx.lastResults && ctx.lastResults.length)
+    return reply('followup-install', pick(lang,'Install လုပ်နည်းကို Software အသေးစိတ် စာမျက်နှာမှာ မြန်မာလို အဆင့်ဆင့် ရေးထားပါတယ်နော် 📖 အောက်က Card နှိပ်ပြီး ဖတ်ကြည့်ပါ။ မရရင် Telegram ကနေ မေးပါနော်။','The Burmese step-by-step install guide is on the software detail page 📖 Tap a card below. Ask on Telegram if you get stuck.'), { cards: ctx.lastResults, buttons:[btnTg()], chips: CHIPS });
+  if (has(q, ['ဘယ်ဟာ ရွေးရ','ဘယ်ဟာ ယူရ','which one should']) && ctx.lastResults && ctx.lastResults.length)
+    return reply('followup-which', pick(lang,'အစပြုသူဆိုရင် ပထမတစ်ခု (' + ctx.lastResults[0].name + ') ကို အရင် စမ်းသုံးကြည့်ပါနော် ⭐ အဆင်မပြေရင် နောက်တစ်ခု ပြောင်းသုံးလို့ရပါတယ်။','For beginners, try the first one (' + ctx.lastResults[0].name + ') first ⭐ You can switch later if needed.'), { cards: ctx.lastResults, chips: CHIPS });
+  if (has(q, ['နောက်ထပ် ပြပါ','နောက်တစ်ခု ပြပါ','more software','ထပ်ပြပါ']) && ctx.lastResults && ctx.lastResults.length)
+    return reply('followup-more', pick(lang,'Software အမျိုးအစားစုံ ကြည့်ချင်ရင် Software စာမျက်နှာမှာ အကုန် ရှိပါတယ်နော် 📂 လိုအပ်ချက်လေး ပြောရင် အတိအကျ ထပ်ရှာပေးပါမယ်။','See all software categories on the Software page 📂 Tell me your need and I will search more exactly.'), { cards: ctx.lastResults, buttons:[btnRoute('Software အားလုံး','#/software')], chips: CHIPS });
   if (has(q, ['အသေးစိတ် ကော','အသေးစိတ်ပြော','more detail','ဆက်ပြော']) && ctx.lastResults && ctx.lastResults.length)
     return reply('followup-detail', pick(lang, 'အသေးစိတ်ကို အောက်က Card နှိပ်ပြီး ကြည့်လို့ရပါတယ်နော် 👇 Install လုပ်နည်းလည်း အဲဒီစာမျက်နှာမှာ ပါပါတယ်။', 'Tap a card below for full details and the install guide 👇'), { cards: ctx.lastResults, chips: CHIPS });
   /* POS deeper */
   if (has(q, ['pos','ပီအိုအက်စ်']) || (last.indexOf('pos') === 0 && has(q, ['barcode','printer','stock','အကြွေး','report','backup','staff','ဝန်ထမ်း']))) {
+    var planM = q.match(/(1|3|6)\s*(လ|month)/) || q.match(/(1|3)\s*(နှစ်|year)/);
+    if (planM && has(q, ['ဈေး','price','ဘယ်လောက်','how much','ကျပ်'])) {
+      var plans = { '1လ':'25,000','3လ':'60,000','6လ':'110,000','1နှစ်':'200,000','3နှစ်':'450,000',
+                    '1month':'25,000','3month':'60,000','6month':'110,000','1year':'200,000','3year':'450,000' };
+      var pkey = planM[1] + planM[2];
+      var planMy = { '1':'၁','3':'၃','6':'၆' }[planM[1]] || planM[1];
+      if (plans[pkey]) return reply('pos-price', pick(lang,
+        'NeoTech POS ' + planMy + ' ' + planM[2] + ' Plan က ' + plans[pkey] + ' ကျပ်ပါနော် 💰\nအရင် ၁၅ ရက် အခမဲ့ စမ်းသုံးနိုင်ပါတယ်။ Plan အားလုံး — ၁ လ 25,000 / ၃ လ 60,000 / ၆ လ 110,000 / ၁ နှစ် 200,000 / ၃ နှစ် 450,000 ကျပ်ပါနော်။',
+        'NeoTech POS ' + planM[1] + ' ' + planM[2] + ' plan is ' + plans[pkey] + ' Ks 💰\nTry free for 15 days first. All plans — 1mo 25,000 / 3mo 60,000 / 6mo 110,000 / 1yr 200,000 / 3yr 450,000 Ks.'),
+        { buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()), chips:['POS ဝယ်ချင်တယ်','POS စမ်းသုံးရန်'] });
+    }
+    if (has(q, ['သက်တမ်းကုန်','trial ကုန်','စမ်းသုံးကုန်','expire','renew','သက်တမ်းတိုး']))
+      return reply('pos-renew', pick(lang,'Trial/Plan သက်တမ်းကုန်ရင် Data မပျောက်ပါဘူးနော် ✅ Activation Key အသစ် ထည့်လိုက်ရင် ဆက်သုံးနိုင်ပါတယ်။ သက်တမ်းတိုးဖို့ ဖုန်း ' + CONFIG.phone + ' / Telegram @kohtike1367 ကနေ မှာယူပါနော်။ ဈေးနှုန်း — ၁ လ 25,000 / ၃ လ 60,000 / ၆ လ 110,000 / ၁ နှစ် 200,000 / ၃ နှစ် 450,000 ကျပ်ပါနော်။','When a trial/plan expires your data stays safe ✅ Enter a new activation key to continue. To renew, call ' + CONFIG.phone + ' or message Telegram @kohtike1367. Prices — 1mo 25,000 / 3mo 60,000 / 6mo 110,000 / 1yr 200,000 / 3yr 450,000 Ks.'),{buttons:contactButtons(),chips:['POS ဈေးနှုန်း']});
+    if (has(q, ['computer လဲ','စက်အသစ် ရွှေ့','pc လဲ','data ရွှေ့ pos','pos ရွှေ့']))
+      return reply('pos-move', pick(lang,'Computer အသစ် လဲရင် POS Data ကို Backup ဖိုင်ကနေ ရွှေ့လို့ရပါတယ်နော် 💾 Activation Key က Computer တစ်လုံးနဲ့ ချိတ်ထားလို့ ဆိုင်ကို ဆက်သွယ်ပြီး Reset လုပ်ခိုင်းပါနော် — ဖုန်း ' + CONFIG.phone,'Moving to a new computer: restore POS data from backup 💾 The activation key is bound to one computer, so contact us to reset it — ' + CONFIG.phone),{buttons:contactButtons(),chips:['POS ဈေးနှုန်း']});
+    if (has(q, ['နှစ်လုံး','2 လုံး','lan','network ချိတ်','cloud pos','ဖုန်းနဲ့ pos','android pos','mobile pos']))
+      return reply('pos-single', pick(lang,'NeoTech POS က Windows Computer တစ်လုံးမှာ Offline သုံးဖို့ လုပ်ထားတာပါနော် 🖥️ Computer နှစ်လုံး LAN/Cloud ချိတ်သုံးတာတော့ မပါပါဘူး။ ဆိုင်ခွဲ/စက်အများကြီး လိုရင် ဆိုင်နဲ့ တိုင်ပင်ပေးပါနော် — ဖုန်း ' + CONFIG.phone,'NeoTech POS is an offline Windows POS for one computer 🖥️ LAN/cloud multi-PC sharing is not included. For multiple branches/PCs, please discuss with the shop — ' + CONFIG.phone),{buttons:contactButtons(),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
+    if (has(q, ['expiry','သက်တမ်းကုန်ရက် ပစ္စည်း','ရက်လွန်','ကုန်ဆုံးရက်']))
+      return reply('pos-expiry', pick(lang,'POS မှာ ပစ္စည်း Expiry Date မှတ်ထားပြီး သက်တမ်းကုန်ခါနီး သတိပေးပါတယ်နော် 📅 ကုန်စုံ/အလှကုန်/ဆေးဆိုင်တွေအတွက် အထူးအသုံးဝင်ပါတယ်။','POS records product expiry dates and warns before they expire 📅 Great for grocery/cosmetics/pharmacy shops.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
+    if (has(q, ['size','color','အရွယ်','အရောင် ခွဲ','variant']))
+      return reply('pos-variant', pick(lang,'POS မှာ အဝတ်အထည်လို Size × Color ခွဲပြီး Stock/Barcode သီးသန့် မှတ်ထားနိုင်ပါတယ်နော် 👕','POS supports size × colour variants with separate stock/barcodes, e.g. for clothing 👕'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
+    if (has(q, ['quotation','ဈေးနှုန်းတင်ပြ','quote']))
+      return reply('pos-quotation', pick(lang,'POS မှာ Quotation ထုတ်ပြီး Customer လက်ခံရင် အရောင်းအဖြစ် တန်းပြောင်းလို့ရပါတယ်နော် 📋 FOC/% Discount လည်း ထည့်နိုင်ပါတယ်။','POS creates quotations and converts them to a sale when accepted 📋 FOC/% discounts supported.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
+    if (has(q, ['return','refund pos','ပြန်လဲ','ကုန်ပြန်']))
+      return reply('pos-return', pick(lang,'POS မှာ Return/Refund မှတ်ထားနိုင်ပြီး Stock အလိုအလျောက် ပြန်ဝင်ပါတယ်နော် ↩️','POS records returns/refunds and restores stock automatically ↩️'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
+    if (has(q, ['discount','လျှော့ဈေး','အလျှော့']))
+      return reply('pos-discount', pick(lang,'POS အရောင်းမှာ Discount (% (သို့) ကျပ်) ထည့်နိုင်ပါတယ်နော် 🏷️ ဝန်ထမ်း လျှော့ခွင့်ကိုလည်း Admin က ထိန်းထားနိုင်ပါတယ်။','POS sales support % or amount discounts 🏷️ Admin can control staff discount permission.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
+    if (has(q, ['အသုံးစရိတ်','expense']))
+      return reply('pos-expense', pick(lang,'POS မှာ နေ့စဉ် အသုံးစရိတ် မှတ်ထားနိုင်ပြီး အမြတ်အစွန်း Report မှာ ထည့်တွက်ပေးပါတယ်နော် 💸 ဝန်ထမ်းက ယနေ့ အသုံးစရိတ်ကို ကြည့်/ထည့်/ပြင်/ဖျက် လုပ်နိုင်ပါတယ်။','POS records daily expenses and includes them in profit reports 💸 Staff can view/add/edit/delete today expenses.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
+    if (has(q, ['supplier','ပစ္စည်းသွင်း','ကုန်ဝင် မှတ်','purchase']))
+      return reply('pos-supplier', pick(lang,'POS မှာ ကုန်ဝင် (ဘယ်သူ့ဆီက) မှတ်ထားနိုင်ပြီး Supplier ကို ပေးရန်ကျန် အကြွေးလည်း ခွဲမှတ်နိုင်ပါတယ်နော် 🚚','POS records goods-in (from whom) and supplier payables separately 🚚'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
+    if (has(q, ['service အလုပ်','ပြင်အလုပ် မှတ်','job card','warranty မှတ်']))
+      return reply('pos-service', pick(lang,'POS မှာ Service အလုပ် (စက်လက်ခံ/ပြင်/ပြန်ပေး) နဲ့ Supplier Warranty မှတ်ထားနိုင်ပါတယ်နော် 🔧 Service ဘောက်ချာ ဒီဇိုင်းလည်း သီးသန့် ပြင်နိုင်ပါတယ်။','POS tracks service jobs (receive/repair/return) and supplier warranty 🔧 Service voucher design is customizable separately.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
+    if (has(q, ['guide','သင်တန်း','tutorial','သုံးနည်း သင်','ဘယ်လိုသုံးရ pos']))
+      return reply('pos-guide', pick(lang,'POS ထဲမှာ မြန်မာလို Guide (ပုံနဲ့တကွ) နဲ့ Tutorial Video တွေ ပါပါတယ်နော် 📖 မသိတာရှိရင် Telegram ကနေ မေးလို့လည်း ရပါတယ်။','POS includes a Burmese guide with pictures and tutorial videos 📖 You can also ask us on Telegram.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
+    if (has(q, ['windows ဘယ်','system requirement','စက်အနိမ့်ဆုံး','spec လို pos']))
+      return reply('pos-requirement', pick(lang,'NeoTech POS က Windows 10/11 Computer မှာ သုံးနိုင်ပါတယ်နော် 🖥️ Offline ဖြစ်လို့ စက်အရမ်းအားကောင်းဖို့ မလိုပါဘူး။ ကိုယ့်စက်နဲ့ ရမရ သေချာချင်ရင် ၁၅ ရက် အခမဲ့ စမ်းသုံးကြည့်ပါနော်။','NeoTech POS runs on Windows 10/11 PCs 🖥️ It is offline and does not need a powerful machine. Try the 15-day free trial on your PC.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS စမ်းသုံးရန်','POS ဈေးနှုန်း']});
+    if (has(q, ['logo ထည့်','ဆိုင်နာမည် ထည့်','customize','ပုံစံ ပြင်','theme']))
+      return reply('pos-customize', pick(lang,'POS မှာ ဆိုင်နာမည်/Logo၊ ဘောက်ချာ ပုံစံ၊ Menu နာမည်/ဖျောက်/ပြန်စီ၊ Theme အရောင် အကုန် Customize လုပ်နိုင်ပါတယ်နော် 🎨','POS is fully customizable: shop name/logo, voucher design, menu rename/hide/reorder, themes 🎨'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
+    if (has(q, ['နေ့ပိတ်','daily close','ငွေစာရင်း ချုပ်','အရောင်းချုပ်']))
+      return reply('pos-daily', pick(lang,'POS မှာ နေ့စဉ် အရောင်း/အသုံးစရိတ်/အမြတ် စာရင်းချုပ် ကြည့်နိုင်ပြီး PDF Report လည်း ထုတ်နိုင်ပါတယ်နော် 📊','POS shows daily sales/expense/profit summaries with PDF reports 📊'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
     if (has(q, ['barcode','ဘားကုဒ်','scanner','စကန်နာ']))
       return reply('pos-barcode', pick(lang,'NeoTech POS မှာ Barcode Scanner (USB) ချိတ်သုံးနိုင်သလို Camera နဲ့လည်း Scan ဖတ်နိုင်ပါတယ်နော် 📷 ပစ္စည်းကို Scan ဖတ်လိုက်တာနဲ့ အရောင်းထဲ တန်းဝင်ပြီး ဈေး/Stock အလိုအလျောက် တွက်ပေးပါတယ်။ Scanner မရှိလည်း နာမည်ရိုက်ရှာပြီး ရောင်းလို့ရပါတယ်နော်။','NeoTech POS works with a USB barcode scanner and camera scanning 📷 Scanning adds the item with price/stock automatically. You can also search by name without a scanner.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
     if (has(q, ['printer','ပရင်တာ','80mm','58mm','a5','ဘောက်ချာ ထုတ်']))
@@ -599,6 +881,27 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
   /* compare software */
   var cmp = compareReply(q, lang, apps);
   if (cmp) return cmp;
+  /* paid software names -> free legitimate alternative */
+  var PAID_ALT = [
+    ['photoshop','gimp krita photo editor','Adobe Photoshop'],
+    ['illustrator','inkscape vector design','Adobe Illustrator'],
+    ['premiere','shotcut kdenlive capcut video editor','Adobe Premiere'],
+    ['idm','free download manager xdm jdownloader downloader','Internet Download Manager'],
+    ['winrar','7-zip peazip bandizip archive','WinRAR'],
+    ['microsoft word','libreoffice wps office document','Microsoft Word'],
+    ['microsoft excel','libreoffice wps office spreadsheet','Microsoft Excel'],
+    ['microsoft powerpoint','libreoffice wps office presentation','Microsoft PowerPoint']
+  ];
+  for (var pa = 0; pa < PAID_ALT.length; pa++) {
+    if (q.indexOf(PAID_ALT[pa][0]) !== -1 && has(q, ['software','ဆော့ဖ်ဝဲ','download','ဒေါင်း','လိုချင်','ရှိလား','အခမဲ့','free','သုံးချင်'])) {
+      var paFound = searchApps(apps, PAID_ALT[pa][1], 5);
+      var paCards = cardsOf(paFound, lang);
+      return reply('free-alternative', pick(lang,
+        PAID_ALT[pa][2] + ' က Paid Software မို့ အခမဲ့ မပေးနိုင်ပါဘူးနော် 🙏 အစားထိုး အခမဲ့ တရားဝင် သုံးနိုင်တာလေးတွေ ပြထားပါတယ် — အလုပ်အများစု လုပ်နိုင်ပါတယ်နော်။',
+        PAID_ALT[pa][2] + ' is paid software, so we cannot provide it free 🙏 Here are free, legitimate alternatives that cover most tasks.'),
+        { cards: paCards, lastResults: paCards, chips: CHIPS });
+    }
+  }
   /* recommend by need */
   var need = has(q, ['စက်ဝယ်','pc ဝယ်','laptop ဝယ်','computer ဝယ်']) ? null : needReply(q, lang, apps);
   if (need) return need;
@@ -720,7 +1023,66 @@ var IMAGE_WORDS = [
   ['လှလှ', 'beautiful'], ['ချစ်စရာ', 'cute'], ['ကြီးကြီး', 'large and grand'],
   ['kyaung', 'cute cat'], ['khway', 'happy dog'], ['taung', 'green mountains landscape'],
   ['phaya', 'golden pagoda in Myanmar at sunset'], ['ဆိုင်', 'modern shop interior'],
-  ['pan', 'colorful flowers'], ['ain', 'beautiful modern house'], ['kar', 'modern car on a road']
+  ['pan', 'colorful flowers'], ['ain', 'beautiful modern house'], ['kar', 'modern car on a road'],
+  ['သင်္ကြန်', 'Myanmar Thingyan water festival celebration'],
+  ['မုန့်ဟင်းခါး', 'bowl of Myanmar mohinga fish noodle soup'],
+  ['ထမင်း', 'plate of Myanmar rice and curry'],
+  ['လက်ဖက်', 'Myanmar tea leaf salad lahpet'],
+  ['ပုဂံ', 'ancient Bagan temples in Myanmar at sunrise'],
+  ['bagan', 'ancient Bagan temples in Myanmar at sunrise'],
+  ['အင်းလေး', 'Inle Lake Myanmar with leg-rowing fisherman'],
+  ['ရှမ်းပြည်', 'Shan State Myanmar hills landscape'],
+  ['ဆရာတော်', 'Buddhist monk in maroon robes meditating peacefully'],
+  ['ဘုန်းကြီး', 'Buddhist monk in maroon robes'],
+  ['ဆရာ', 'teacher in a classroom'], ['teacher', 'teacher in a classroom'],
+  ['ဆရာဝန်', 'doctor in a hospital'], ['doctor', 'doctor in a hospital'],
+  ['ကျောင်းသား', 'student studying with books'], ['student', 'student studying'],
+  ['လယ်သမား', 'farmer in green rice fields'], ['farmer', 'farmer in fields'],
+  ['အင်ဂျင်နီယာ', 'engineer with laptop and blueprints'],
+  ['မွေးနေ့', 'birthday cake with candles and balloons'], ['birthday', 'birthday cake with candles'],
+  ['မင်္ဂလာဆောင်', 'elegant wedding celebration'], ['wedding', 'elegant wedding celebration'],
+  ['ကလေး', 'happy child playing'], ['baby', 'cute baby smiling'],
+  ['ယုန်', 'cute rabbit'], ['rabbit', 'cute rabbit'],
+  ['ငါး', 'colorful tropical fish underwater'], ['fish', 'colorful fish underwater'],
+  ['လိပ်ပြာ', 'beautiful butterfly on flower'], ['butterfly', 'beautiful butterfly'],
+  ['ပန်ဒါ', 'cute panda eating bamboo'], ['panda', 'cute panda'],
+  ['ခြင်္သေ့', 'majestic lion'], ['lion', 'majestic lion'],
+  ['ဝက်', 'cute pig'], ['နွား', 'cow in green field'],
+  ['မြွေဟောက်', 'cobra snake'], ['မိကျောင်း', 'crocodile'],
+  ['ရထား', 'train traveling through countryside'], ['train', 'train in countryside'],
+  ['လေယာဉ်', 'airplane flying in blue sky'], ['airplane', 'airplane in sky'],
+  ['သင်္ဘော', 'ship sailing on ocean'], ['ship', 'ship on ocean'],
+  ['စက်ဘီး', 'bicycle in a park'], ['bicycle', 'bicycle in park'],
+  ['တံတားကြီး', 'grand suspension bridge'],
+  ['ရေတံခွန်', 'beautiful waterfall in forest'], ['waterfall', 'waterfall in forest'],
+  ['သဲကန္တာရ', 'desert dunes at sunset'], ['desert', 'desert dunes'],
+  ['တောအုပ်', 'lush green forest'], ['forest', 'lush green forest'],
+  ['ကျွန်း', 'tropical island with palm trees'], ['island', 'tropical island'],
+  ['မီးတောင်', 'volcano with lava'], ['volcano', 'volcano'],
+  ['သက်တံ့', 'rainbow over green hills'], ['rainbow', 'rainbow over hills'],
+  ['မိုးတိမ်', 'fluffy clouds in blue sky'], ['cloud', 'fluffy clouds'],
+  ['နေလုံး', 'bright sun in sky'], ['sun', 'bright sun'],
+  ['ဖုန်းဆိုင်', 'mobile phone shop interior'],
+  ['အဝတ်ဆိုင်', 'clothing store interior with colorful clothes'],
+  ['ကုန်စုံဆိုင်', 'grocery store interior with shelves of goods'],
+  ['စားသောက်ဆိုင်', 'cozy restaurant interior'],
+  ['ကော်ဖီဆိုင်', 'cozy coffee shop interior'],
+  ['စာကြည့်တိုက်', 'grand library with bookshelves'], ['library', 'grand library'],
+  ['အားကစားကွင်း', 'football stadium with lights'],
+  ['ကမ်းခြေ', 'sandy beach with palm trees'],
+  ['ဥယျာဉ်', 'beautiful garden with flowers'], ['garden', 'beautiful garden'],
+  ['anime', 'anime style illustration'], ['အနီမဲ', 'anime style illustration'],
+  ['ကာတွန်း', 'cartoon style illustration'], ['cartoon', 'cartoon style illustration'],
+  ['3d', '3D render style'], ['watercolor', 'watercolor painting style'],
+  ['ရေဆေး', 'watercolor painting style'],
+  ['realistic', 'photorealistic'], ['အစစ်လို', 'photorealistic'],
+  ['အဝါရောင်', 'yellow color theme'], ['ခရမ်းရောင်', 'purple color theme'],
+  ['ပန်းရောင်', 'pink color theme'], ['အဖြူရောင်', 'white color theme'],
+  ['အနက်ရောင်', 'black color theme'], ['လိမ္မော်ရောင်', 'orange color theme'],
+  ['မနက်ခင်း', 'morning light'], ['ညဘက်', 'night scene with lights'],
+  ['မိုးရွာနေတဲ့', 'rainy atmosphere'], ['နှင်းကျနေတဲ့', 'snowy atmosphere'],
+  ['ရယ်နေတဲ့', 'smiling happily'], ['ချစ်စရာကောင်းတဲ့', 'adorable and cute'],
+  ['ကြီးမားတဲ့', 'grand and majestic'], ['သေးသေးလေး', 'tiny and cute']
 ];
 var IMAGE_BLOCKED = ['porn', 'pornographic', 'nude', 'naked', 'sex', 'sexual', 'erotic',
   'child porn', 'underage', 'minor sex', 'lolita', 'hentai', 'xxx', 'nsfw',
@@ -757,12 +1119,13 @@ function parseImageRequest(input, ctx) {
     return { subject: '', prompt: '', needSubject: true };
   }
   var trigger = null, m;
-  if (has(q, ['ပုံထုတ်', 'ပုံဆွဲ', 'ပုံဖန်တီး', 'ပုံလုပ်', 'ဓာတ်ပုံထုတ်', 'ဓာတ်ပုံဆွဲ', 'image ထုတ်', 'poster ထုတ်', 'poster လုပ်', 'ပိုစတာ ထုတ်', 'ပိုစတာ လုပ်', 'pon htoke', 'pon swal', 'pon lote']) ||
+  if (has(q, ['ပုံထုတ်', 'ပုံဆွဲ', 'ပုံဖန်တီး', 'ပုံလုပ်', 'ဓာတ်ပုံထုတ်', 'ဓာတ်ပုံဆွဲ', 'image ထုတ်', 'poster ထုတ်', 'poster လုပ်', 'ပိုစတာ ထုတ်', 'ပိုစတာ လုပ်', 'pon htoke', 'pon swal', 'pon lote', 'ပုံလေး ထုတ်', 'ပုံလေး ဆွဲ', 'ပုံလေး လုပ်', 'တစ်ပုံ ထုတ်', 'တစ်ပုံ လုပ်', 'တပုံ ထုတ်']) ||
       /(ပုံ|ဓာတ်ပုံ|ပိုစတာ|poster)\s*[^?？]*?(ထုတ်|ဆွဲ|ဖန်တီး|လုပ်ပေး)/.test(q))
     trigger = 'my';
   else if (/\b(generate|create|make|draw|paint)\b[^.?!]*\b(image|picture|photo|poster|logo|artwork|drawing)\b/.test(q) ||
            /\b(image|picture)\s+(generate|generation|create)\b/.test(q) ||
-           /^\s*(draw|paint)\s+(a|an|the|me)\b/.test(q))
+           /^\s*(draw|paint)\s+(a|an|the|me)\b/.test(q) ||
+           /\b(make|create|generate|draw)\s+me\s+(a|an|the)\b/.test(q))
     trigger = 'en';
   if (!trigger) return null;
   var subject = q
@@ -922,7 +1285,7 @@ function troubleshoot(q, lang, apps) {
       'PC နှေးရင် ဒီအဆင့်လေးတွေ စစ်ကြည့်ပါနော် 🐢\n၁။ Restart တစ်ခါ လုပ်ကြည့်ပါ\n၂။ Task Manager (Ctrl+Shift+Esc) မှာ CPU/Memory အများဆုံးသုံးနေတဲ့ Program ကို ပိတ်ပါ\n၃။ C: Drive နေရာလွတ် 15% အထက် ရှိပါစေ\n၄။ Startup Program တွေ လျှော့ပါ\n၅။ HDD သုံးနေရင် SSD လဲလိုက်ရင် အများကြီး မြန်လာပါမယ် (တပ်ဆင်ခ စတင်ဈေး 10,000 ကျပ်)\nမရရင် ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
       'If your PC is slow, try these steps 🐢\n1. Restart once\n2. In Task Manager (Ctrl+Shift+Esc), close the heaviest program\n3. Keep at least 15% free space on C:\n4. Reduce startup programs\n5. Upgrading HDD to SSD makes a huge difference (fitting from 10,000 Ks)\nStill slow? Bring it in and we will check it.',
       apps, null);
-  if (has(q, ['မပွင့်တော့', 'မပွင့်ဘူး', 'power မလာ', 'no power', "won't turn on", 'wont turn on', 'not turning on', 'ဖွင့်မရ', 'ပါဝါ မလာ']))
+  if (has(q, ['မပွင့်တော့', 'မပွင့်ဘူး', 'power မလာ', 'no power', "won't turn on", 'wont turn on', 'not turning on', 'ဖွင့်မရ', 'ပါဝါ မလာ']) && !has(q, ['software', 'app မပွင့်', 'program']))
     return troubleReply(lang,
       'Computer မပွင့်ရင် ဒီလိုစစ်ပါနော် 🔌\n၁။ မီးကြိုး / Adapter သေချာတပ်ထားလား၊ မီးလာလား စစ်ပါ\n၂။ Laptop ဆိုရင် Charger တပ်ပြီး ၁၅ မိနစ်စောင့်ပြီးမှ ဖွင့်ကြည့်ပါ\n၃။ Power ခလုတ်ကို ၁၅ စက္ကန့် ဖိထားပြီး ပြန်ဖွင့်ကြည့်ပါ\n၄။ Fan သံ / မီးလုံး လုံးဝမလာရင် Motherboard/Power ပြဿနာ ဖြစ်နိုင်ပါတယ်\nဆိုင်မှာ စစ်ဆေးပြင်ပေးပါတယ် — Motherboard/Power ပြင် စတင်ဈေး 40,000 ကျပ်ပါနော်။',
       'If the computer will not turn on 🔌\n1. Check the power cable/adapter and the outlet\n2. For laptops, charge 15 minutes then try again\n3. Hold the power button 15 seconds, then turn on\n4. No fan/light at all may mean a motherboard/power fault\nWe can diagnose it — motherboard/power repair starts at 40,000 Ks.',
@@ -952,7 +1315,7 @@ function troubleshoot(q, lang, apps) {
       'Password မေ့သွားရင် 🔐\n၁။ Microsoft Account နဲ့ ဝင်ထားရင် account.microsoft.com ကနေ Password ပြန်ချိန်းနိုင်ပါတယ်\n၂။ PIN မေ့ရင် "I forgot my PIN" ကနေ ပြန်သတ်မှတ်နိုင်ပါတယ်\n၃။ အရေးကြီးဖိုင်တွေ ရှိရင် ကိုယ်တိုင် အတင်းမလုပ်ပါနဲ့နော် — Data ပျောက်နိုင်ပါတယ်\nဆိုင်ယူလာရင် တရားဝင်နည်းလမ်းနဲ့ ကူညီစစ်ဆေးပေးပါတယ်နော်။',
       'Forgot your password 🔐\n1. With a Microsoft account, reset it at account.microsoft.com\n2. For a forgotten PIN, use "I forgot my PIN"\n3. If important files are on it, do not force it — data could be lost\nBring it in and we will help through legitimate methods.',
       apps, null);
-  if (has(q, ['data ပျောက်', 'ဖိုင်ပျောက်', 'file ပျောက်', 'ဖျက်မိ', 'deleted', 'data recovery', 'ပြန်ရချင်', 'format ချမိ']))
+  if (has(q, ['data ပျောက်', 'ဖိုင်ပျောက်', 'file ပျောက်', 'ဖိုင်တွေ ပျောက်', 'ပျောက်သွား', 'ဖျက်မိ', 'deleted', 'data recovery', 'ပြန်ရချင်', 'format ချမိ']))
     return troubleReply(lang,
       'Data ပျောက်သွားရင် အရေးကြီးတာက ⚠️\n၁။ အဲဒီ Drive/USB ကို ဆက်မသုံးပါနဲ့ — ရေးမိလေ ပြန်ရဖို့ ခက်လေပါ\n၂။ Recycle Bin ထဲ အရင်ကြည့်ပါ\n၃။ Format ချမိရင်လည်း ဘာမှ အသစ်မရေးဘဲ ဆိုင်ယူလာပါနော်\nData Backup/ပြန်လည်ရယူရန် အကူအညီ စတင်ဈေး 15,000 ကျပ်ပါ။ ပြန်ရနိုင်မရနိုင်က အခြေအနေပေါ် မူတည်လို့ ပွင့်လင်းစွာ စစ်ဆေးပြောပြပါတယ်နော်။',
       'If data is lost, most important ⚠️\n1. Stop using that drive/USB — writing more makes recovery harder\n2. Check the Recycle Bin first\n3. Even after a format, bring it in without writing anything new\nBackup/recovery help starts at 15,000 Ks; we will honestly assess the chances.',
@@ -962,13 +1325,85 @@ function troubleshoot(q, lang, apps) {
       'Screen မဲနေရင် ⬛\n၁။ Brightness တင်ကြည့်ပါ၊ Caps Lock မီးလာလား စစ်ပါ\n၂။ HDMI/Display ကြိုး သေချာတပ်ထားလား စစ်ပါ\n၃။ Power ခလုတ် ၁၅ စက္ကန့် ဖိပြီး ပြန်ဖွင့်ကြည့်ပါ\nမရရင် Screen/Graphics ပြဿနာ ဖြစ်နိုင်လို့ ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
       'Black screen ⬛\n1. Raise brightness; check if the Caps Lock light responds\n2. Check the HDMI/display cable\n3. Hold power 15 seconds and restart\nIf it persists, it may be a screen/graphics fault — bring it in for diagnosis.',
       apps, null);
+  if (has(q, ['အသံမလာ', 'အသံမထွက်', 'no sound', 'sound မရ', 'speaker မလာ', 'audio မရ']))
+    return troubleReply(lang,
+      'အသံမလာရင် 🔊\n၁။ Volume အသံချဲ့ထားလား၊ Mute ဖြစ်နေလား စစ်ပါ\n၂။ Speaker/Headphone မှန်တဲ့နေရာ ရွေးထားလား စစ်ပါ (အသံအိုင်ကွန် နှိပ်ကြည့်ပါ)\n၃။ Audio Driver Update လုပ်ကြည့်ပါ\n၄။ တခြား Headphone နဲ့ စမ်းကြည့်ပါ\nမရရင် ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
+      'No sound 🔊\n1. Check volume and mute\n2. Check the correct speaker/headphone output is selected\n3. Update the audio driver\n4. Test with another headphone\nStill silent? Bring it in for diagnosis.',
+      apps, null);
+  if (has(q, ['keyboard မရ', 'ကီးဘုတ် မရ', 'ခလုတ်မရ', 'keyboard ပျက်', 'စာရိုက်မရ', 'touchpad မရ', 'mouse မရ', 'မောက်စ် မရ']))
+    return troubleReply(lang,
+      'Keyboard/Mouse/Touchpad မရရင် ⌨️\n၁။ USB ကြိုး ပြန်ဖြုတ်/တပ် ကြည့်ပါ၊ တခြား Port စမ်းပါ\n၂။ Laptop Touchpad ဆိုရင် Fn ခလုတ်နဲ့ ပိတ်မိနေလား စစ်ပါ\n၃။ Restart လုပ်ကြည့်ပါ\n၄။ အရည်ဖိတ်ထားရင် ချက်ချင်း ပိတ်ပြီး ဆိုင်ယူလာပါနော်\nအစိတ်အပိုင်း လဲတပ်ခ စတင်ဈေး 15,000 ကျပ်ပါ (ပစ္စည်းဖိုး မပါ)။',
+      'Keyboard/mouse/touchpad not working ⌨️\n1. Replug USB and try another port\n2. On laptops, check the Fn touchpad toggle\n3. Restart\n4. If liquid was spilled, switch off and bring it in immediately\nPart fitting starts at 15,000 Ks (parts extra).',
+      apps, null);
+  if (has(q, ['battery မခံ', 'ဘက်ထရီ မခံ', 'battery ကုန်မြန်', 'အားမခံ', 'charging မရ', 'အားသွင်းမရ', 'battery ပွ']))
+    return troubleReply(lang,
+      'Battery အားမခံရင် 🔋\n၁။ Brightness လျှော့၊ မလိုတဲ့ Program ပိတ်ပါ\n၂။ Battery Health စစ်ကြည့်ပါ (ဆိုင်မှာ စစ်ပေးပါတယ်)\n၃။ Battery ပွလာရင်/ဖောင်းလာရင် ဆက်မသုံးပါနဲ့ — အန္တရာယ် ရှိပါတယ်နော်\nBattery လဲတပ်ခ စတင်ဈေး 15,000 ကျပ်ပါ (ပစ္စည်းဖိုး မပါ)။',
+      'Battery draining fast 🔋\n1. Lower brightness and close unused programs\n2. Check battery health (we can test it)\n3. If the battery is swollen, stop using it — it is dangerous\nBattery fitting starts at 15,000 Ks (parts extra).',
+      apps, null);
+  if (has(q, ['usb မသိ', 'usb မဖတ်', 'pendrive မပေါ်', 'usb မပေါ်', 'external hdd မပေါ်']))
+    return troubleReply(lang,
+      'USB မပေါ်ရင် 💾\n၁။ တခြား USB Port မှာ ထိုးကြည့်ပါ\n၂။ တခြား Computer မှာ ရလား စမ်းပါ — မရရင် USB ပျက်နိုင်ပါတယ်\n၃။ Disk Management မှာ Drive Letter ရှိလား စစ်ပါ\n၄။ Format ချခိုင်းရင် Data အရေးကြီးရင် မချပါနဲ့နော်\nData အရေးကြီးရင် ဆက်မသုံးဘဲ ဆိုင်ယူလာပါနော်။',
+      'USB not detected 💾\n1. Try another USB port\n2. Test on another computer — if it fails there too, the USB may be faulty\n3. Check Disk Management for a drive letter\n4. Do not format if the data matters\nBring it in without using it further.',
+      apps, null);
+  if (has(q, ['screen မှိတ်', 'မျက်နှာပြင် မှိတ်', 'screen flicker', 'screen အစင်း', 'အစင်းကြောင်း ပေါ်', 'display အစင်း']))
+    return troubleReply(lang,
+      'Screen မှိတ်တုတ်/အစင်းပေါ်ရင် 🖥️\n၁။ Display ကြိုး သေချာတပ်ထားလား စစ်ပါ\n၂။ Graphics Driver Update လုပ်ကြည့်ပါ\n၃။ တခြား Monitor နဲ့ စမ်းရင် Screen လား Graphics လား ခွဲနိုင်ပါတယ်\nScreen လဲတပ်ခ စတင်ဈေး 15,000 ကျပ်ပါ (ပစ္စည်းဖိုး မပါ)။ ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
+      'Screen flickering or lines 🖥️\n1. Check the display cable\n2. Update the graphics driver\n3. Test with another monitor to isolate screen vs graphics\nScreen fitting starts at 15,000 Ks (parts extra).',
+      apps, null);
+  if (has(q, ['c drive ပြည့်', 'disk ပြည့်', 'နေရာမရှိ', 'storage ပြည့်', 'disk full', 'space မလောက်']))
+    return troubleReply(lang,
+      'Disk နေရာပြည့်ရင် 💽\n၁။ Recycle Bin ရှင်းပါ၊ Downloads ဖိုဒါ စစ်ပါ\n၂။ မသုံးတဲ့ Program တွေ ဖြုတ်ပါ\n၃။ Video/File ကြီးတွေ External HDD/USB ရွှေ့ပါ\n၄။ C: နေရာလွတ် 15% အထက် ထားပါ — မဟုတ်ရင် စက် နှေးပါတယ်နော်\nနေရာချဲ့ချင်ရင် SSD Upgrade တပ်ဆင်ခ စတင်ဈေး 10,000 ကျပ်ပါ။',
+      'Disk full 💽\n1. Empty Recycle Bin and check Downloads\n2. Uninstall unused programs\n3. Move large files to external storage\n4. Keep 15%+ free on C: or the PC slows down\nSSD upgrade fitting starts at 10,000 Ks.',
+      apps, null);
+  if (has(q, ['restart ဖြစ်', 'အလိုအလျောက် ပိတ်', 'ရုတ်တရက် ပိတ်', 'random restart', 'ပိတ်ပိတ်သွား', 'shutdown ဖြစ်']))
+    return troubleReply(lang,
+      'အလိုအလျောက် Restart/ပိတ်နေရင် ⚠️\n၁။ အရမ်းပူနေလား စစ်ပါ — ပူရင် သန့်ရှင်းရေး လိုနိုင်ပါတယ်\n၂။ မီးအား တည်ငြိမ်လား၊ Adapter ကောင်းလား စစ်ပါ\n၃။ RAM/SSD ချို့ယွင်းရင်လည်း ဖြစ်တတ်ပါတယ်\nဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော် — အတွင်းပိုင်း သန့်ရှင်းရေး စတင်ဈေး 25,000 ကျပ်ပါ။',
+      'Random restarts/shutdowns ⚠️\n1. Check overheating — cleaning may be needed\n2. Check power stability and adapter\n3. Faulty RAM/SSD can also cause it\nWe can diagnose it — internal cleaning starts at 25,000 Ks.',
+      apps, null);
+  if (has(q, ['windows update မပြီး', 'update ရပ်နေ', 'update ကြာ', 'update fail', 'update မရ']))
+    return troubleReply(lang,
+      'Windows Update ရပ်နေရင် 🪟\n၁။ Internet တည်ငြိမ်လား စစ်ပြီး စောင့်ကြည့်ပါ (တစ်ခါတစ်ရံ ကြာတတ်ပါတယ်)\n၂။ C: နေရာလွတ် ရှိလား စစ်ပါ\n၃။ Restart လုပ်ပြီး ပြန် Update ကြည့်ပါ\nအတင်း ပိတ်ပစ်ရင် Windows ပျက်နိုင်လို့ သတိထားပါနော်။ မရရင် ဆိုင်ယူလာပါနော်။',
+      'Windows Update stuck 🪟\n1. Check internet and wait — it can take a while\n2. Check free space on C:\n3. Restart and update again\nForcing power off can break Windows, so be careful. Bring it in if it persists.',
+      apps, null);
+  if (has(q, ['software မပွင့်', 'app မပွင့်', 'program မပွင့်', 'ဖွင့်မရ software', 'not opening', 'crash ဖြစ်']))
+    return troubleReply(lang,
+      'Software မပွင့်ရင် 🧩\n၁။ Restart လုပ်ကြည့်ပါ\n၂။ Software ကို Update လုပ်ပါ (သို့) ပြန်တပ်ကြည့်ပါ\n၃။ Windows Update လုပ်ထားလား စစ်ပါ\n၄။ Crack Software ဆိုရင် Virus ကြောင့် ဖြစ်တတ်လို့ အခမဲ့ တရားဝင် အစားထိုး သုံးပါနော်\nမရရင် ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
+      'Software not opening 🧩\n1. Restart\n2. Update or reinstall the software\n3. Check Windows Update\n4. Cracked software often breaks from viruses — use a free legitimate alternative\nBring it in if it persists.',
+      apps, null);
+  if (has(q, ['စာလုံးအတုံးအခဲ', 'font မမှန်', 'မြန်မာစာ မပေါ်', 'tofu', 'အတုံးအခဲပေါ်', 'zawgyi', 'ဇော်ဂျီ']))
+    return troubleReply(lang,
+      'မြန်မာစာ အတုံးအခဲ (□□□) ပေါ်ရင် Font ပြဿနာပါနော် 🔤\n၁။ Pyidaungsu Unicode Font တပ်ပါ (အောက်မှာ ရှာပေးထားပါတယ်)\n၂။ Zawgyi နဲ့ ရေးထားတဲ့ စာက Unicode မှာ မမှန်နိုင်လို့ ပြောင်းဖတ်ရပါတယ်\n၃။ Keyboard ကို Unicode လက်ကွက် ထားပါ\nဆိုင်မှာ Font/Keyboard Setup လုပ်ပေးပါတယ် — Software Setup စတင်ဈေး 15,000 ကျပ်ပါနော်။',
+      'Myanmar text showing boxes (□□□) is a font problem 🔤\n1. Install Pyidaungsu Unicode font (below)\n2. Zawgyi text needs conversion for Unicode\n3. Use a Unicode keyboard layout\nWe offer font/keyboard setup from 15,000 Ks.',
+      apps, 'pyidaungsu myanmar font unicode keyboard');
+  if (has(q, ['bluetooth မရ', 'bluetooth မချိတ်', 'webcam မရ', 'camera မရ computer', 'hdmi မလာ', 'monitor မလာ']))
+    return troubleReply(lang,
+      'Bluetooth/Camera/HDMI မရရင် 🔌\n၁။ ကြိုး/ချိတ်ဆက်မှု သေချာလား စစ်ပါ၊ တခြား Port စမ်းပါ\n၂။ Driver Update လုပ်ကြည့်ပါ\n၃။ Windows Settings > Privacy မှာ Camera ခွင့်ပြုထားလား စစ်ပါ\nမရရင် ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
+      'Bluetooth/camera/HDMI problems 🔌\n1. Check cables/connections and try another port\n2. Update drivers\n3. Check camera permission in Windows Privacy settings\nBring it in if it persists.',
+      apps, null);
+  if (has(q, ['ပွင့်တာကြာ', 'boot ကြာ', 'startup ကြာ', 'ဖွင့်ရင် ကြာ', 'slow boot', 'slow startup']))
+    return troubleReply(lang,
+      'Computer ပွင့်တာ ကြာရင် 🐢\n၁။ Startup Program တွေ လျှော့ပါ (Task Manager > Startup)\n၂။ C: နေရာလွတ် စစ်ပါ\n၃။ HDD သုံးနေရင် SSD လဲတာ အထိရောက်ဆုံးပါ — ပွင့်ချိန် စက္ကန့်ပိုင်း ဖြစ်သွားပါမယ် (တပ်ဆင်ခ စတင်ဈေး 10,000 ကျပ်)\nဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
+      'Slow boot 🐢\n1. Reduce startup programs (Task Manager > Startup)\n2. Check free space on C:\n3. An SSD upgrade is the biggest fix — boot in seconds (fitting from 10,000 Ks)\nWe can check it for you.',
+      apps, null);
+  if (has(q, ['အချိန်မမှန်', 'date မမှန်', 'နာရီမမှန်', 'time wrong', 'cmos']))
+    return troubleReply(lang,
+      'အချိန်/Date မမှန်ရင် 🕘\n၁။ Settings မှာ Automatic Time ဖွင့်ပါ\n၂။ Internet ချိတ်ပြီး Sync လုပ်ကြည့်ပါ\n၃။ ပိတ်တိုင်း အချိန်ပျက်နေရင် CMOS Battery ကုန်နေနိုင်ပါတယ်\nဆိုင်မှာ စစ်ဆေးလဲပေးပါတယ်နော်။',
+      'Wrong date/time 🕘\n1. Enable automatic time in Settings\n2. Connect to internet and sync\n3. If it resets every shutdown, the CMOS battery may be flat\nWe can check and replace it.',
+      apps, null);
+  if (has(q, ['မီးလာပြီး မပွင့်', 'fan လည်ပြီး', 'screen မလာဘူး power', 'beep သံ', 'အသံမြည် computer']))
+    return troubleReply(lang,
+      'Power လာပြီး Screen မလာရင် ⚠️\n၁။ RAM ကို ဖြုတ်/ပြန်တပ် ကြည့်နိုင်ရင် စမ်းပါ (မရဲရင် မလုပ်ပါနဲ့နော်)\n၂။ Monitor ကြိုး/တခြား Monitor စမ်းပါ\n၃။ Beep သံ အရေအတွက်က ပြဿနာ ညွှန်ပြတတ်လို့ မှတ်ထားပါ\nMotherboard/RAM ပြဿနာ ဖြစ်နိုင်လို့ ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော် — Motherboard/Power ပြင် စတင်ဈေး 40,000 ကျပ်ပါ။',
+      'Power on but no display ⚠️\n1. Reseat RAM only if you are confident\n2. Test the monitor cable/another monitor\n3. Note any beep pattern — it indicates the fault\nIt may be motherboard/RAM — diagnosis at the shop, repair from 40,000 Ks.',
+      apps, null);
   return null;
 }
 
 var NeoTechAI = { CONFIG: CONFIG, answer: answer, routeAnswer: routeAnswer, searchApps: searchApps, closestApps: closestApps, expandRoman: expandRoman, CHIPS: CHIPS,
   parseImageRequest: parseImageRequest, translateImagePrompt: translateImagePrompt,
   pollinationsUrl: pollinationsUrl, checkImageLimit: checkImageLimit,
-  generateImage: generateImage, imageBlocked: imageBlocked, IMAGE_WORDS: IMAGE_WORDS };
+  generateImage: generateImage, imageBlocked: imageBlocked, IMAGE_WORDS: IMAGE_WORDS,
+  EMBEDDED_APPS: EMBEDDED_APPS, EMBEDDED_CATEGORIES: EMBEDDED_CATEGORIES,
+  catalogApps: catalogApps, catalogCategories: catalogCategories };
 if (typeof module !== 'undefined' && module.exports) module.exports = NeoTechAI;
 if (typeof window !== 'undefined') window.NeoTechAI = NeoTechAI;
 
@@ -1175,8 +1610,8 @@ function init() {
   }
   function localAnswer(text) {
     return answer(text, {
-      apps: (typeof APPS !== 'undefined' ? APPS : []),
-      categories: (typeof CATEGORIES !== 'undefined' ? CATEGORIES : []),
+      apps: catalogApps(),
+      categories: catalogCategories(),
       name: store.name,
       lastIntent: session.context.lastIntent,
       lastResults: session.context.lastResults
@@ -1210,8 +1645,8 @@ function init() {
     var history = session.messages.map(function (m) { return { role: m.role, content: m.text }; });
     var started = Date.now();
     routeAnswer(text, {
-      apps: (typeof APPS !== 'undefined' ? APPS : []),
-      categories: (typeof CATEGORIES !== 'undefined' ? CATEGORIES : []),
+      apps: catalogApps(),
+      categories: catalogCategories(),
       name: store.name, lastIntent: session.context.lastIntent,
       lastResults: session.context.lastResults, messages: history,
       lastImageSubject: session.context.lastImageSubject || '',
