@@ -1,5 +1,5 @@
 /* NeoTech Website Customer AI Agent v8 (website control) (local build, 20,000+ cases, full-page black Gemini-app-style chat at #/ai) — deep local brain + free image
-   generation (Cloudflare FLUX via worker /image, Pollinations fallback)
+   generation (Cloudflare FLUX via worker /image only — no watermarked fallback)
    + optional Gemini
    via Cloudflare Worker (CONFIG.endpoint). Local exact facts/prices/catalog
    always answer first; Gemini only handles general questions; local fallback
@@ -1824,9 +1824,11 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
 }
 
 /* ---------------- free image generation ----------------
-   Primary: Cloudflare Workers AI FLUX.1 schnell via worker POST /image
-   (free 10,000 neurons/day). Fallback: Pollinations classic (free, no key,
-   1 image/45s per IP, small logo). Per-visitor cap: CONFIG.imageDailyLimit. */
+   Cloudflare Workers AI FLUX.1 schnell via worker POST /image ONLY
+   (free 10,000 neurons/day). No third-party fallback: watermarked
+   generators must never appear in NeoTech AI images. On failure we
+   retry once, then reply honestly with a retry button.
+   Per-visitor cap: CONFIG.imageDailyLimit (counted on success only). */
 var IMAGE_WORDS = [
   ['ကွန်ပျူတာဆိုင်', 'modern computer shop interior, shelves with laptops and PCs, blue neon lighting'],
   ['ဂိမ်းကွန်ပျူတာ', 'gaming PC with RGB lighting and curved monitor'],
@@ -2015,10 +2017,6 @@ function parseImageRequest(input, ctx) {
   if (!subject || subject.length < 2) return { subject: '', prompt: '', needSubject: true };
   return { subject: subject, prompt: translateImagePrompt(subject) };
 }
-function pollinationsUrl(prompt, seed) {
-  return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) +
-    '?width=768&height=768&seed=' + (seed || 42);
-}
 function imageDayKey(now) {
   var d = myanmarNow({ now: now || Date.now() });
   return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
@@ -2050,13 +2048,24 @@ function imageAnswer(req, lang, seed) {
   var sd = seed || Math.floor(Math.random() * 1000000);
   return reply('image', imageReplyText(lang, req.subject), {
     image: { subject: req.subject, prompt: req.prompt, seed: sd,
-             src: pollinationsUrl(req.prompt, sd), source: 'pollinations' },
+             src: '', source: 'cloudflare' },
     imageRequest: req,
     chips: ['နောက်တစ်ပုံ', 'ပုံထုတ်ပေးပါ', 'POS ဈေးနှုန်း']
   });
 }
-/* Async: try worker /image (Cloudflare FLUX) first, Pollinations fallback.
-   Enforces the per-visitor daily cap via ctx.imageRecord (UI persists it). */
+/* Async: worker /image (Cloudflare FLUX) only. One automatic retry after a
+   short delay, then an honest error reply with a retry button — never a
+   watermarked third-party image. Daily cap counted on success only. */
+function imageErrorReply(req, lang, quota) {
+  var retryText = (req.subject ? req.subject + 'ပုံ ထုတ်ပေး' : 'ပုံထုတ်ပေးပါ');
+  var r = reply('image-error', pick(lang,
+    'ပုံထုတ်လို့ မရသေးဘူး၊ ခဏနေမှ ပြန်စမ်းပေးပါနော် 🙏 ပုံထုတ်စနစ် ခဏ အလုပ်များနေလို့ပါ။ အောက်က ခလုတ်နှိပ်ပြီး ပြန်စမ်းလို့ရပါတယ်နော်။',
+    'I could not generate the image just now 🙏 The image service is busy — please wait a moment and tap retry below.'),
+    { chips: [retryText, 'POS ဈေးနှုန်း'], retryText: retryText });
+  r.imageRecord = quota.record;
+  r.lastImageSubject = req.subject; r.lastImagePrompt = req.prompt;
+  return r;
+}
 function generateImage(input, ctx, fetchFn) {
   ctx = ctx || {};
   var lang = isMy(norm(input)) ? 'my' : 'en';
@@ -2072,34 +2081,41 @@ function generateImage(input, ctx, fetchFn) {
     r.imageRecord = quota.record;
     return Promise.resolve(r);
   }
-  var seed = Math.floor(Math.random() * 1000000);
-  var base = imageAnswer(req, lang, seed);
-  base.imageRecord = { date: quota.record.date, count: quota.record.count + 1 };
-  base.lastImageSubject = req.subject; base.lastImagePrompt = req.prompt;
   var endpoint = (ctx.endpoint !== undefined ? ctx.endpoint : CONFIG.endpoint) || '';
   var doFetch = fetchFn || (typeof fetch === 'function' ? fetch : null);
-  if (!endpoint || !doFetch) return Promise.resolve(base);
+  if (!endpoint || !doFetch) return Promise.resolve(imageErrorReply(req, lang, quota));
   var timeoutMs = ctx.imageTimeoutMs || CONFIG.imageTimeoutMs || 60000;
-  var ctrl = null, timer = null;
-  var opts = { method: 'POST', headers: { 'Content-Type': 'application/json' },
-               body: JSON.stringify({ prompt: req.prompt, size: 768, seed: seed }) };
-  if (typeof AbortController !== 'undefined') { ctrl = new AbortController(); opts.signal = ctrl.signal; }
-  var fetchPromise = Promise.resolve().then(function () { return doFetch(endpoint.replace(/\/$/, '') + '/image', opts); })
-    .then(function (res) { if (!res || !res.ok) throw new Error('bad response'); return res.json(); })
-    .then(function (data) {
-      if (data && data.image) {
-        base.image = { subject: req.subject, prompt: req.prompt, seed: seed,
-                       src: String(data.image), source: 'cloudflare' };
-        return base;
-      }
-      throw new Error('empty image');
+  var retryDelayMs = ctx.imageRetryDelayMs !== undefined ? ctx.imageRetryDelayMs : 2500;
+  function attempt() {
+    var seed = Math.floor(Math.random() * 1000000);
+    var ctrl = null, timer = null;
+    var opts = { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                 body: JSON.stringify({ prompt: req.prompt, size: 768, seed: seed }) };
+    if (typeof AbortController !== 'undefined') { ctrl = new AbortController(); opts.signal = ctrl.signal; }
+    var fetchPromise = Promise.resolve().then(function () { return doFetch(endpoint.replace(/\/$/, '') + '/image', opts); })
+      .then(function (res) { if (!res || !res.ok) throw new Error('bad response'); return res.json(); })
+      .then(function (data) {
+        if (data && data.image && String(data.image).indexOf('data:image/') === 0) {
+          var base = imageAnswer(req, lang, seed);
+          base.image = { subject: req.subject, prompt: req.prompt, seed: seed,
+                         src: String(data.image), source: 'cloudflare' };
+          base.imageRecord = { date: quota.record.date, count: quota.record.count + 1 };
+          base.lastImageSubject = req.subject; base.lastImagePrompt = req.prompt;
+          return base;
+        }
+        throw new Error('empty image');
+      });
+    var timeoutPromise = new Promise(function (_, reject) {
+      timer = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) {} reject(new Error('timeout')); }, timeoutMs);
     });
-  var timeoutPromise = new Promise(function (_, reject) {
-    timer = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) {} reject(new Error('timeout')); }, timeoutMs);
-  });
-  return Promise.race([fetchPromise, timeoutPromise])
-    .then(function (r) { clearTimeout(timer); return r; })
-    .catch(function () { clearTimeout(timer); return base; }); // Pollinations fallback
+    return Promise.race([fetchPromise, timeoutPromise])
+      .then(function (r) { clearTimeout(timer); return r; },
+            function (e) { clearTimeout(timer); throw e; });
+  }
+  return attempt().catch(function () {
+    return new Promise(function (resolve) { setTimeout(resolve, retryDelayMs); })
+      .then(attempt);
+  }).catch(function () { return imageErrorReply(req, lang, quota); });
 }
 
 /* Hybrid router: local exact facts first, Gemini (via worker) for general
@@ -2342,9 +2358,62 @@ function isAiRoute(hash) {
   return h === '#/ai' || h.indexOf('#/ai/') === 0 || h.indexOf('#/ai?') === 0;
 }
 
+
+/* ---- optional login + auto-train (pure, testable) ----
+   Guest use is NEVER gated. Training collection is anonymized:
+   personal data is stripped before anything is stored/sent, and
+   POS private data is never collected. */
+function stripPii(text) {
+  var t = String(text == null ? '' : text);
+  t = t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]');
+  t = t.replace(/https?:\/\/[^\s]*[?&](token|key|auth|password|secret)=[^\s&]*/gi, '[link]');
+  t = t.replace(/\b(password|passwd|pwd|api[_ -]?key|secret|token|activation key|license key)\b\s*[:=]?\s*\S+/gi, '$1 [hidden]');
+  t = t.replace(/(စကားဝှက်|password)\s*[:=]?\s*\S+/gi, 'စကားဝှက် [hidden]');
+  t = t.replace(/\b\d{1,2}\/[A-Za-z]{3,}\(?(N|NAING|E|P|T|Y)\)?\d{6}\b/g, '[nrc]');
+  t = t.replace(/(?:\+?95|0)9[\d\s-]{7,11}\d/g, '[phone]');
+  t = t.replace(/\+?\d[\d\s-]{8,}\d/g, '[number]');
+  t = t.replace(/(ကျွန်တော့်နာမည်|ကျွန်မနာမည်|နာမည်က|my name is|i am|i'm)\s+[^\s,။.!?]+/gi, '$1 [name]');
+  t = t.replace(/\b[A-Za-z0-9_-]{24,}\b/g, '[code]');
+  return t.replace(/\s+/g, ' ').trim();
+}
+var TRAIN_PRIVATE_WORDS = ['pos sales','အရောင်းစာရင်း','customer list','customer စာရင်း',
+  'accounting','စာရင်းချုပ်','stock cost','အရင်းဈေး','employee','ဝန်ထမ်းစာရင်း','salary','လစာ'];
+function trainingRecord(question, answerText, intent, ts) {
+  var q = stripPii(question).slice(0, 1000);
+  var a = stripPii(answerText).slice(0, 2000);
+  if (q.length < 3 || !a) return null;
+  var low = (q + ' ' + a).toLowerCase();
+  for (var i = 0; i < TRAIN_PRIVATE_WORDS.length; i++)
+    if (low.indexOf(TRAIN_PRIVATE_WORDS[i]) !== -1) return null;
+  if (/\[hidden\]/.test(q)) return null; /* credential-bearing question: never store */
+  return { question: q, answer: a, intent: String(intent || '').slice(0, 60),
+    lang: isMy(q) ? 'my' : 'en', source: 'website-ai', processed: false,
+    createdAt: new Date(ts || Date.now()).toISOString() };
+}
+function trainToggleState(stored) {
+  if (stored === '0' || stored === 'off' || stored === false) return false;
+  return true; /* default ON, anonymized only, visible notice + easy off */
+}
+function authUiState(user) {
+  if (!user) return { loggedIn: false, label: 'Guest', photo: '' };
+  return { loggedIn: true,
+    label: String(user.displayName || user.email || 'Customer').slice(0, 60),
+    photo: String(user.photoURL || '') };
+}
+function toFsFields(obj) {
+  var fields = {};
+  Object.keys(obj || {}).forEach(function (k) {
+    var v = obj[k];
+    if (typeof v === 'boolean') fields[k] = { booleanValue: v };
+    else if (typeof v === 'number') fields[k] = { integerValue: String(Math.round(v)) };
+    else fields[k] = { stringValue: String(v == null ? '' : v) };
+  });
+  return fields;
+}
+
 var NeoTechAI = { CONFIG: CONFIG, answer: answer, routeAnswer: routeAnswer, searchApps: searchApps, closestApps: closestApps, expandRoman: expandRoman, CHIPS: CHIPS,
   parseImageRequest: parseImageRequest, translateImagePrompt: translateImagePrompt,
-  pollinationsUrl: pollinationsUrl, checkImageLimit: checkImageLimit,
+  checkImageLimit: checkImageLimit,
   generateImage: generateImage, imageBlocked: imageBlocked, IMAGE_WORDS: IMAGE_WORDS,
   EMBEDDED_APPS: EMBEDDED_APPS, EMBEDDED_CATEGORIES: EMBEDDED_CATEGORIES,
   catalogApps: catalogApps, catalogCategories: catalogCategories, renderMarkdown: renderMarkdown, isAiRoute: isAiRoute,
@@ -2352,7 +2421,9 @@ var NeoTechAI = { CONFIG: CONFIG, answer: answer, routeAnswer: routeAnswer, sear
   searchProducts: searchProducts, detectMemory: detectMemory, parseBudgetKs: parseBudgetKs,
   lastUserText: lastUserText, validateAttach: validateAttach,
   voiceLangFor: voiceLangFor, ttsText: ttsText, EMBEDDED_VIDEOS: EMBEDDED_VIDEOS,
-  searchVideos: searchVideos, isDownloadCommand: isDownloadCommand, appDownloadUrl: appDownloadUrl };
+  searchVideos: searchVideos, isDownloadCommand: isDownloadCommand, appDownloadUrl: appDownloadUrl,
+  stripPii: stripPii, trainingRecord: trainingRecord, trainToggleState: trainToggleState,
+  authUiState: authUiState, toFsFields: toFsFields };
 if (typeof module !== 'undefined' && module.exports) module.exports = NeoTechAI;
 if (typeof window !== 'undefined') window.NeoTechAI = NeoTechAI;
 
@@ -2361,7 +2432,7 @@ if (typeof document === 'undefined' || typeof window === 'undefined') return;
 
 var FONT = '"Manrope","Noto Sans Myanmar","Pyidaungsu","Myanmar Text","Noto Sans Myanmar UI",system-ui,sans-serif';
 var SUGGESTIONS = [
-  { icon: '✨', label: 'POS ဈေးနှုန်း မေးရန်', send: 'POS ဈေးနှုန်း' },
+  { icon: '🛒', label: 'POS ဈေးနှုန်း မေးရန်', send: 'POS ဈေးနှုန်း' },
   { icon: '🖥️', label: 'Software ရှာရန်', send: 'Software ရှာရန်' },
   { icon: '🔧', label: 'Computer ပြဿနာ ဖြေရှင်းရန်', send: 'Computer ပြင်ရန်' },
   { icon: '🎨', label: 'ပုံထုတ်ရန်', send: 'ပုံထုတ်ရန်' },
@@ -2374,6 +2445,9 @@ var CSS = [
 '.ntai-fab:hover{filter:brightness(1.12)}',
 '.ntai-fab.nt-hide{display:none}',
 '.ntai-logo{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:19px;font-weight:900;font-style:italic;color:#fff;background:radial-gradient(circle at 32% 28%,#7dd3fc,#1d6fe0 55%,#082a5c);box-shadow:inset 0 1px 2px rgba(255,255,255,.7),0 4px 12px rgba(0,20,60,.5)}',
+'.ntai-logo-img{width:36px;height:30px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 8px rgba(0,20,60,.55))}',
+'.ntai-logo-img.sm{width:26px;height:22px;vertical-align:-5px;margin-right:6px}',
+'.ntai-logo-img.lg{width:76px;height:64px;display:block;margin-bottom:14px}',
 '.ntai-navlink{color:#7dd3fc!important}',
 /* user 2026-12-24: hide floating TikTok/Facebook/Telegram promo circles + popup cards site-wide (in-page .pos-promo sections untouched) */
 '.promo-dock,.promo-card{display:none!important;visibility:hidden!important;pointer-events:none!important}',
@@ -2447,7 +2521,7 @@ var CSS = [
 '.ntai-card:hover{border-color:#7dd3fc;background:rgba(16,44,96,.92)}',
 '.ntai-card b{color:#8ab4f8}.ntai-card span{display:block;font-size:14px;line-height:1.65;color:#d6d6d6}.ntai-card em{font-style:normal;font-size:12px;color:#c3d4f5}',
 '.ntai-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}',
-'.ntai-btns a{text-decoration:none;color:#fff;font-weight:600;font-size:14.5px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;background:#2f7bff;border:0}',
+'.ntai-btns a,.ntai-btns button{text-decoration:none;color:#fff;font-weight:600;font-size:14.5px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;background:#2f7bff;border:0;cursor:pointer;font-family:inherit}',
 '.ntai-imgwrap{margin-top:12px}',
 '.ntai-img{width:100%;max-width:460px;border-radius:18px;border:0;display:block;background:#161616;min-height:140px}',
 '.ntai-imgnote{font-size:12.5px;color:#c3d4f5;margin-top:6px}',
@@ -2487,6 +2561,15 @@ var CSS = [
 '.ntai-msgactions{display:flex;gap:6px;margin-top:6px}',
 '.ntai-msgactions button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#dbeafe;border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;min-height:32px}',
 '.ntai-msgactions button:hover{background:rgba(255,255,255,.18)}',
+'.ntai-account{margin:6px 2px;padding:12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(147,197,253,.25);font-size:14px;line-height:1.55;color:#dbeafe}',
+'.ntai-account .who{display:flex;align-items:center;gap:9px;font-weight:700;color:#fff}',
+'.ntai-account .who img{width:34px;height:34px;border-radius:50%;object-fit:cover}',
+'.ntai-account button{margin-top:9px;width:100%;min-height:44px;border:0;border-radius:999px;cursor:pointer;font:700 14.5px/1.4 ' + FONT + ';background:#fff;color:#123}',
+'.ntai-account button.ghost{background:rgba(255,255,255,.12);color:#fff}',
+'.ntai-account .note{font-size:12.5px;color:#a9c2ec;margin-top:7px}',
+'.ntai-train{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;color:#f2f2f2;font-size:14.5px;line-height:1.55;cursor:pointer}',
+'.ntai-train input{width:20px;height:20px;margin-top:3px;flex:none}',
+'.ntai-privacy{padding:0 12px 10px;font-size:12.5px;line-height:1.6;color:#a9c2ec}',
 '@media (max-width:860px){',
 '.ntai-side{position:fixed;top:var(--ntai-top,0px);bottom:0;left:0;z-index:60;width:min(340px,92vw);transform:translateX(-105%);transition:transform .22s ease;background:rgba(2,8,26,.94)}',
 '.ntai-page.sidehide .ntai-side{display:flex}',
@@ -2516,6 +2599,7 @@ function loadStore() {
 }
 function saveStore(store) {
   try { window.localStorage.setItem(CONFIG.storageKey, JSON.stringify(store)); } catch (e) {}
+  try { if (window.__ntaiOnSave) window.__ntaiOnSave(); } catch (e) {}
 }
 function newSession(store) {
   var s = { id: 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1e4),
@@ -2540,21 +2624,25 @@ function init() {
   var fab = document.createElement('button');
   fab.className = 'ntai-fab'; fab.type = 'button';
   fab.setAttribute('aria-label', 'NeoTech AI Agent ဖွင့်ရန်');
-  fab.innerHTML = '<span class="ntai-logo" aria-hidden="true">N</span><span>NeoTech AI</span>';
+  fab.innerHTML = '<img class="ntai-logo-img" src="favicon.png" alt="" aria-hidden="true" onerror="this.style.display=\'none\'"><span>NeoTech AI</span>';
 
   var page = document.createElement('section');
   page.className = 'ntai-page'; page.setAttribute('aria-label', 'NeoTech AI Agent chat page');
   page.innerHTML =
     '<div class="ntai-backdrop" data-act="drawer-close"></div>' +
     '<aside class="ntai-side" aria-label="NeoTech AI menu">' +
-      '<div class="ntai-side-brand"><b>NeoTech AI</b>' +
+      '<div class="ntai-side-brand"><img class="ntai-logo-img sm" src="favicon.png" alt="" aria-hidden="true" onerror="this.style.display=\'none\'"><b>NeoTech AI</b>' +
       '<button type="button" class="ntai-iconbtn" data-act="search" aria-label="Search chats">🔍</button>' +
       '<button type="button" class="ntai-iconbtn" data-act="drawer-close" aria-label="Close menu">✕</button></div>' +
       '<input class="ntai-search" type="search" placeholder="Chat ရှာရန်…" aria-label="Search chats" hidden>' +
       '<button type="button" class="ntai-item" data-act="images"><span class="ic">🖼️</span>ပုံများ</button>' +
       '<button type="button" class="ntai-item" data-act="new"><span class="ic">＋</span>စကားအသစ်</button>' +
+      '<div class="ntai-account" aria-label="Account"></div>' +
       '<button type="button" class="ntai-item" data-act="settings"><span class="ic">⚙️</span>ဆက်တင်</button>' +
       '<div class="ntai-settings">' +
+        '<label class="ntai-train"><input type="checkbox" data-act="train-toggle" checked>' +
+        '<span>AI သင်ယူမှုအတွက် မေးခွန်းများ အသုံးပြုခွင့်</span></label>' +
+        '<div class="ntai-privacy">ဖွင့်ထားရင် မေးခွန်းနဲ့ အဖြေကို နာမည်/ဖုန်း/Email ဖယ်ပြီး NeoTech AI ပိုကောင်းလာအောင် သင်ယူဖို့ပဲ သုံးပါမယ်။ ကိုယ်ရေးအချက်အလက် မသိမ်းပါ။ မလိုချင်ရင် ပိတ်ထားလို့ရပါတယ်။ <span data-act="train-status"></span></div>' +
         '<button type="button" data-act="clear-name">👤 နာမည်မှတ်ထားတာ ဖျက်ရန်</button>' +
         '<button type="button" data-act="clear-all">🗑 Chat အားလုံး ဖျက်ရန်</button>' +
       '</div>' +
@@ -2566,7 +2654,7 @@ function init() {
     '<div class="ntai-main">' +
       '<div class="ntai-topbar">' +
         '<button type="button" class="ntai-iconbtn" data-act="drawer" aria-label="Menu">☰</button>' +
-        '<b>NeoTech AI</b>' +
+        '<img class="ntai-logo-img sm" src="favicon.png" alt="" aria-hidden="true" onerror="this.style.display=\'none\'"><b>NeoTech AI</b>' +
         '<button type="button" class="ntai-iconbtn" data-act="new" aria-label="New chat">✎</button>' +
       '</div>' +
       '<div class="ntai-scroll"><div class="ntai-col" role="log" aria-live="polite"></div></div>' +
@@ -2603,7 +2691,7 @@ function init() {
     if (!nav || nav.querySelector('.ntai-navlink')) return;
     var a = document.createElement('a');
     a.href = '#/ai'; a.className = 'ntai-navlink'; a.setAttribute('data-route', 'ai');
-    a.textContent = '✨ NeoTech AI';
+    a.innerHTML = '<img class="ntai-logo-img sm" src="favicon.png" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">NeoTech AI';
     var anchor = nav.querySelector('.auth-menu-row');
     if (anchor) nav.insertBefore(a, anchor); else nav.appendChild(a);
     syncNav();
@@ -2644,10 +2732,13 @@ function init() {
       html += '<div class="ntai-imgwrap"><img class="ntai-img" alt="' + esc(m.image.subject || 'NeoTech AI image') +
         '" loading="lazy" src="' + esc(m.image.src) + '">' +
         '<div class="ntai-btns"><a href="' + esc(m.image.src) + '" download="neotech-ai-image.jpg" target="_blank" rel="noopener">⬇️ Download</a></div>' +
-        (m.image.source === 'pollinations' ? '<div class="ntai-imgnote">အခမဲ့ ပုံထုတ်စနစ်ဖြင့် ထုတ်ထားပါသည် · ပုံတစ်ပုံပြီး နောက်တစ်ပုံ ၄၅ စက္ကန့်ခန့် စောင့်ရနိုင်ပါသည်</div>' : '') +
         '</div>';
     } else if (m.image && m.image.subject) {
       html += '<div class="ntai-imgnote">🎨 ' + esc(m.image.subject) + ' (ပုံကြီးလို့ History မှာ မသိမ်းထားပါ)</div>';
+    }
+    if (m.retryText) {
+      html += '<div class="ntai-btns"><button type="button" class="ntai-retrybtn" data-retry="' +
+        esc(m.retryText) + '">↻ ပြန်စမ်းရန်</button></div>';
     }
     if (m.buttons && m.buttons.length) {
       html += '<div class="ntai-btns">' + m.buttons.map(function (b) {
@@ -2683,6 +2774,8 @@ function init() {
         if (last) send(last);
       });
       acts.appendChild(cp); acts.appendChild(rg);
+      var retryBtn = wrap.querySelector('.ntai-retrybtn');
+      if (retryBtn) retryBtn.addEventListener('click', function () { send(retryBtn.getAttribute('data-retry')); });
       wrap.querySelector('.ntai-msg').appendChild(acts);
       if (m.stream && m.text && m.text.length > 40) {
         var bodyEl = wrap.querySelector('.ntai-msg');
@@ -2713,7 +2806,7 @@ function init() {
   function renderWelcome() {
     var w = document.createElement('div');
     w.className = 'ntai-welcome';
-    w.innerHTML = '<h1>မင်္ဂလာပါ' + (store.name ? ' ' + esc(store.name) : '') +
+    w.innerHTML = '<img class="ntai-logo-img lg" src="favicon.png" alt="" aria-hidden="true" onerror="this.style.display=\'none\'"><h1>မင်္ဂလာပါ' + (store.name ? ' ' + esc(store.name) : '') +
       '၊<br>ဘာကူညီပေးရမလဲ?</h1>' +
       '<p>NeoTech AI ပါနော် — ကြိုက်တာ မေးလို့ရပါတယ်။</p>' +
       '<div class="ntai-suggest"></div>';
@@ -2896,7 +2989,7 @@ function init() {
     if (r.lastImageSubject) session.context.lastImageSubject = r.lastImageSubject;
     if (r.lastImagePrompt) session.context.lastImagePrompt = r.lastImagePrompt;
     if (r.imageRecord) { try { window.localStorage.setItem(CONFIG.imageStorageKey, JSON.stringify(r.imageRecord)); } catch (e) {} }
-    pushMsg({ role: 'bot', text: r.text, cards: r.cards || [], buttons: r.buttons || [], chips: r.chips || [], image: r.image || null, stream: true });
+    pushMsg({ role: 'bot', text: r.text, cards: r.cards || [], buttons: r.buttons || [], chips: r.chips || [], image: r.image || null, retryText: r.retryText || '', stream: true });
     speakReply(r.text, viaVoice);
     renderChips(r.chips && r.chips.length ? r.chips : CHIPS);
     if (r.actions && r.actions.length) executeActions(r.actions);
@@ -2920,7 +3013,7 @@ function init() {
         ? 'ပုံထုတ်နေပါတယ်… ခဏစောင့်ပါနော် 🎨' : 'NeoTech AI ရိုက်နေပါတယ်…') +
       '</span><span class="ntai-dots"><i></i><i></i><i></i></span>';
     colEl.appendChild(typing); scrollBottom();
-    function done(r) { typing.remove(); applyReply(r, viaVoice); }
+    function done(r) { typing.remove(); applyReply(r, viaVoice); collectTraining(text, r); }
     var history = session.messages.map(function (m) { return { role: m.role, content: m.text }; });
     if (attach && attach.kind === 'text' && history.length)
       history[history.length - 1].content += '\n\n[Attached file: ' + attach.name + ']\n' + attach.text.slice(0, 8000);
@@ -3166,6 +3259,198 @@ function init() {
     if (page.classList.contains('open'))
       page.style.setProperty('--ntai-top', headerOffset() + 'px');
   });
+
+  /* ---- optional Google login (guest always works) + chat sync + auto-train ---- */
+  var FS_BASE = 'https://firestore.googleapis.com/v1/projects/neotech-computer/databases/(default)/documents';
+  var TRAIN_QUEUE_KEY = 'neotech-ai-training-queue-v1';
+  var TRAIN_TOGGLE_KEY = 'neotech-ai-training-consent-v1';
+  var aiUser = null, syncStatus = '', syncTimer = null, authInitDone = false;
+  function trainEnabled() {
+    try { return trainToggleState(window.localStorage.getItem(TRAIN_TOGGLE_KEY)); }
+    catch (e) { return true; }
+  }
+  function trainQueue() {
+    try { var q = JSON.parse(window.localStorage.getItem(TRAIN_QUEUE_KEY) || '[]');
+      return Array.isArray(q) ? q : []; } catch (e) { return []; }
+  }
+  function setTrainQueue(q) {
+    try { window.localStorage.setItem(TRAIN_QUEUE_KEY, JSON.stringify(q.slice(-200))); } catch (e) {}
+    var el = page.querySelector('[data-act="train-status"]');
+    if (el) el.textContent = q.length
+      ? '(ပို့ရန်ကျန် ' + q.length + ' ခု — ဒီစက်ထဲမှာ သိမ်းထားပါတယ်)' : '';
+  }
+  function postTraining(rec) {
+    return fetch(FS_BASE + '/ai_training', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: toFsFields(rec) }) })
+      .then(function (r) { if (!r.ok) throw new Error('fs_' + r.status); });
+  }
+  function flushTrainingQueue() {
+    var q = trainQueue(); if (!q.length) { setTrainQueue(q); return; }
+    postTraining(q[0]).then(function () {
+      setTrainQueue(trainQueue().slice(1)); flushTrainingQueue();
+    }).catch(function () { setTrainQueue(q); /* rules may block: stay queued, honest status */ });
+  }
+  function collectTraining(question, r) {
+    try {
+      if (!trainEnabled() || !r || !r.text) return;
+      var rec = trainingRecord(question, r.text, r.intent || '');
+      if (!rec) return;
+      postTraining(rec).catch(function () {
+        var q = trainQueue(); q.push(rec); setTrainQueue(q);
+      });
+    } catch (e) {}
+  }
+  var trainToggle = page.querySelector('[data-act="train-toggle"]');
+  if (trainToggle) {
+    trainToggle.checked = trainEnabled();
+    trainToggle.addEventListener('change', function () {
+      try { window.localStorage.setItem(TRAIN_TOGGLE_KEY, trainToggle.checked ? '1' : '0'); } catch (e) {}
+      if (!trainToggle.checked) setTrainQueue([]);
+    });
+  }
+  setTrainQueue(trainQueue());
+
+  function renderAccount() {
+    var box = page.querySelector('.ntai-account'); if (!box) return;
+    var st = authUiState(aiUser);
+    if (!st.loggedIn) {
+      box.innerHTML = '<div class="who">👤 Guest အနေနဲ့ သုံးနေပါတယ်</div>' +
+        '<button type="button" data-act="ai-login">Google နဲ့ Login ဝင်ရန်</button>' +
+        '<div class="note">Login မဝင်ဘဲလည်း အကုန်သုံးလို့ရပါတယ်။ ဝင်ထားရင် Chat မှတ်တမ်း စက်အမျိုးမျိုးမှာ တူညီနေမယ်။</div>';
+      box.querySelector('[data-act="ai-login"]').addEventListener('click', startAiLogin);
+    } else {
+      box.innerHTML = '<div class="who">' + (st.photo
+          ? '<img alt="" src="' + esc(st.photo) + '">' : '👤') +
+        '<span>' + esc(st.label) + '</span></div>' +
+        '<div class="note">' + esc(syncStatus || 'Login ဝင်ပြီးပါပြီ ✅') + '</div>' +
+        '<button type="button" class="ghost" data-act="ai-logout">Logout ထွက်ရန်</button>';
+      box.querySelector('[data-act="ai-logout"]').addEventListener('click', function () {
+        ensureAiAuth().then(function (auth) { return auth.signOut(); }).catch(function () {});
+      });
+    }
+  }
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      var el = document.createElement('script'); el.src = src; el.async = true;
+      el.onload = resolve; el.onerror = reject; document.head.appendChild(el);
+    });
+  }
+  var aiAuthPromise = null;
+  function ensureAiAuth() {
+    if (window.NeoTechAuth && window.NeoTechAuth.ensure) return window.NeoTechAuth.ensure();
+    if (aiAuthPromise) return aiAuthPromise;
+    var base = 'assets/' + 'firebase' + '/';
+    var cdn = 'https://www.gstatic.com/firebasejs/10.14.1/';
+    function loadSdk(name) {
+      return loadScriptOnce(base + name).catch(function () { return loadScriptOnce(cdn + name); });
+    }
+    aiAuthPromise = loadSdk('firebase-app-compat.js')
+      .then(function () { return loadSdk('firebase-auth-compat.js'); })
+      .then(function () {
+        if (!window.firebase) throw new Error('firebase-unavailable');
+        if (!firebase.apps.length) firebase.initializeApp({
+apiKey: "AIzaSyB5xm2HpRNo_zW-z1t_phfgr2sMrH_sbws",
+authDomain: "neotech-computer.firebaseapp.com",
+projectId: "neotech-computer",
+storageBucket: "neotech-computer.firebasestorage.app",
+messagingSenderId: "784833121225",
+appId: "1:784833121225:web:7052c0cefc67d09bf1b618"
+});
+        var auth = firebase.auth();
+        auth.onAuthStateChanged(function (u) { onAiUser(u || null); });
+        return auth;
+      });
+    return aiAuthPromise;
+  }
+  function startAiLogin() {
+    syncStatus = 'Login ဝင်နေပါတယ်…'; renderAccount();
+    var p = (window.NeoTechAuth && window.NeoTechAuth.login)
+      ? Promise.resolve(window.NeoTechAuth.login())
+      : ensureAiAuth().then(function (auth) {
+          var provider = new firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          return auth.signInWithPopup(provider);
+        });
+    Promise.resolve(p).catch(function () {
+      syncStatus = 'Login မရသေးပါဘူး — Guest အနေနဲ့ ဆက်သုံးလို့ရပါတယ်။';
+      if (!aiUser) renderAccount();
+    });
+  }
+  function idToken() {
+    return aiUser && aiUser.getIdToken ? aiUser.getIdToken() : Promise.reject(new Error('no-user'));
+  }
+  function fsFetch(path, opts) {
+    return idToken().then(function (tok) {
+      opts = opts || {}; opts.headers = Object.assign(
+        { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, opts.headers || {});
+      return fetch(FS_BASE + path, opts);
+    }).then(function (r) { if (!r.ok) throw new Error('fs_' + r.status); return r.json(); });
+  }
+  function pushSync() {
+    if (!aiUser) return;
+    syncStatus = 'Chat မှတ်တမ်း သိမ်းနေပါတယ်…'; renderAccount();
+    var jobs = store.sessions.slice(0, 30).map(function (sess) {
+      var clean = JSON.parse(JSON.stringify(sess));
+      (clean.messages || []).forEach(function (mm) {
+        if (mm.image && mm.image.src && mm.image.src.length > 50000) mm.image = { subject: mm.image.subject || '', src: '' };
+      });
+      return fsFetch('/users/' + encodeURIComponent(aiUser.uid) + '/aiChats/' +
+        encodeURIComponent(sess.id), { method: 'PATCH',
+        body: JSON.stringify({ fields: toFsFields({
+          data: JSON.stringify(clean).slice(0, 800000),
+          updated: sess.updated || Date.now() }) }) });
+    });
+    Promise.all(jobs).then(function () {
+      syncStatus = 'Chat မှတ်တမ်း သိမ်းပြီးပါပြီ ✅'; renderAccount();
+    }).catch(function () {
+      syncStatus = 'ဒီစက်ထဲမှာပဲ သိမ်းထားပါတယ် (အွန်လိုင်း သိမ်းမရသေးပါ)။';
+      renderAccount();
+    });
+  }
+  function pullSync() {
+    if (!aiUser) return;
+    fsFetch('/users/' + encodeURIComponent(aiUser.uid) + '/aiChats?pageSize=30')
+      .then(function (data) {
+        var docs = (data && data.documents) || [], changed = false;
+        docs.forEach(function (d) {
+          try {
+            var remote = JSON.parse(d.fields.data.stringValue);
+            var local = null;
+            store.sessions.forEach(function (x) { if (x.id === remote.id) local = x; });
+            if (!local) { store.sessions.push(remote); changed = true; }
+            else if ((remote.updated || 0) > (local.updated || 0)) {
+              store.sessions[store.sessions.indexOf(local)] = remote; changed = true;
+              if (session.id === remote.id) session = remote;
+            }
+          } catch (e) {}
+        });
+        if (changed) { saveStore(store); renderSession(); }
+        pushSync();
+      }).catch(function () {
+        syncStatus = 'ဒီစက်ထဲမှာပဲ သိမ်းထားပါတယ် (အွန်လိုင်း သိမ်းမရသေးပါ)။';
+        renderAccount();
+      });
+  }
+  window.__ntaiOnSave = function () {
+    if (!aiUser) return;
+    clearTimeout(syncTimer); syncTimer = setTimeout(pushSync, 2500);
+  };
+  function onAiUser(u) {
+    var was = !!aiUser; aiUser = u || null;
+    if (aiUser && !was) { syncStatus = 'Login ဝင်ပြီးပါပြီ ✅'; renderAccount(); pullSync(); flushTrainingQueue(); }
+    else renderAccount();
+  }
+  renderAccount();
+  if (window.NeoTechAuth && window.NeoTechAuth.onChange) {
+    window.NeoTechAuth.onChange(onAiUser);
+    if (window.NeoTechAuth.user) onAiUser(window.NeoTechAuth.user());
+    /* restore existing site session quietly; guest use never waits for this */
+    if (window.NeoTechAuth.ensure) window.NeoTechAuth.ensure().catch(function () {});
+  } else {
+    ensureAiAuth().catch(function () { /* offline/SDK blocked: guest chat still works */ });
+  }
+  flushTrainingQueue();
   syncRoute();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
