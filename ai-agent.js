@@ -2132,6 +2132,25 @@ var OFFLINE_MODEL = OFFLINE_MODELS[1]; // E4B primary (user choice 2026-12-24)
 function recommendOfflineModel(ramMB) {
   return (ramMB && ramMB >= 7600) ? 'e4b' : 'e2b';
 }
+/* Instant-ready plan (user 2026-12-24: "တန်းသုံးလို့ရအောင်"): on first
+   launch the app auto-downloads the model — no Settings trip. Wi-Fi (or
+   user already agreed to mobile data) starts immediately; mobile data
+   asks with ONE tap (never silently burn 3.7 GB); paused-by-user stays
+   paused until resume; chat stays usable online the whole time. */
+function autoOfflinePlan(st, modelId, prefs) {
+  if (!st || !st.models) return 'no-bridge';
+  prefs = prefs || {};
+  var cur = st.models[modelId] || {};
+  if (cur.downloaded) return 'ready';
+  if (st.downloading) return 'downloading';
+  var model = OFFLINE_MODELS.filter(function (x) { return x.id === modelId; })[0] || OFFLINE_MODEL;
+  var needMB = Math.round(model.sizeGB * 1024) + 300;
+  if (st.freeMB && st.freeMB < needMB) return 'no-storage';
+  if (prefs.auto === false) return 'paused';
+  if (st.online === false) return 'no-internet';
+  if (st.wifi || prefs.dataOk) return 'autodownload';
+  return 'ask-data';
+}
 function offlineSystemPrompt() {
   return 'You are NeoTech AI, the assistant of NeoTech Computer, Pyinmana, Nay Pyi Taw, Myanmar. ' +
     'Open daily 9 AM-7 PM. Phone 09692887691. Telegram @kohtike1367. Website https://neotechmm.github.io/ . ' +
@@ -2663,7 +2682,8 @@ var NeoTechAI = { CONFIG: CONFIG, answer: answer, routeAnswer: routeAnswer, sear
   clarifyReply: clarifyReply, suggestionsForHour: suggestionsForHour,
   exportChatText: exportChatText, pruneStore: pruneStore, remoteErrorText: remoteErrorText,
   OFFLINE_MODEL: OFFLINE_MODEL, OFFLINE_MODELS: OFFLINE_MODELS,
-  recommendOfflineModel: recommendOfflineModel, offlineSystemPrompt: offlineSystemPrompt,
+  recommendOfflineModel: recommendOfflineModel, autoOfflinePlan: autoOfflinePlan,
+  offlineSystemPrompt: offlineSystemPrompt,
   buildOfflinePrompt: buildOfflinePrompt, shouldUseOffline: shouldUseOffline };
 if (typeof module !== 'undefined' && module.exports) module.exports = NeoTechAI;
 if (typeof window !== 'undefined') window.NeoTechAI = NeoTechAI;
@@ -2809,6 +2829,13 @@ var CSS = [
 '.ntai-train{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;color:#f2f2f2;font-size:14.5px;line-height:1.55;cursor:pointer}',
 '.ntai-train input{width:20px;height:20px;margin-top:3px;flex:none}',
 '.ntai-privacy{padding:0 12px 10px;font-size:12.5px;line-height:1.6;color:#a9c2ec}',
+'.ntai-modelbanner{display:none;margin:10px 14px 0;padding:12px 14px;border-radius:16px;background:rgba(10,35,80,.88);border:1px solid rgba(125,211,252,.55);color:#eaf3ff;font-size:14.5px;line-height:1.6}',
+'.ntai-modelbanner.show{display:block}',
+'.ntai-modelbanner .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}',
+'.ntai-modelbanner button{min-height:44px;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;font:700 14px/1.35 '+FONT+';background:#2f7bff;color:#fff}',
+'.ntai-modelbanner button.ghost{background:rgba(255,255,255,.14);color:#dbeafe}',
+'.ntai-modelbar{height:9px;border-radius:99px;background:#1e293b;margin-top:9px;overflow:hidden}',
+'.ntai-modelbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#2563eb);transition:width .4s}',
 '.ntai-offlinebar{height:8px;border-radius:99px;background:#1e293b;margin:2px 12px 10px;overflow:hidden}',
 '.ntai-offlinebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#2563eb);transition:width .4s}',
 '@media (max-width:860px){',
@@ -2940,6 +2967,14 @@ function init() {
         '<button type="button" class="ntai-iconbtn" data-act="new" aria-label="New chat">✎</button>' +
       '</div>' +
       '<div class="ntai-offline" role="status">📶 Internet မရှိသေးပါ — NeoTech အချက်အလက်တွေ Offline မေးလို့ရပါတယ်</div>' +
+      '<div class="ntai-modelbanner" role="status" aria-live="polite">' +
+        '<div data-act="modelbanner-text"></div>' +
+        '<div class="ntai-modelbar" hidden><i></i></div>' +
+        '<div class="row">' +
+          '<button type="button" data-act="modelbanner-go" hidden>▶ ဆက်ဒေါင်းရန်</button>' +
+          '<button type="button" class="ghost" data-act="modelbanner-pause" hidden>⏸ ရပ်ထားရန်</button>' +
+        '</div>' +
+      '</div>' +
       '<div class="ntai-scroll"><div class="ntai-col" role="log" aria-live="polite"></div></div>' +
       '<div class="ntai-composer"><div class="ntai-composer-in">' +
         '<div class="ntai-chips"></div>' +
@@ -3412,10 +3447,19 @@ function init() {
   });
   /* ---- Offline AI (Android app native bridge; website shows note only) ---- */
   var offlineMode = false, offlineModelId = 'e4b', offlinePending = {}, offlineSeq = 0;
+  var offlineAuto = true, offlineDataOk = false, offlineAutoStarted = false;
   try {
     offlineMode = window.localStorage.getItem('neotech-ai-offline-mode') === '1';
     offlineModelId = window.localStorage.getItem('neotech-ai-offline-model') || 'e4b';
+    offlineAuto = window.localStorage.getItem('neotech-ai-offline-auto') !== '0';
+    offlineDataOk = window.localStorage.getItem('neotech-ai-offline-dataok') === '1';
   } catch (e) {}
+  function saveOfflinePrefs() {
+    try {
+      window.localStorage.setItem('neotech-ai-offline-auto', offlineAuto ? '1' : '0');
+      window.localStorage.setItem('neotech-ai-offline-dataok', offlineDataOk ? '1' : '0');
+    } catch (e) {}
+  }
   function nativeBridge() {
     return (window.NeoTechNative && typeof window.NeoTechNative.offlineStatus === 'function')
       ? window.NeoTechNative : null;
@@ -3433,7 +3477,7 @@ function init() {
     var delBtn = page.querySelector('[data-act="offline-delete"]');
     var bar = page.querySelector('.ntai-offlinebar');
     if (toggle) toggle.checked = offlineMode;
-    if (!st) return; // website: keep explanatory note, buttons stay hidden
+    if (!st) { syncModelBanner(null); return; } // website: note only, no banner
     var rec = recommendOfflineModel(st.ramMB);
     ['e2b', 'e4b'].forEach(function (id) {
       var b = page.querySelector('[data-act="offline-model-' + id + '"]');
@@ -3453,7 +3497,11 @@ function init() {
     }
     if (cancelBtn) cancelBtn.hidden = !st.downloading;
     if (delBtn) delBtn.hidden = !cur.downloaded;
-    if (bar) bar.hidden = !st.downloading;
+    if (bar) {
+      bar.hidden = !st.downloading;
+      var fill = bar.querySelector('i'); if (fill) fill.style.width = (st.progress || 0) + '%';
+    }
+    syncModelBanner(st);
     if (statusEl) {
       statusEl.textContent = st.downloading
         ? 'Download လုပ်နေပါတယ်… ' + (st.progress || 0) + '% (' + (st.downloadedMB || 0) + ' / ' + (st.totalMB || Math.round(model.sizeGB * 1024)) + ' MB) — App ကို မပိတ်ပါနဲ့နော်'
@@ -3462,8 +3510,58 @@ function init() {
           : model.name + ' (' + model.sizeGB + ' GB, ' + model.tag + ') ကို Wi-Fi နဲ့ Download လုပ်ထားရင် Internet မရှိလည်း ဖြေနိုင်ပါမယ်။ နေရာလွတ် ' + (st.freeMB || 0) + ' MB · RAM ' + Math.round((st.ramMB || 0) / 1024) + ' GB' + (st.wifi ? '' : ' · ⚠️ အခု Wi-Fi မချိတ်ထားပါ');
     }
   }
+  /* First-launch instant-ready banner: auto-download, one-tap data OK,
+     pause/resume. Chat stays fully usable online while downloading. */
+  function syncModelBanner(st) {
+    var banner = page.querySelector('.ntai-modelbanner');
+    if (!banner) return;
+    if (!st) { banner.classList.remove('show'); return; }
+    var model = OFFLINE_MODELS.filter(function (x) { return x.id === offlineModelId; })[0] || OFFLINE_MODEL;
+    var plan = autoOfflinePlan(st, offlineModelId, { auto: offlineAuto, dataOk: offlineDataOk });
+    var text = banner.querySelector('[data-act="modelbanner-text"]');
+    var bar = banner.querySelector('.ntai-modelbar');
+    var go = banner.querySelector('[data-act="modelbanner-go"]');
+    var pause = banner.querySelector('[data-act="modelbanner-pause"]');
+    var pct = st.progress || 0;
+    if (bar) { bar.hidden = plan !== 'downloading'; var fill = bar.querySelector('i'); if (fill) fill.style.width = pct + '%'; }
+    if (go) go.hidden = !(plan === 'ask-data' || plan === 'paused' || plan === 'no-internet');
+    if (pause) pause.hidden = plan !== 'downloading';
+    if (plan === 'ready') {
+      if (!offlineAutoStarted) { banner.classList.remove('show'); return; }
+      text.textContent = '✅ Offline AI အဆင်သင့်ဖြစ်ပြီနော် — Internet မရှိလည်း ' + model.name + ' က ဖုန်းထဲမှာပဲ ဖြေပေးပါမယ်။';
+      banner.classList.add('show');
+      setTimeout(function () { banner.classList.remove('show'); }, 12000);
+      return;
+    }
+    banner.classList.add('show');
+    if (plan === 'downloading')
+      text.textContent = '⬇️ Offline AI (' + model.name + ') အလိုလို Download လုပ်နေပါတယ်… ' + pct + '% (' +
+        (st.downloadedMB || 0) + ' / ' + (st.totalMB || Math.round(model.sizeGB * 1024)) +
+        ' MB) — ပြီးရင် Internet မရှိလည်း တန်းသုံးလို့ရမယ်။ အခုလည်း Chat ဆက်သုံးလို့ရတယ်နော်။';
+    else if (plan === 'ask-data')
+      text.textContent = '📴 Offline AI (' + model.name + ', ' + model.sizeGB + ' GB) ကို တန်းသုံးလို့ရအောင် Download လုပ်ဖို့ အဆင်သင့်ပါ။ အခု Wi-Fi မဟုတ်ဘဲ Mobile Data ဖြစ်နေလို့ Data ကုန်မှာစိုးလို့ မစသေးတာပါ — တစ်ချက်နှိပ်ရင် စမယ်နော်။ Chat ကတော့ အခုပဲ သုံးလို့ရပါတယ်။';
+    else if (plan === 'paused')
+      text.textContent = '⏸ Offline AI Download ရပ်ထားပါတယ် — ဆက်ဒေါင်းချင်ရင် တစ်ချက်နှိပ်ပါနော်။ ဒေါင်းပြီးသလောက်ကနေ ဆက်သွားမယ်၊ အစက ပြန်မစဘူး။';
+    else if (plan === 'no-storage')
+      text.textContent = '⚠️ Offline AI (' + model.name + ', ' + model.sizeGB + ' GB) အတွက် ဖုန်းနေရာလွတ် မလောက်သေးပါ — နေရာရှင်းပြီးရင် အလိုလို စဒေါင်းပေးမယ်နော်။ Chat ကတော့ အခုပဲ သုံးလို့ရပါတယ်။';
+    else if (plan === 'no-internet')
+      text.textContent = '📶 Internet ပြန်ရတာနဲ့ Offline AI (' + model.name + ') ကို အလိုလို Download စပေးမယ်နော်။';
+    else
+      text.textContent = '⬇️ Offline AI (' + model.name + ') အဆင်သင့်ဖြစ်အောင် ပြင်နေပါတယ်…';
+    if (go) go.textContent = plan === 'ask-data' ? '▶ Mobile Data နဲ့ ဆက်ဒေါင်းရန်' : '▶ ဆက်ဒေါင်းရန်';
+  }
+  function maybeAutoDownload() {
+    var nb = nativeBridge(); if (!nb) return;
+    var st = offlineStatus(); if (!st) return;
+    var plan = autoOfflinePlan(st, offlineModelId, { auto: offlineAuto, dataOk: offlineDataOk });
+    if (plan === 'autodownload') {
+      offlineAutoStarted = true;
+      try { nb.offlineDownload(offlineModelId); } catch (e) {}
+    }
+    syncOfflineUi();
+  }
   window.__ntaiOfflineProgress = function () { syncOfflineUi(); };
-  window.__ntaiOfflineDone = function () { syncOfflineUi(); };
+  window.__ntaiOfflineDone = function () { offlineAutoStarted = true; syncOfflineUi(); };
   window.__ntaiOfflineError = function (msg) {
     var statusEl = page.querySelector('[data-act="offline-status"]');
     if (statusEl) statusEl.textContent = '⚠️ ' + String(msg || 'Offline AI အဆင်မပြေပါ');
@@ -3507,7 +3605,8 @@ function init() {
       if (b) b.addEventListener('click', function () {
         offlineModelId = id;
         try { window.localStorage.setItem('neotech-ai-offline-model', id); } catch (e) {}
-        syncOfflineUi();
+        offlineAuto = true; saveOfflinePrefs();
+        maybeAutoDownload();
       });
     });
     var dlBtn = page.querySelector('[data-act="offline-download"]');
@@ -3522,11 +3621,13 @@ function init() {
       }
       if (st && !st.wifi && !window.confirm(model.name + ' က ' + model.sizeGB + ' GB ရှိပါတယ်။ Wi-Fi မဟုတ်ဘဲ Mobile Data နဲ့ Download လုပ်မလား?'))
         return;
+      offlineAuto = true; offlineDataOk = true; offlineAutoStarted = true; saveOfflinePrefs();
       try { nb.offlineDownload(offlineModelId); } catch (e) { window.__ntaiOfflineError(String(e)); }
       syncOfflineUi();
     });
     var cancelBtn = page.querySelector('[data-act="offline-cancel"]');
     if (cancelBtn) cancelBtn.addEventListener('click', function () {
+      offlineAuto = false; saveOfflinePrefs(); // paused: don't auto-restart
       var nb = nativeBridge(); if (nb) try { nb.offlineCancelDownload(); } catch (e) {}
       setTimeout(syncOfflineUi, 600);
     });
@@ -3534,10 +3635,25 @@ function init() {
     if (delBtn) delBtn.addEventListener('click', function () {
       var nb = nativeBridge(); if (!nb) return;
       if (!window.confirm('Offline Model ကို ဖျက်မလား? နောက်တစ်ခါ သုံးချင်ရင် ပြန် Download လုပ်ရပါမယ်။')) return;
+      offlineAuto = false; saveOfflinePrefs(); // deleted on purpose: no auto re-download
       try { nb.offlineDelete(offlineModelId); } catch (e) {}
       syncOfflineUi();
     });
-    syncOfflineUi();
+    var bannerGo = page.querySelector('[data-act="modelbanner-go"]');
+    if (bannerGo) bannerGo.addEventListener('click', function () {
+      offlineAuto = true; offlineDataOk = true; saveOfflinePrefs();
+      maybeAutoDownload();
+    });
+    var bannerPause = page.querySelector('[data-act="modelbanner-pause"]');
+    if (bannerPause) bannerPause.addEventListener('click', function () {
+      offlineAuto = false; saveOfflinePrefs();
+      var nb = nativeBridge(); if (nb) try { nb.offlineCancelDownload(); } catch (e) {}
+      setTimeout(syncOfflineUi, 600);
+    });
+    /* Instant-ready: first launch auto-starts (Wi-Fi) or shows one-tap
+       banner (mobile data). Also retry when connectivity returns. */
+    maybeAutoDownload();
+    window.addEventListener('online', function () { setTimeout(maybeAutoDownload, 800); });
   })();
   document.addEventListener('keydown', function (e) {
     if (!page.classList.contains('open')) return;
