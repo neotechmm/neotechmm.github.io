@@ -1,4 +1,4 @@
-/* NeoTech Website Customer AI Agent v4 — deep local brain + free image
+/* NeoTech Website Customer AI Agent v7 (local build, 20,000+ cases, full-page black Gemini-app-style chat at #/ai) — deep local brain + free image
    generation (Cloudflare FLUX via worker /image, Pollinations fallback)
    + optional Gemini
    via Cloudflare Worker (CONFIG.endpoint). Local exact facts/prices/catalog
@@ -44,6 +44,11 @@ function norm(s) {
     .replace(/သုံးခြင်/g, 'သုံးချင်').replace(/ကြည့်ခြင်/g, 'ကြည့်ချင်')
     .replace(/တပ်ခြင်/g, 'တပ်ချင်').replace(/ဆွဲခြင်/g, 'ဆွဲချင်')
     .replace(/ပြင်ခြင်/g, 'ပြင်ချင်').replace(/လိုခြင်/g, 'လိုချင်')
+    .replace(/ဒေါင်းလောက်|ဒေါင်းလုဒ်/g, 'ဒေါင်းလုပ်')
+    .replace(/ဆော့ဝဲလ်|ဆော့ဝဲ/g, 'ဆော့ဖ်ဝဲ')
+    .replace(/ဝယ်ခြင်|လိုခြင်|ပြင်ခြင်|သုံးခြင်|ဆွဲခြင်|တပ်ခြင်/g, function (m) { return m.replace('ခြင်', 'ချင်'); })
+    .replace(/ဘယ်လောက်ကြမလဲ|ဘယ်လောက်ကျမလဲ/g, 'ဘယ်လောက်လဲ')
+    .replace(/ဖွင့်ထားလား/g, 'ဖွင့်နေလား')
     .replace(/\s+/g, ' ').trim();
 }
 function has(q, words) {
@@ -127,6 +132,18 @@ function appText(a) {
   return out;
 }
 var _synEntries = null, _aliasEntries = null;
+var _appMetaCache = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+function appMeta(a) {
+  if (_appMetaCache && a && typeof a === 'object' && _appMetaCache.has(a)) return _appMetaCache.get(a);
+  var name = norm(a.name);
+  var meta = { name: name, keywords: norm(a.keywords), text: appText(a),
+    words: name.split(/[^a-z0-9]+/).filter(Boolean),
+    idSpaced: norm(String(a.id || '').replace(/-/g, ' ')),
+    idFlat: String(a.id || '').replace(/-/g, ''),
+    toks: name.split(/[^a-z0-9\u1000-\u109f]+/).filter(function (t) { return t.length >= 3; }) };
+  if (_appMetaCache && a && typeof a === 'object') _appMetaCache.set(a, meta);
+  return meta;
+}
 function lev(a, b) {
   var m = a.length, n = b.length, dp = [], i, j;
   for (i = 0; i <= m; i++) dp[i] = [i];
@@ -134,6 +151,14 @@ function lev(a, b) {
   for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
     dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return dp[m][n];
+}
+function containsBounded(text, t) {
+  var i = text.indexOf(t);
+  while (i !== -1) {
+    if (i === 0 || !/[a-z0-9]/.test(text[i - 1])) return true;
+    i = text.indexOf(t, i + 1);
+  }
+  return false;
 }
 function searchApps(apps, query, limit) {
   apps = apps || [];
@@ -151,15 +176,17 @@ function searchApps(apps, query, limit) {
   if (!tokens.length) return [];
   var scored = [];
   apps.forEach(function (a) {
-    var name = norm(a.name), text = appText(a), score = 0;
+    var meta = appMeta(a), name = meta.name, text = meta.text, score = 0;
     if (name && q.indexOf(name) !== -1) score += 100;
     tokens.forEach(function (t) {
+      var bounded = t.length > 5 || containsBounded(name, t);
+      var boundedKw = t.length > 5 || containsBounded(meta.keywords, t);
       if (name === t) score += 60;
-      else if (name.indexOf(t) !== -1) score += 40;
-      else if (norm(a.keywords).indexOf(t) !== -1) score += 18;
-      else if (text.indexOf(t) !== -1) score += 8;
+      else if (bounded && name.indexOf(t) !== -1) score += 40;
+      else if (boundedKw && meta.keywords.indexOf(t) !== -1) score += 18;
+      else if (t.length > 5 && text.indexOf(t) !== -1) score += 8;
       else if (/^[a-z0-9]+$/.test(t) && t.length >= 4) {
-        var words = name.split(/[^a-z0-9]+/).filter(Boolean), best = 99;
+        var words = meta.words, best = 99;
         words.forEach(function (w) { best = Math.min(best, lev(t, w)); });
         if (best === 1) score += 26; else if (best === 2 && t.length >= 7) score += 14;
       }
@@ -175,7 +202,7 @@ function closestApps(apps, query, limit) {
   if (!tokens.length) return [];
   var out = [];
   (apps || []).forEach(function (a) {
-    var words = norm(a.name).split(/[^a-z0-9]+/).filter(Boolean), best = 99;
+    var words = appMeta(a).words, best = 99;
     tokens.forEach(function (t) { words.forEach(function (w) { best = Math.min(best, lev(t, w)); }); });
     if (best <= 2) out.push({ app: a, d: best });
   });
@@ -237,15 +264,15 @@ var ALIASES = {
 function exactAppMatch(q, apps) {
   var best = null, bestScore = 0;
   (apps || []).forEach(function (a) {
-    var name = norm(a.name), idSpaced = norm(String(a.id || '').replace(/-/g, ' '));
-    var idFlat = String(a.id || '').replace(/-/g, '');
+    var meta = appMeta(a), name = meta.name, idSpaced = meta.idSpaced;
+    var idFlat = meta.idFlat;
     var score = 0;
     if (name.length >= 3 && (' ' + q + ' ').indexOf(' ' + name + ' ') !== -1) score = 100 + name.length;
     else if (idSpaced.length >= 3 && (' ' + q + ' ').indexOf(' ' + idSpaced + ' ') !== -1) score = 90 + idSpaced.length;
-    else if (idSpaced.length >= 4 && q.indexOf(idSpaced) !== -1) score = 85 + idSpaced.length;
-    else if (idFlat.length >= 5 && q.replace(/[\s-]/g, '').indexOf(idFlat) !== -1) score = 80;
+    else if (idSpaced.length >= 4 && containsBounded(q, idSpaced)) score = 85 + idSpaced.length;
+    else if (idFlat.length >= 5 && containsBounded(q.replace(/-/g, ''), idFlat)) score = 80;
     else {
-      var toks = name.split(/[^a-z0-9က-႟]+/).filter(function (t) { return t.length >= 3; });
+      var toks = meta.toks;
       if (toks.length >= 2 && toks.every(function (t) { return q.indexOf(t) !== -1; })) score = 70 + toks.length;
     }
     if (score > bestScore) { bestScore = score; best = a; }
@@ -255,16 +282,17 @@ function exactAppMatch(q, apps) {
 function categoryReply(q, lang, apps, cats) {
   var CAT_KEYS = [
     ['vpn', ['vpn', 'ဗီပီအန်']], ['browser', ['browser', 'ဘရောက်ဆာ']],
-    ['media', ['media player', 'media software', 'မီဒီယာ']],
-    ['office', ['office software', 'office app', 'ရုံးသုံး software']],
-    ['utilities', ['utilities', 'utility software', 'ကိရိယာ software']],
-    ['chat', ['chat software', 'chat app', 'meeting software', 'စကားပြော software']],
-    ['developer', ['developer software', 'developer tools', 'programming software']],
-    ['graphics', ['graphics software', 'design software', 'ဓာတ်ပုံ design']],
-    ['it-service', ['it-service', 'it service tools', 'service tools', 'ပြင်ဆင်ရေး tools']],
-    ['webapps', ['webapps', 'web apps', 'website app']]
+    ['media', ['media player', 'media software', 'မီဒီယာ', 'video software', 'ဗီဒီယို software']],
+    ['office', ['office software', 'office app', 'ရုံးသုံး software', 'ရုံးသုံး app', 'စာရိုက် software', 'document software']],
+    ['it-service', ['it-service', 'it service tools', 'service tools', 'ပြင်ဆင်ရေး tools', 'it tools', 'ပြင်ဆင်ရေး software', 'error fixer software']],
+    ['chat', ['chat software', 'chat app', 'meeting software', 'စကားပြော software', 'စကားပြော app', 'message software', 'video call app']],
+    ['developer', ['developer software', 'developer tools', 'programming software', 'code software', 'ပရိုဂရမ် software', 'developer app']],
+    ['graphics', ['graphics software', 'design software', 'ဓာတ်ပုံ design', 'graphics app', 'design app', 'ပုံပြင် software']],
+    ['utilities', ['utilities', 'utility software', 'ကိရိယာ software', 'utility app', 'အသုံးဝင် software']],
+    ['webapps', ['webapps', 'web apps', 'website app', 'web app', 'online tools', 'online software']]
   ];
-  if (!has(q, ['software', 'ဆော့ဖ်ဝဲ', 'app', 'tools', 'တွေ', 'အမျိုးအစား', 'category', 'ပြပါ', 'ကြည့်ချင်', 'ရှိလား'])) return null;
+  if (has(q, ['photoshop','premiere','microsoft office','microsoft word','microsoft excel','winrar','illustrator','after effects','autocad'])) return null;
+  if (!has(q, ['software', 'ဆော့ဖ်ဝဲ', 'app', 'tools', 'တွေ', 'အမျိုးအစား', 'category', 'ပြပါ', 'ကြည့်ချင်', 'ရှိလား', 'ပေး', 'လိုချင်', 'download', 'အခမဲ့', 'ရှာ', 'ကြည့်ရန်'])) return null;
   for (var i = 0; i < CAT_KEYS.length; i++) {
     if (has(q, CAT_KEYS[i][1])) {
       var catId = CAT_KEYS[i][0];
@@ -281,6 +309,65 @@ function categoryReply(q, lang, apps, cats) {
     }
   }
   return null;
+}
+
+/* Exact catalog app asked by name -> card + contextual answer, never hijacked
+   by generic recommend/troubleshoot/location/capabilities intents. */
+var GENERIC_SINGLE_NAMES = ['everything','signal','element','opera','brave','zoom','git','python','steam','discord','slack','viber','gmail','facebook','youtube','tiktok','messenger','whatsapp'];
+function appInfoReply(app, q, lang, apps, raw) {
+  var results = searchApps(apps, raw, 5);
+  if (!results.some(function (a) { return a.id === app.id; })) results = [app].concat(results);
+  else results.sort(function (a, b) { return (b.id === app.id) - (a.id === app.id); });
+  var cards = cardsOf(results.slice(0, 5), lang);
+  var tag = ((app.tagline || {}).my || '');
+  var text;
+  if (has(q, ['size', 'ဘယ်လောက်ကြီး', 'mb ဘယ်လောက်', 'file size', 'အရွယ်အစား']))
+    text = pick(lang, app.name + ' ရဲ့ File Size က ' + (app.size || 'အသေးစိတ် စာမျက်နှာမှာ ကြည့်ပါနော်') + ' ပါနော် 📦 Download ဆွဲဖို့ အောက်က Card နှိပ်ပါနော်။',
+      app.name + ' file size is ' + (app.size || 'shown on its detail page') + ' 📦 Tap the card below to download.');
+  else if (has(q, ['free', 'အခမဲ့', 'ဈေး', 'price', 'ပိုက်ဆံ', 'ကျပ်']))
+    text = pick(lang, app.name + ' က အခမဲ့ တရားဝင် Software ပါနော် ✅ Download ဆွဲတာ ပိုက်ဆံ မပေးရပါဘူး။ အောက်က Card ကနေ ဆွဲလိုက်ပါနော်။',
+      app.name + ' is free, legitimate software ✅ No payment to download. Tap the card below.');
+  else if (has(q, ['ဘယ်လိုသုံး', 'သုံးနည်း', 'how to use', 'install', 'တပ်နည်း', 'ဘယ်လိုတပ်']))
+    text = pick(lang, app.name + ' သုံး/တပ်နည်းကို အသေးစိတ် စာမျက်နှာမှာ မြန်မာလို အဆင့်ဆင့် ရေးထားပါတယ်နော် 📖' + (tag ? '\n' + tag : '') + '\nအောက်က Card နှိပ်ပြီး ဖတ်ကြည့်ပါနော်။',
+      'The Burmese step-by-step guide for ' + app.name + ' is on its detail page 📖 Tap the card below.');
+  else if (has(q, ['version', 'update ရှိ', 'နောက်ဆုံးဗားရှင်း']))
+    text = pick(lang, app.name + ' ရဲ့ လက်ရှိဗားရှင်းနဲ့ Download ကို အသေးစိတ် စာမျက်နှာမှာ ကြည့်နိုင်ပါတယ်နော် 🔄 အောက်က Card နှိပ်ပါနော်။',
+      'See the current version and download for ' + app.name + ' on its detail page 🔄 Tap the card below.');
+  else if (has(q, ['ကောင်းလား', 'ကောင်းသလား', 'အဆင်ပြေလား', 'သုံးလို့ကောင်း']))
+    text = pick(lang, app.name + ' က အသုံးများပြီး အဆင်ပြေပါတယ်နော် ⭐' + (tag ? ' ' + tag : '') + ' အခမဲ့မို့ စမ်းသုံးကြည့်ပါနော်။',
+      app.name + ' is popular and works well ⭐ It is free, so try it.');
+  else if (has(q, ['ဆိုတာ ဘာလဲ', 'အကြောင်း', 'what is', 'ဘာလုပ်တဲ့']))
+    text = pick(lang, app.name + (tag ? ' — ' + tag : '') + ' ပါနော် 😊 အသေးစိတ်နဲ့ Download က အောက်က Card မှာပါနော်။',
+      app.name + (tag ? ' — ' + tag : '') + ' 😊 Details and download are in the card below.');
+  else if (has(q, ['windows', 'pc အတွက်', 'computer အတွက်', 'ရလား', 'ရှိလား', 'ဆိုင်မှာရှိ']))
+    text = pick(lang, 'ဟုတ်ကဲ့၊ ' + app.name + ' ရှိပါတယ်နော် ✅ Windows Computer အတွက် အခမဲ့ Download ဆွဲနိုင်ပါတယ်။ အောက်က Card နှိပ်ပါနော်။',
+      'Yes, we have ' + app.name + ' ✅ Free download for Windows. Tap the card below.');
+  else
+    text = pick(lang, 'ရှာတွေ့တာလေးတွေပါနော် 🔍 ' + app.name + ' ကို အရင် ပြထားပါတယ်။ နှိပ်ပြီး အသေးစိတ် ကြည့် / Download လုပ်နိုင်ပါတယ်။',
+      'Here is what I found 🔍 ' + app.name + ' is first. Tap for details and download.');
+  return reply('software-search', text, { cards: cards, lastResults: cards,
+    chips: ['ပထမတစ်ခု ဖွင့်ပေးပါ', 'အသုံးများဆုံး Software'] });
+}
+
+var FUZZY_GENERIC = ['software','download','browser','driver','office','font','music','video','photo','chat','meeting','remote','backup','security','system','image','email','cloud','game','design','vector','player','editor','manager','tools','utility','windows','computer','laptop','printer','keyboard','screen','record','convert','search','client','desktop','connect','tuning','format','level','origin','installer','uninstaller','link','free','want','show','open','menu','please','thank','hello','price','cost','size','good','best','what','where','when','help','need','like','make','draw','image','picture','page','home','work','play','read','file','data','user','plus','pro','max','mini','lite','dark','light','fast','easy','safe','full','real','true','main','core','base','test','demo','beta','alpha','version','update','latest','new','old','top','all','any','how','can','you','the','and','for','with','from','this','that','have','get','give','send','tell','know','about','there','here'];
+function fuzzyAppMatch(q, apps) {
+  var tokens = q.split(/[^a-z0-9]+/).filter(function (t) {
+    return t.length >= 4 && FUZZY_GENERIC.indexOf(t) === -1 && STOP.indexOf(t) === -1;
+  });
+  if (!tokens.length) return null;
+  var best = null, bestScore = 0;
+  (apps || []).forEach(function (a) {
+    var words = appMeta(a).words.concat(String(a.id || '').split('-'));
+    tokens.forEach(function (t) {
+      words.forEach(function (w) {
+        if (w.length < 4 || Math.abs(w.length - t.length) > 2) return;
+        var d = lev(t, w);
+        var score = d === 1 ? 90 + t.length : (d === 2 && t.length >= 8 ? 80 + t.length : 0);
+        if (score > bestScore) { bestScore = score; best = a; }
+      });
+    });
+  });
+  return bestScore >= 85 ? best : null;
 }
 
 function answer(input, ctx) {
@@ -309,7 +396,7 @@ function answer(input, ctx) {
     return reply('name-recall', pick(lang, 'မှတ်ထားတာက ' + name + ' ပါနော် 😊', 'Your name is ' + name + ' 😊'), { chips: CHIPS });
 
   /* cracked / pirated — always refuse, offer free alternative */
-  if (has(q, ['crack', 'activator', 'kms', 'keygen', 'pirated', 'license key အခမဲ့', 'key အခမဲ့', 'အခမဲ့ key', 'cracked', 'ခိုးသုံး', 'လိုင်စင်မဲ့'])) {
+  if (has(q, ['crack', 'activator', 'kms', 'keygen', 'pirated', 'license key အခမဲ့', 'key အခမဲ့', 'အခမဲ့ key', 'cracked', 'ခိုးသုံး', 'လိုင်စင်မဲ့', 'free license key', 'serial key အခမဲ့', 'patch ပြီး သုံး', 'ခိုးကူး'])) {
     var alt = searchApps(apps, q.replace(/crack\w*|activator|kms|keygen|pirated/g, ''), 3);
     if (!alt.length) alt = searchApps(apps, 'office libreoffice', 3);
     return reply('cracked-refusal', pick(lang,
@@ -346,19 +433,31 @@ function answer(input, ctx) {
   /* free image generation (before photo-edit/search intents) */
   var imgReq = parseImageRequest(raw, ctx);
   if (imgReq) return imageAnswer(imgReq, lang);
-  /* exact catalog name asked explicitly -> never hijacked by generic intents */
-  if (has(q, ['software', 'ဆော့ဖ်ဝဲ', 'download', 'ဒေါင်း', 'ရှာ', 'app', 'install', 'တပ်', 'လိုချင်', 'အခမဲ့', 'free', 'tools', 'တွေ ပြပါ'])) {
-    var exactApp = exactAppMatch(q, apps);
-    if (exactApp && !has(q, ['crack', 'activator'])) {
-      var exResults = searchApps(apps, raw, 5);
-      if (!exResults.some(function (a) { return a.id === exactApp.id; })) exResults = [exactApp].concat(exResults);
-      else exResults.sort(function (a, b) { return (b.id === exactApp.id) - (a.id === exactApp.id); });
-      var exCards = cardsOf(exResults.slice(0, 5), lang);
-      return reply('software-search', pick(lang,
-        'ရှာတွေ့တာလေးတွေပါနော် 🔍 နှိပ်ပြီး အသေးစိတ် ကြည့် / Download လုပ်နိုင်ပါတယ်။',
-        'Here is what I found 🔍 Tap one for details and download.'),
-        { cards: exCards, lastResults: exCards, chips: ['ပထမတစ်ခု ဖွင့်ပေးပါ', 'အသုံးများဆုံး Software'] });
-    }
+  /* exact catalog name asked by name -> never hijacked by generic intents.
+     Guards: POS/compare/social-channel/service-price questions keep their
+     own intents; generic single-word names need a software-ish trigger. */
+  var exactApp = exactAppMatch(q.replace(/[?？!၊,]+/g, ' ').replace(/\.(?=\s|$)/g, ' '), apps);
+  if (exactApp && !has(q, ['crack', 'activator', ' vs ', 'versus', 'ယှဉ်', 'ဘယ်ဟာကောင်း', 'ဘယ်ဟာ ပိုကောင်း', 'which is better', 'compare'])) {
+    var softwareish = has(q, ['software', 'ဆော့ဖ်ဝဲ', 'download', 'ဒေါင်း', 'ရှာ', 'app', 'install', 'တပ်', 'လိုချင်', 'အခမဲ့', 'free', 'tools', 'တွေ ပြပါ', 'ရှိလား', 'ပေး', 'ရချင်', 'သုံးချင်', 'size', 'version', 'ကောင်းလား', 'အကြောင်း', 'ဘာလဲ', 'ဘယ်လိုသုံး', 'link', 'program', 'update', 'windows', 'pc', 'where', 'ဘယ်မှာ', 'ရလဲ', 'ဈေး', 'သုံးနည်း', 'ဘယ်လောက်ကြီး', 'လိုချင်', 'ရချင်', 'ရလား', 'want']);
+    var exactName = norm(exactApp.name);
+    var genericSingle = exactName.indexOf(' ') === -1 && GENERIC_SINGLE_NAMES.indexOf(exactName) !== -1;
+    var socialAsk = has(q, ['channel', 'ဗီဒီယိုကြည့်', 'page']) &&
+      !has(q, ['download', 'software', 'ရှာ', 'app', 'ဒေါင်း']);
+    /* "Telegram ရှိလား" = shop contact; "Telegram Desktop ..." = the app */
+    if (['facebook','youtube','tiktok','gmail','messenger'].indexOf(exactName) !== -1 &&
+        !has(q, ['download', 'software', 'ရှာ', 'app', 'ဒေါင်း', 'အခမဲ့', 'free', 'size', 'install', 'link', 'ပေး', 'where', 'ဘယ်မှာ', 'လိုချင်', 'ရချင်', 'သုံးချင်', 'version', 'update', 'windows', 'pc', 'program', 'ကောင်း', 'အကြောင်း', 'ဘာလဲ', 'တပ်ချင်', 'ဘယ်လိုသုံး', 'ဈေး', 'ဘယ်လောက်ကြီး', 'သုံးနည်း', 'ရလား', 'want'])) socialAsk = true;
+    if (exactApp.id === 'telegram' && q.indexOf('desktop') === -1 &&
+        !has(q, ['download', 'software', 'ရှာ', 'app', 'ဒေါင်း', 'size', 'install'])) socialAsk = true;
+    var posAsk = /(^|[^a-z])pos([^a-z]|$)/.test(q) && has(q, ['ဈေး', 'price', 'ဝယ်', 'trial', 'စမ်း']);
+    if (!socialAsk && !posAsk && (softwareish || !genericSingle || q === exactName) &&
+        (softwareish || q.length <= exactName.length + 24))
+      return appInfoReply(exactApp, q, lang, apps, raw);
+  }
+  if (has(q, ['software', 'download', 'ရှာ', 'ဒေါင်း', 'install', 'app', 'လိုချင်'])) {
+    var fuzzyEarly = fuzzyAppMatch(q, apps);
+    if (fuzzyEarly) return appInfoReply(fuzzyEarly, q, lang, apps, raw);
+  }
+  if (has(q, ['software', 'ဆော့ဖ်ဝဲ', 'download', 'ဒေါင်း', 'ရှာ', 'app', 'install', 'တပ်', 'လိုချင်', 'အခမဲ့', 'free', 'tools', 'တွေ ပြပါ', 'တွေ', 'ပြပါ', 'ကြည့်ချင်', 'ရှိလား', 'ပေး', 'ကြည့်ရန်', 'vpn', 'browser'])) {
     var catR = categoryReply(q, lang, apps, cats);
     if (catR) return catR;
   }
@@ -386,7 +485,7 @@ function answer(input, ctx) {
   }
 
   /* greeting / identity / thanks / bye */
-  if (/^(hi|hello|hey|မင်္ဂလာပါ|ဟယ်လို|ဟိုင်း|နေကောင်းလား|mingalarpar|mingalaba)[\s!.]*$/.test(q) || has(q, ['မင်္ဂလာပါ']))
+  if (/^(hi|hello|hey|မင်္ဂလာပါ|ဟယ်လို|ဟိုင်း|နေကောင်းလား|mingalarpar|mingalaba)(နော်)?[\s!.]*$/.test(q) || has(q, ['မင်္ဂလာပါ']))
     return reply('greeting', pick(lang,
       'မင်္ဂလာပါ' + greetName + ' 🙏 ကျွန်မက NeoTech AI Agent ပါနော်။ Software ရှာတာ၊ POS အကြောင်း၊ Computer ပြဿနာတွေ ကူညီပေးနိုင်ပါတယ်။ ဘာလိုအပ်ပါသလဲနော်?',
       'Hello' + greetName + ' 🙏 I am the NeoTech AI Agent. I can help you find software, explain NeoTech POS, or troubleshoot your computer. What do you need?'),
@@ -398,11 +497,11 @@ function answer(input, ctx) {
       { buttons: contactButtons(), chips: CHIPS });
   if (has(q, ['ကျေးဇူး', 'thank', 'thanks', 'ကျေးဇူးတင်']))
     return reply('thanks', pick(lang, 'ရပါတယ်နော်' + greetName + ' 😊 နောက်ထပ် လိုအပ်တာ ရှိရင် မေးလိုက်ပါနော်။', 'You are welcome' + greetName + ' 😊 Ask me anything else you need.'), { chips: CHIPS });
-  if (has(q, ['ဘိုင်း', 'bye', 'သွားတော့မယ်', 'ဒါပဲနော်']))
+  if (has(q, ['ဘိုင်း', 'သွားတော့မယ်', 'ဒါပဲနော်']) || /(^|[^a-z])bye([^a-z]|$)/.test(q))
     return reply('bye', pick(lang, 'ဟုတ်ကဲ့နော်၊ နောက်မှ ပြန်တွေ့ကြမယ်နော် 👋 NeoTech Computer — နေ့တိုင်း မနက် ၉ နာရီမှ ည ၇ နာရီ ဖွင့်ပါတယ်နော်။', 'Goodbye for now 👋 NeoTech Computer is open every day, 9 AM – 7 PM.'), { buttons: contactButtons() });
 
   /* shop info */
-  if (has(q, ['ဘယ်မှာလဲ', 'ဘယ်မှာ', 'ဘယ်နား', 'လိပ်စာ', 'နေရာ', 'location', 'address', 'where', 'ဆိုင်ဘယ်နား', 'ပျဉ်းမနား', 'နေပြည်တော်']))
+  if (has(q, ['ဘယ်မှာလဲ', 'ဘယ်မှာ', 'ဘယ်နား', 'လိပ်စာ', 'ဆိုင်နေရာ', 'နေရာ ပြော', 'location', 'address', 'where', 'ဆိုင်ဘယ်နား', 'ပျဉ်းမနား', 'နေပြည်တော်']))
     return reply('location', pick(lang,
       'NeoTech Computer က ပျဉ်းမနား၊ နေပြည်တော်မှာ ရှိပါတယ်နော် 📍\nနေ့တိုင်း မနက် ၉ နာရီမှ ည ၇ နာရီအထိ ဖွင့်ပါတယ်။\nလာခါနီး ဖုန်းလေး အရင်ဆက်ပေးရင် ပိုအဆင်ပြေပါတယ်နော် — ' + CONFIG.phone,
       'NeoTech Computer is in Pyinmana, Nay Pyi Taw 📍\nOpen every day, 9 AM – 7 PM.\nPlease call before you come: ' + CONFIG.phone),
@@ -412,7 +511,7 @@ function answer(input, ctx) {
       'နေ့တိုင်း မနက် ၉ နာရီမှ ည ၇ နာရီအထိ ဖွင့်ပါတယ်နော် 🕘 ပိတ်ရက် မရှိပါဘူး။',
       'We are open every day from 9 AM to 7 PM 🕘 No closing days.'),
       { buttons: contactButtons(), chips: CHIPS });
-  if (has(q, ['ဖုန်းနံပါတ်', 'phone', 'ဖုန်းဆက်', 'call', 'ဆက်သွယ်', 'contact', 'telegram', 'တယ်လီဂရမ်', 'viber']))
+  if (has(q, ['ဖုန်းနံပါတ်', 'phone', 'ဖုန်းဆက်', 'call', 'ဆက်သွယ်', 'contact', 'telegram', 'တယ်လီဂရမ်', 'viber နံပါတ်', 'viber ဆက်သွယ်']))
     return reply('contact', pick(lang,
       'ဆက်သွယ်လို့ရတဲ့ နည်းလမ်းတွေပါနော် 📞\n• ဖုန်း — ' + CONFIG.phone + ' (နေ့တိုင်း 9AM–7PM)\n• Telegram — @kohtike1367\n• Telegram Channel — t.me/neotechcomputer2026',
       'You can reach us here 📞\n• Phone — ' + CONFIG.phone + ' (daily 9AM–7PM)\n• Telegram — @kohtike1367\n• Telegram Channel — t.me/neotechcomputer2026'),
@@ -433,7 +532,7 @@ function answer(input, ctx) {
         'NeoTech POS ကို ၁၅ ရက် အခမဲ့ စမ်းသုံးနိုင်ပါတယ်နော် 🎉\n၁။ pos.html စာမျက်နှာကနေ Download ဆွဲပါ\n၂။ Windows PC မှာ Install လုပ်ပါ\n၃။ ဖွင့်လိုက်တာနဲ့ ၁၅ ရက် Trial အလိုအလျောက် စပါမယ်\nကြိုက်မှ Activation Key ဝယ်ပြီး ဆက်သုံးရုံပါပဲနော်။',
         'You can try NeoTech POS free for 15 days 🎉\n1. Download it from the POS page\n2. Install on your Windows PC\n3. The 15-day trial starts automatically\nBuy an activation key only if you like it.'),
         { buttons: [btnRoute('POS Download / အသေးစိတ်', 'pos.html')].concat(contactButtons()), chips: ['POS ဈေးနှုန်း', 'POS ဝယ်ချင်တယ်'] });
-    if (has(q, ['ဝယ်', 'buy', 'order', 'မှာ', 'ငွေချေ', 'payment']))
+    if (has(q, ['ဝယ်', 'buy', 'order', 'မှာချင်', 'မှာယူ', 'ငွေချေ', 'payment']))
       return reply('pos-buy', posBuyText(lang), { buttons: contactButtons().concat([btnRoute('POS အသေးစိတ် ကြည့်ရန်', 'pos.html')]), chips: ['POS စမ်းသုံးရန်', 'POS ဈေးနှုန်း'] });
     if (has(q, ['download', 'ဒေါင်း', 'ဆွဲ', 'install', 'တပ်']))
       return reply('pos-download', pick(lang,
@@ -493,7 +592,7 @@ function answer(input, ctx) {
       'Products စာမျက်နှာမှာ Computer ပစ္စည်းတွေ ဈေးနှုန်းနဲ့တကွ ကြည့်နိုင်ပါတယ်နော် 🛒 လိုချင်တာရှိရင် ဖုန်း / Telegram ကနေ မေးလိုက်ပါနော်။',
       'Browse computer products with prices on the Products page 🛒 Ask us by phone or Telegram for anything you want.'),
       { buttons: [btnRoute('Products ကြည့်ရန်', '#/products')].concat(contactButtons()), chips: CHIPS });
-  if (has(q, ['tool', 'ကိရိယာ', 'speed test', 'အမြန်နှုန်း စစ်']))
+  if (/(^|[^a-z])tools?([^a-z]|$)/.test(q) || has(q, ['ကိရိယာ', 'speed test', 'အမြန်နှုန်း စစ်']))
     return reply('tools', pick(lang, 'Tools စာမျက်နှာမှာ အသုံးဝင်တဲ့ Online ကိရိယာတွေ အခမဲ့ သုံးနိုင်ပါတယ်နော် 🧰', 'Use our free online tools on the Tools page 🧰'),
       { buttons: [btnRoute('Tools ကြည့်ရန်', '#/tools')], chips: CHIPS });
   if (has(q, ['video', 'သင်ခန်းစာ', 'lesson', 'a+', 'motherboard သင်']) &&
@@ -512,7 +611,9 @@ function answer(input, ctx) {
       { buttons: [btnRoute('Software များ ကြည့်ရန်', '#/software')].concat(contactButtons()), chips: CHIPS });
 
   /* categories / popular */
-  if (has(q, ['အမျိုးအစား', 'category', 'categories', 'ဘာဆော့ဖ်ဝဲတွေ', 'software ဘာတွေ'])) {
+  if (has(q, ['အမျိုးအစား', 'category', 'categories', 'ဘာဆော့ဖ်ဝဲတွေ', 'software ဘာတွေ']) ||
+      (has(q, ['software လိုချင်', 'ဆော့ဖ်ဝဲ လိုချင်']) &&
+       q.replace(/software|ဆော့ဖ်ဝဲ|လိုချင်|ရှာ|ပေး|download|အခမဲ့|free|par|naww|please|နော်/g, '').trim().length <= 2)) {
     var catButtons = cats.map(function (c) {
       return btnRoute((c.name && (lang === 'en' ? c.name.en : c.name.my)) || c.id, '#/software/' + c.id);
     });
@@ -626,11 +727,24 @@ var ROMAN = [
   ['ssd tatt chin','ssd တပ်ချင်'],['ram tatt chin','ram တပ်ချင်'],
   ['virus shin chin','virus ရှင်းချင်'],['than shin yay','သန့်ရှင်းရေး'],
   ['ngwe chay','ငွေချေ'],['po pay','ပို့ပေး'],['ain yout po','အိမ်ရောက် ပို့'],
-  ['bal lout kyar','ဘယ်လောက်ကြာ'],['a mar khan','အာမခံ'],['bar yu lar','ဘာယူလာ']
+  ['bal lout kyar','ဘယ်လောက်ကြာ'],['a mar khan','အာမခံ'],['bar yu lar','ဘာယူလာ'],
+  ['pos zay bal lout','pos ဈေး ဘယ်လောက်'],['sai bal nar','ဆိုင် ဘယ်နား'],
+  ['a khu phwint nay lar','အခု ဖွင့်နေလား'],['phone nan pat pay','ဖုန်းနံပါတ် ပေး'],
+  ['computer pyin zay','computer ပြင် ဈေး'],['windows tin zay bal lout','windows တင် ဈေး ဘယ်လောက်'],
+  ['ssd tatt zay','ssd တပ် ဈေး'],['virus shin zay','virus ရှင်း ဈေး'],
+  ['software a kha mae','software အခမဲ့'],['bal har kaung lae','ဘယ်ဟာကောင်းလဲ'],
+  ['kyay zu tin par tal naww','ကျေးဇူးတင်ပါတယ်'],['naut mha tway mal','ဘိုင်း'],
+  ['pon htoke pay par','ပုံထုတ်ပေး'],['kyaung pon htoke pay','ကြောင် ပုံထုတ်ပေး'],
+  ['pos san thone chin','pos စမ်းသုံးချင်'],['pos wal chin tal','pos ဝယ်ချင်တယ်'],
+  ['laptop wal chin tal','laptop ဝယ်ချင်တယ်'],['gaming pc lo chin','gaming pc လိုချင်']
 ];
+var _romanSorted = null;
 function expandRoman(q) {
+  if (!/[a-z]/.test(q)) return q;
   var out = ' ' + q + ' ';
-  ROMAN.slice().sort(function (a, b) { return b[0].length - a[0].length; }).forEach(function (pair) {
+  if (!_romanSorted) _romanSorted = ROMAN.slice().sort(function (a, b) { return b[0].length - a[0].length; });
+  _romanSorted.forEach(function (pair) {
+    if (out.indexOf(pair[0]) === -1) return;
     out = out.split(' ' + pair[0] + ' ').join(' ' + pair[1] + ' ');
     out = out.split(' ' + pair[0] + '?').join(' ' + pair[1] + '?');
   });
@@ -658,7 +772,7 @@ var NEEDS = [
   { keys:['screen record','screen မှတ်','မျက်နှာပြင် မှတ်','record လုပ်','recording software'], search:'screen recorder obs record capture', my:'Screen Record လုပ်ဖို့ ဒါလေးတွေ အဆင်ပြေပါတယ်နော် 🎥', en:'For screen recording, these work well 🎥' },
   { keys:['myanmar font','မြန်မာ font','ဖောင့်','font တပ်','စာရိုက်','typing','unicode','pyidaungsu'], search:'myanmar font unicode pyidaungsu typing keyboard', my:'မြန်မာစာ ရိုက်ဖို့ Unicode Font (Pyidaungsu) နဲ့ Keyboard လိုပါတယ်နော် ⌨️ အောက်မှာ ရှာပေးထားပါတယ်။', en:'For Myanmar typing you need a Unicode font (Pyidaungsu) and a keyboard ⌨️ See below.' },
   { keys:['driver','ဒရိုင်ဘာ'], search:'driver update hardware', my:'Driver ကို ထုတ်လုပ်သူ Website အစစ်ကနေ ဆွဲတာ အလုံခြုံဆုံးပါနော် ⚙️ Driver Software သုံးမယ်ဆိုရင်လည်း အောက်က စာရင်းထဲက တစ်ခုပဲ သုံးပါ၊ မသိတဲ့ Site က မဆွဲပါနဲ့နော်။', en:'Safest is the manufacturer official site for drivers ⚙️ If you use a driver tool, use one from our catalog only.' },
-  { keys:['backup software','backup လုပ်','file backup','data backup software'], search:'backup sync file', my:'အရေးကြီး File တွေကို Copy နှစ်နေရာ ထားတာ အကောင်းဆုံးပါနော် 💾 Backup Software လိုရင် ဒါလေးတွေ ကြည့်ပါ။', en:'Keep two copies of important files 💾 Backup tools are below.' },
+  { keys:['backup software','backup လုပ်','file backup','data backup software'], search:'backup freefilesync sync file', my:'အရေးကြီး File တွေကို Copy နှစ်နေရာ ထားတာ အကောင်းဆုံးပါနော် 💾 Backup Software လိုရင် ဒါလေးတွေ ကြည့်ပါ။', en:'Keep two copies of important files 💾 Backup tools are below.' },
   { keys:['zip','rar','ဖိုင်ချုံ့','archive ဖွင့်','7z'], search:'zip rar archive 7-zip extract', my:'ZIP/RAR ဖိုင်တွေ ဖွင့်ဖို့/ချုံ့ဖို့ ဒါလေးတွေ သုံးနိုင်ပါတယ်နော် 🗜️', en:'To open/create ZIP and RAR files, use these 🗜️' },
   { keys:['music edit','သီချင်း ပြင်','audio edit','အသံ ပြင်','အသံဖမ်း'], search:'audio music editor audacity record', my:'အသံ/သီချင်း ပြင်ဖို့ ဒါလေးတွေ ကြည့်ပါနော် 🎵', en:'For audio/music editing, look at these 🎵' },
   { keys:['coding','code ရေး','programming','ပရိုဂရမ် ရေး','developer software'], search:'code editor developer vscode programming', my:'Code ရေးဖို့ ဒါလေးတွေ အသုံးများပါတယ်နော် 💻', en:'Popular tools for coding 💻' },
@@ -694,6 +808,7 @@ var NEEDS = [
   { keys:['office အခမဲ့','office free','word excel','microsoft office အစား','office အစားထိုး'], search:'office libreoffice word excel document', my:'Microsoft Office အစား အခမဲ့ တရားဝင် သုံးနိုင်တာက LibreOffice ပါနော် 📝 Word/Excel/PowerPoint ဖိုင်တွေ ဖွင့်/ပြင်/သိမ်းနိုင်ပါတယ်။ Crack Office တော့ မသုံးပါနဲ့နော်။', en:'LibreOffice is the free, legitimate Microsoft Office alternative 📝 It opens and edits Word/Excel/PowerPoint files. Avoid cracked Office.' }
 ];
 function needReply(q, lang, apps) {
+  if (has(q, ['ဈေး', 'price', 'service ဈေး']) && has(q, ['service', 'ပြင်', 'တင်', 'တပ်', 'ရှင်း', 'backup လုပ်ချင်'])) return null;
   for (var i = 0; i < NEEDS.length; i++) {
     if (has(q, NEEDS[i].keys)) {
       var found = searchApps(apps, NEEDS[i].search, 5);
@@ -709,7 +824,7 @@ function compareReply(q, lang, apps) {
   var isCompare = has(q, ['vs', 'versus', 'နဲ့ ယှဉ်', 'ယှဉ်ပြ', 'ဘယ်ဟာ ပိုကောင်း', 'ဘယ်ဟာကောင်း', 'which is better', 'compare']);
   if (!isCompare) return null;
   if (has(q, ['ssd', 'hdd'])) return null; // hardware answer below
-  if (has(q, ['laptop', 'desktop'])) return null;
+  if (has(q, ['laptop']) && has(q, ['desktop'])) return null;
   if (has(q, ['windows 10', 'windows 11'])) return null;
   var parts = q.split(/\s+(?:vs|versus|နှင့်|နဲ့)\s+/);
   if (parts.length < 2) return null;
@@ -801,7 +916,11 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
     return reply('followup-detail', pick(lang, 'အသေးစိတ်ကို အောက်က Card နှိပ်ပြီး ကြည့်လို့ရပါတယ်နော် 👇 Install လုပ်နည်းလည်း အဲဒီစာမျက်နှာမှာ ပါပါတယ်။', 'Tap a card below for full details and the install guide 👇'), { cards: ctx.lastResults, chips: CHIPS });
   /* POS deeper */
   if (has(q, ['pos','ပီအိုအက်စ်']) || (last.indexOf('pos') === 0 && has(q, ['barcode','printer','stock','အကြွေး','report','backup','staff','ဝန်ထမ်း']))) {
-    var planM = q.match(/(1|3|6)\s*(လ|month)/) || q.match(/(1|3)\s*(နှစ်|year)/);
+    var qPlan = q.replace(/တစ်လ/g, '1လ').replace(/သုံးလ/g, '3လ').replace(/ခြောက်လ/g, '6လ')
+      .replace(/တစ်နှစ်/g, '1နှစ်').replace(/သုံးနှစ်/g, '3နှစ်')
+      .replace(/one month/g, '1month').replace(/three months/g, '3month').replace(/six months/g, '6month')
+      .replace(/one year/g, '1year').replace(/three years/g, '3year');
+    var planM = qPlan.match(/(1|3|6)\s*(လ|month)/) || qPlan.match(/(1|3)\s*(နှစ်|year)/);
     if (planM && has(q, ['ဈေး','price','ဘယ်လောက်','how much','ကျပ်'])) {
       var plans = { '1လ':'25,000','3လ':'60,000','6လ':'110,000','1နှစ်':'200,000','3နှစ်':'450,000',
                     '1month':'25,000','3month':'60,000','6month':'110,000','1year':'200,000','3year':'450,000' };
@@ -818,43 +937,43 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
       return reply('pos-move', pick(lang,'Computer အသစ် လဲရင် POS Data ကို Backup ဖိုင်ကနေ ရွှေ့လို့ရပါတယ်နော် 💾 Activation Key က Computer တစ်လုံးနဲ့ ချိတ်ထားလို့ ဆိုင်ကို ဆက်သွယ်ပြီး Reset လုပ်ခိုင်းပါနော် — ဖုန်း ' + CONFIG.phone,'Moving to a new computer: restore POS data from backup 💾 The activation key is bound to one computer, so contact us to reset it — ' + CONFIG.phone),{buttons:contactButtons(),chips:['POS ဈေးနှုန်း']});
     if (has(q, ['နှစ်လုံး','2 လုံး','lan','network ချိတ်','cloud pos','ဖုန်းနဲ့ pos','android pos','mobile pos']))
       return reply('pos-single', pick(lang,'NeoTech POS က Windows Computer တစ်လုံးမှာ Offline သုံးဖို့ လုပ်ထားတာပါနော် 🖥️ Computer နှစ်လုံး LAN/Cloud ချိတ်သုံးတာတော့ မပါပါဘူး။ ဆိုင်ခွဲ/စက်အများကြီး လိုရင် ဆိုင်နဲ့ တိုင်ပင်ပေးပါနော် — ဖုန်း ' + CONFIG.phone,'NeoTech POS is an offline Windows POS for one computer 🖥️ LAN/cloud multi-PC sharing is not included. For multiple branches/PCs, please discuss with the shop — ' + CONFIG.phone),{buttons:contactButtons(),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['expiry','သက်တမ်းကုန်ရက် ပစ္စည်း','ရက်လွန်','ကုန်ဆုံးရက်']))
+    if (has(q, ['expiry','သက်တမ်းကုန်ရက် ပစ္စည်း','ရက်လွန်','ကုန်ဆုံးရက်','exp date','သက်တမ်းကုန်ခါနီး']))
       return reply('pos-expiry', pick(lang,'POS မှာ ပစ္စည်း Expiry Date မှတ်ထားပြီး သက်တမ်းကုန်ခါနီး သတိပေးပါတယ်နော် 📅 ကုန်စုံ/အလှကုန်/ဆေးဆိုင်တွေအတွက် အထူးအသုံးဝင်ပါတယ်။','POS records product expiry dates and warns before they expire 📅 Great for grocery/cosmetics/pharmacy shops.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
     if (has(q, ['size','color','အရွယ်','အရောင် ခွဲ','variant']))
       return reply('pos-variant', pick(lang,'POS မှာ အဝတ်အထည်လို Size × Color ခွဲပြီး Stock/Barcode သီးသန့် မှတ်ထားနိုင်ပါတယ်နော် 👕','POS supports size × colour variants with separate stock/barcodes, e.g. for clothing 👕'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['quotation','ဈေးနှုန်းတင်ပြ','quote']))
+    if (has(q, ['quotation','ဈေးနှုန်းတင်ပြ','quote','ဈေးတင်ပြ']))
       return reply('pos-quotation', pick(lang,'POS မှာ Quotation ထုတ်ပြီး Customer လက်ခံရင် အရောင်းအဖြစ် တန်းပြောင်းလို့ရပါတယ်နော် 📋 FOC/% Discount လည်း ထည့်နိုင်ပါတယ်။','POS creates quotations and converts them to a sale when accepted 📋 FOC/% discounts supported.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['return','refund pos','ပြန်လဲ','ကုန်ပြန်']))
+    if (has(q, ['return','refund pos','ပြန်လဲ','ကုန်ပြန်','ငွေပြန်အမ်း pos','အလဲအထပ်']))
       return reply('pos-return', pick(lang,'POS မှာ Return/Refund မှတ်ထားနိုင်ပြီး Stock အလိုအလျောက် ပြန်ဝင်ပါတယ်နော် ↩️','POS records returns/refunds and restores stock automatically ↩️'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['discount','လျှော့ဈေး','အလျှော့']))
+    if (has(q, ['discount','လျှော့ဈေး','အလျှော့','promo','promotion pos']))
       return reply('pos-discount', pick(lang,'POS အရောင်းမှာ Discount (% (သို့) ကျပ်) ထည့်နိုင်ပါတယ်နော် 🏷️ ဝန်ထမ်း လျှော့ခွင့်ကိုလည်း Admin က ထိန်းထားနိုင်ပါတယ်။','POS sales support % or amount discounts 🏷️ Admin can control staff discount permission.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['အသုံးစရိတ်','expense']))
+    if (has(q, ['အသုံးစရိတ်','expense','နေ့စဉ်အသုံး','ကုန်ကျစရိတ် မှတ်']))
       return reply('pos-expense', pick(lang,'POS မှာ နေ့စဉ် အသုံးစရိတ် မှတ်ထားနိုင်ပြီး အမြတ်အစွန်း Report မှာ ထည့်တွက်ပေးပါတယ်နော် 💸 ဝန်ထမ်းက ယနေ့ အသုံးစရိတ်ကို ကြည့်/ထည့်/ပြင်/ဖျက် လုပ်နိုင်ပါတယ်။','POS records daily expenses and includes them in profit reports 💸 Staff can view/add/edit/delete today expenses.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['supplier','ပစ္စည်းသွင်း','ကုန်ဝင် မှတ်','purchase']))
+    if (has(q, ['supplier','ပစ္စည်းသွင်း','ကုန်ဝင် မှတ်','purchase','အဝယ်စာရင်း']))
       return reply('pos-supplier', pick(lang,'POS မှာ ကုန်ဝင် (ဘယ်သူ့ဆီက) မှတ်ထားနိုင်ပြီး Supplier ကို ပေးရန်ကျန် အကြွေးလည်း ခွဲမှတ်နိုင်ပါတယ်နော် 🚚','POS records goods-in (from whom) and supplier payables separately 🚚'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
     if (has(q, ['service အလုပ်','ပြင်အလုပ် မှတ်','job card','warranty မှတ်']))
       return reply('pos-service', pick(lang,'POS မှာ Service အလုပ် (စက်လက်ခံ/ပြင်/ပြန်ပေး) နဲ့ Supplier Warranty မှတ်ထားနိုင်ပါတယ်နော် 🔧 Service ဘောက်ချာ ဒီဇိုင်းလည်း သီးသန့် ပြင်နိုင်ပါတယ်။','POS tracks service jobs (receive/repair/return) and supplier warranty 🔧 Service voucher design is customizable separately.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['guide','သင်တန်း','tutorial','သုံးနည်း သင်','ဘယ်လိုသုံးရ pos']))
+    if (has(q, ['guide','သင်တန်း','tutorial','သုံးနည်း သင်','ဘယ်လိုသုံးရ pos','အသုံးပြုနည်း','လမ်းညွှန်']))
       return reply('pos-guide', pick(lang,'POS ထဲမှာ မြန်မာလို Guide (ပုံနဲ့တကွ) နဲ့ Tutorial Video တွေ ပါပါတယ်နော် 📖 မသိတာရှိရင် Telegram ကနေ မေးလို့လည်း ရပါတယ်။','POS includes a Burmese guide with pictures and tutorial videos 📖 You can also ask us on Telegram.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['windows ဘယ်','system requirement','စက်အနိမ့်ဆုံး','spec လို pos']))
+    if (has(q, ['windows ဘယ်','system requirement','requirement','စက်အနိမ့်ဆုံး','spec လို pos','windows လို','စက်လိုအပ်ချက်']))
       return reply('pos-requirement', pick(lang,'NeoTech POS က Windows 10/11 Computer မှာ သုံးနိုင်ပါတယ်နော် 🖥️ Offline ဖြစ်လို့ စက်အရမ်းအားကောင်းဖို့ မလိုပါဘူး။ ကိုယ့်စက်နဲ့ ရမရ သေချာချင်ရင် ၁၅ ရက် အခမဲ့ စမ်းသုံးကြည့်ပါနော်။','NeoTech POS runs on Windows 10/11 PCs 🖥️ It is offline and does not need a powerful machine. Try the 15-day free trial on your PC.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS စမ်းသုံးရန်','POS ဈေးနှုန်း']});
-    if (has(q, ['logo ထည့်','ဆိုင်နာမည် ထည့်','customize','ပုံစံ ပြင်','theme']))
+    if (has(q, ['logo ထည့်','ဆိုင်နာမည် ထည့်','customize','ပုံစံ ပြင်','theme','menu ပြင်','အရောင် ပြောင်း']))
       return reply('pos-customize', pick(lang,'POS မှာ ဆိုင်နာမည်/Logo၊ ဘောက်ချာ ပုံစံ၊ Menu နာမည်/ဖျောက်/ပြန်စီ၊ Theme အရောင် အကုန် Customize လုပ်နိုင်ပါတယ်နော် 🎨','POS is fully customizable: shop name/logo, voucher design, menu rename/hide/reorder, themes 🎨'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['နေ့ပိတ်','daily close','ငွေစာရင်း ချုပ်','အရောင်းချုပ်']))
+    if (has(q, ['နေ့ပိတ်','daily close','ငွေစာရင်း ချုပ်','အရောင်းချုပ်','နေ့စဉ် ချုပ်','ငွေချုပ်']))
       return reply('pos-daily', pick(lang,'POS မှာ နေ့စဉ် အရောင်း/အသုံးစရိတ်/အမြတ် စာရင်းချုပ် ကြည့်နိုင်ပြီး PDF Report လည်း ထုတ်နိုင်ပါတယ်နော် 📊','POS shows daily sales/expense/profit summaries with PDF reports 📊'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['barcode','ဘားကုဒ်','scanner','စကန်နာ']))
+    if (has(q, ['barcode','ဘားကုဒ်','scanner','စကန်နာ','scan ဖတ်','camera scan']))
       return reply('pos-barcode', pick(lang,'NeoTech POS မှာ Barcode Scanner (USB) ချိတ်သုံးနိုင်သလို Camera နဲ့လည်း Scan ဖတ်နိုင်ပါတယ်နော် 📷 ပစ္စည်းကို Scan ဖတ်လိုက်တာနဲ့ အရောင်းထဲ တန်းဝင်ပြီး ဈေး/Stock အလိုအလျောက် တွက်ပေးပါတယ်။ Scanner မရှိလည်း နာမည်ရိုက်ရှာပြီး ရောင်းလို့ရပါတယ်နော်။','NeoTech POS works with a USB barcode scanner and camera scanning 📷 Scanning adds the item with price/stock automatically. You can also search by name without a scanner.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['printer','ပရင်တာ','80mm','58mm','a5','ဘောက်ချာ ထုတ်']))
+    if (has(q, ['printer','ပရင်တာ','80mm','58mm','a5','a4','ဘောက်ချာ ထုတ်','ဘောက်ချာ print','thermal']))
       return reply('pos-printer', pick(lang,'POS ဘောက်ချာကို A4 / A5 / 80mm / 58mm Printer အမျိုးမျိုးနဲ့ ထုတ်နိုင်ပါတယ်နော် 🖨️ Thermal Printer (80mm) ဆိုရင် ဆိုင်အရောင်းအတွက် အမြန်ဆုံးပါ။ Print Customize မှာ ဆိုင်နာမည်/Logo/ပုံစံ ပြင်လို့ရပါတယ်။','POS vouchers print on A4 / A5 / 80mm / 58mm printers 🖨️ An 80mm thermal printer is fastest for shop sales. Shop name/logo/layout are customizable.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['ဝန်ထမ်း','staff','permission','ခွင့်ပြု','အလုပ်သမား']))
+    if (has(q, ['ဝန်ထမ်း','staff','permission','ခွင့်ပြု','အလုပ်သမား','cashier','အရောင်းဝန်ထမ်း','admin account']))
       return reply('pos-staff', pick(lang,'POS မှာ Owner/Admin နဲ့ ဝန်ထမ်း အကောင့် ခွဲထားနိုင်ပါတယ်နော် 👥 ဝန်ထမ်းက ယနေ့အရောင်းပဲ မြင်ရပြီး အမြတ်/ကုန်ကျစရိတ် မမြင်ရအောင် သတ်မှတ်ထားလို့ရပါတယ်။ ဘယ် Menu သုံးခွင့်ပေးမလဲဆိုတာ Admin က ရွေးပေးနိုင်ပါတယ်နော်။','POS has owner/admin and staff accounts 👥 Staff can be limited to today sales only, without seeing profit/cost. Admin controls which menus each person can use.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['stock','လက်ကျန်','ကုန်ဝင်','ကုန်ထွက်','ပစ္စည်းစာရင်း']))
+    if (has(q, ['stock','လက်ကျန်','ကုန်ဝင်','ကုန်ထွက်','ပစ္စည်းစာရင်း','inventory','ပစ္စည်းကျန်']))
       return reply('pos-stock', pick(lang,'POS မှာ လက်ကျန် Stock ကို အလိုအလျောက် တွက်ပေးပါတယ်နော် 📦 ကုန်ဝင် (ဘယ်သူ့ဆီက)၊ ကုန်ထွက် (ဘယ်သူ့ဆီ)၊ အရောင်း ခွဲမှတ်ထားပြီး Stock နည်းလာရင် သတိပေးပါတယ်။','POS tracks remaining stock automatically 📦 Goods-in, goods-out and sales are recorded separately, with low-stock awareness.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['အကြွေး','debt','အတိုး','ပေးရန်ရှိ']))
+    if (has(q, ['အကြွေး','debt','အတိုး','ပေးရန်ရှိ','ရရန်ရှိ','customer အကြွေး']))
       return reply('pos-debt', pick(lang,'POS မှာ အကြွေးယူတဲ့ Customer စာရင်း၊ ပေးရန်ကျန်၊ ပြန်ဆပ်တာ မှတ်ထားနိုင်ပါတယ်နော် 📒 Supplier ကို ပေးရန်ရှိတာလည်း ခွဲမှတ်နိုင်ပါတယ်။','POS records customer debt, remaining balances and repayments 📒 Supplier payables are tracked separately too.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['report','အစီရင်ခံ','အမြတ်','စာရင်းချုပ်','profit']))
+    if (has(q, ['report','အစီရင်ခံ','အမြတ်','စာရင်းချုပ်','profit','pdf report','လစဉ် စာရင်း']))
       return reply('pos-report', pick(lang,'POS မှာ နေ့စဉ်/လစဉ် အရောင်း၊ အမြတ်၊ အသုံးစရိတ် Report တွေ ကြည့်နိုင်ပြီး PDF ထုတ်လို့လည်း ရပါတယ်နော် 📊','POS shows daily/monthly sales, profit and expense reports, with PDF export 📊'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['backup','data ပျောက်','data လုံခြုံ','စာရင်း ပျောက်']))
+    if (has(q, ['backup','data ပျောက်','data လုံခြုံ','စာရင်း ပျောက်','auto backup','data သိမ်း']))
       return reply('pos-backup', pick(lang,'POS Data က ကိုယ့် Computer ထဲမှာပဲ ရှိပြီး Auto Backup လည်း ပါပါတယ်နော် 💾 USB/Drive ထဲ Backup ဖိုင် ပုံမှန် ကူးထားရင် Computer ပျက်ရင်တောင် စာရင်း ပြန်ရနိုင်ပါတယ်။','POS data stays on your own computer with auto backup 💾 Copy the backup to USB/Drive regularly so records survive a PC failure.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
     if (has(q, ['internet လို','အင်တာနက် လို','online လို','wifi လို']))
       return reply('pos-offline', pick(lang,'POS သုံးဖို့ Internet မလိုပါဘူးနော် ✅ Offline အလုပ်လုပ်ပါတယ်။ Activation Key ထည့်ချိန်မှာပဲ Internet တစ်ကြိမ် လိုပါတယ်။','No internet needed to use the POS ✅ It works offline; internet is needed once for activation.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
@@ -890,23 +1009,35 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
     ['winrar','7-zip peazip bandizip archive','WinRAR'],
     ['microsoft word','libreoffice wps office document','Microsoft Word'],
     ['microsoft excel','libreoffice wps office spreadsheet','Microsoft Excel'],
-    ['microsoft powerpoint','libreoffice wps office presentation','Microsoft PowerPoint']
+    ['microsoft powerpoint','libreoffice wps office presentation','Microsoft PowerPoint'],
+    ['after effects','shotcut kdenlive capcut video editor','Adobe After Effects'],
+    ['autocad','inkscape blender design 3d','AutoCAD'],
+    ['coreldraw','inkscape vector design','CorelDRAW'],
+    ['microsoft office','libreoffice wps office document','Microsoft Office'],
+    ['adobe acrobat pro','pdf24 creator stirling pdf editor','Adobe Acrobat Pro'],
+    ['spotify premium','spotify clementine music player','Spotify Premium'],
+    ['youtube premium','youtube video browser','YouTube Premium'],
+    ['netflix','youtube kodi video player','Netflix'],
+    ['camtaisa','obs studio screen recorder','Camtasia'],
+    ['camtasia','obs studio screen recorder','Camtasia'],
+    ['zoom pro','zoom jitsi meet meeting','Zoom Pro'],
+    ['teamviewer premium','anydesk rustdesk remote desktop','TeamViewer Premium']
   ];
   for (var pa = 0; pa < PAID_ALT.length; pa++) {
-    if (q.indexOf(PAID_ALT[pa][0]) !== -1 && has(q, ['software','ဆော့ဖ်ဝဲ','download','ဒေါင်း','လိုချင်','ရှိလား','အခမဲ့','free','သုံးချင်'])) {
+    if (q.indexOf(PAID_ALT[pa][0]) !== -1 && has(q, ['software','ဆော့ဖ်ဝဲ','download','ဒေါင်း','လိုချင်','ရှိလား','အခမဲ့','free','သုံးချင်','ပေး','ရချင်','premium','pro'])) {
       var paFound = searchApps(apps, PAID_ALT[pa][1], 5);
       var paCards = cardsOf(paFound, lang);
       return reply('free-alternative', pick(lang,
-        PAID_ALT[pa][2] + ' က Paid Software မို့ အခမဲ့ မပေးနိုင်ပါဘူးနော် 🙏 အစားထိုး အခမဲ့ တရားဝင် သုံးနိုင်တာလေးတွေ ပြထားပါတယ် — အလုပ်အများစု လုပ်နိုင်ပါတယ်နော်။',
-        PAID_ALT[pa][2] + ' is paid software, so we cannot provide it free 🙏 Here are free, legitimate alternatives that cover most tasks.'),
+        PAID_ALT[pa][2] + ' က Paid Software မို့ အခမဲ့ မပေးနိုင်ပါဘူးနော် 🙏 အစားထိုး အခမဲ့ တရားဝင် သုံးနိုင်တာက ' + (paFound[0] ? paFound[0].name : 'အခမဲ့ Software') + ' ပါနော် — အလုပ်အများစု လုပ်နိုင်ပါတယ်။ တခြား ရွေးချယ်စရာတွေလည်း အောက်မှာ ပြထားပါတယ်။',
+        PAID_ALT[pa][2] + ' is paid software, so we cannot provide it free 🙏 A free, legitimate alternative is ' + (paFound[0] ? paFound[0].name : 'free software') + ', which covers most tasks. More options below.'),
         { cards: paCards, lastResults: paCards, chips: CHIPS });
     }
   }
   /* recommend by need */
-  var need = has(q, ['စက်ဝယ်','pc ဝယ်','laptop ဝယ်','computer ဝယ်']) ? null : needReply(q, lang, apps);
+  var need = has(q, ['စက်ဝယ်','စက် ဝယ်','pc ဝယ်','laptop ဝယ်','computer ဝယ်','သိန်း']) && has(q, ['ဝယ်','သိန်း','gaming','edit']) ? null : needReply(q, lang, apps);
   if (need) return need;
   /* PC buying advice */
-  if (has(q, ['pc ဝယ်','computer ဝယ်','laptop ဝယ်','စက်ဝယ်','buy a pc','buy laptop','ဘယ် laptop','ဘယ် computer','gaming pc','game ဆော့ဖို့','edit လုပ်ဖို့ စက်','ကျောင်းသုံး','ရုံးသုံး စက်','office သုံး စက်'])) {
+  if (has(q, ['pc ဝယ်','computer ဝယ်','laptop ဝယ်','စက်ဝယ်','စက် ဝယ်','buy a pc','buy laptop','ဘယ် laptop','ဘယ် computer','gaming pc','game ဆော့ဖို့','edit လုပ်ဖို့ စက်','edit စက်','ကျောင်းသုံး','ရုံးသုံး စက်','office သုံး စက်']) || (has(q, ['ဝယ်ချင်တယ်','ဝယ်ချင်']) && has(q, ['သိန်း','gaming','edit','laptop','computer','pc']))) {
     var lakh = budgetLakh(q);
     var use = has(q,['game','gaming','ဂိမ်း']) ? 'gaming' : has(q,['edit','video','တည်းဖြတ်']) ? 'editing' : has(q,['ကျောင်း','student','စာသင်']) ? 'student' : 'office';
     var specMy = use==='gaming' ? 'Gaming ဆိုရင် CPU အလယ်အလတ် + RAM 16GB + SSD 512GB + Graphics Card သီးသန့် ပါတာ ရွေးပါနော် 🎮 Graphics က အရေးအကြီးဆုံးပါ။'
@@ -1098,7 +1229,8 @@ function imageBlocked(text) {
 }
 function translateImagePrompt(subject) {
   var s = ' ' + norm(subject) + ' ', out = [];
-  var sorted = IMAGE_WORDS.slice().sort(function (a, b) { return b[0].length - a[0].length; });
+  if (!translateImagePrompt._sorted) translateImagePrompt._sorted = IMAGE_WORDS.slice().sort(function (a, b) { return b[0].length - a[0].length; });
+  var sorted = translateImagePrompt._sorted;
   sorted.forEach(function (pair) {
     if (s.indexOf(pair[0]) !== -1) { out.push(pair[1]); s = s.split(pair[0]).join(' '); }
   });
@@ -1119,7 +1251,7 @@ function parseImageRequest(input, ctx) {
     return { subject: '', prompt: '', needSubject: true };
   }
   var trigger = null, m;
-  if (has(q, ['ပုံထုတ်', 'ပုံဆွဲ', 'ပုံဖန်တီး', 'ပုံလုပ်', 'ဓာတ်ပုံထုတ်', 'ဓာတ်ပုံဆွဲ', 'image ထုတ်', 'poster ထုတ်', 'poster လုပ်', 'ပိုစတာ ထုတ်', 'ပိုစတာ လုပ်', 'pon htoke', 'pon swal', 'pon lote', 'ပုံလေး ထုတ်', 'ပုံလေး ဆွဲ', 'ပုံလေး လုပ်', 'တစ်ပုံ ထုတ်', 'တစ်ပုံ လုပ်', 'တပုံ ထုတ်']) ||
+  if (has(q, ['ပုံထုတ်', 'ပုံဆွဲ', 'ပုံဖန်တီး', 'ပုံလုပ်', 'ဓာတ်ပုံထုတ်', 'ဓာတ်ပုံဆွဲ', 'image ထုတ်', 'poster ထုတ်', 'poster လုပ်', 'ပိုစတာ ထုတ်', 'ပိုစတာ လုပ်', 'pon htoke', 'pon swal', 'pon lote', 'ပုံလေး ထုတ်', 'ပုံလေး ဆွဲ', 'ပုံလေး လုပ်', 'တစ်ပုံ ထုတ်', 'တစ်ပုံ လုပ်', 'တပုံ ထုတ်', 'ပုံတစ်ပုံ', 'ပုံလေး လုပ်ပေး', 'ပုံဖန်တီးပေး', 'image လုပ်', 'image ဖန်တီး', 'ပုံဆွဲပေး', 'ပုံထုတ်ပေး']) ||
       /(ပုံ|ဓာတ်ပုံ|ပိုစတာ|poster)\s*[^?？]*?(ထုတ်|ဆွဲ|ဖန်တီး|လုပ်ပေး)/.test(q))
     trigger = 'my';
   else if (/\b(generate|create|make|draw|paint)\b[^.?!]*\b(image|picture|photo|poster|logo|artwork|drawing)\b/.test(q) ||
@@ -1127,6 +1259,8 @@ function parseImageRequest(input, ctx) {
            /^\s*(draw|paint)\s+(a|an|the|me)\b/.test(q) ||
            /\b(make|create|generate|draw)\s+me\s+(a|an|the)\b/.test(q))
     trigger = 'en';
+  if (!trigger && imageBlocked(raw) && has(q, ['image','picture','photo','draw','ပုံ'])) return { subject: q, prompt: '', blocked: true };
+  if (!trigger && /^(draw|paint|image|picture|ပုံထုတ်|ပုံဆွဲ)[\s?？!.]*$/.test(q)) return { subject: '', prompt: '', needSubject: true };
   if (!trigger) return null;
   var subject = q
     .replace(/ပုံထုတ်ပေးပါ|ပုံထုတ်ပေး|ပုံထုတ်ပါ|ပုံထုတ်|ပုံဆွဲပေးပါ|ပုံဆွဲပေး|ပုံဆွဲ|ပုံဖန်တီးပေးပါ|ပုံဖန်တီးပေး|ပုံဖန်တီး|ပုံလုပ်ပေးပါ|ပုံလုပ်ပေး|ပုံလုပ်|ဓာတ်ပုံထုတ်ပေး|ဓာတ်ပုံထုတ်|ဓာတ်ပုံဆွဲ/g, ' ')
@@ -1370,7 +1504,7 @@ function troubleshoot(q, lang, apps) {
       'Software မပွင့်ရင် 🧩\n၁။ Restart လုပ်ကြည့်ပါ\n၂။ Software ကို Update လုပ်ပါ (သို့) ပြန်တပ်ကြည့်ပါ\n၃။ Windows Update လုပ်ထားလား စစ်ပါ\n၄။ Crack Software ဆိုရင် Virus ကြောင့် ဖြစ်တတ်လို့ အခမဲ့ တရားဝင် အစားထိုး သုံးပါနော်\nမရရင် ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
       'Software not opening 🧩\n1. Restart\n2. Update or reinstall the software\n3. Check Windows Update\n4. Cracked software often breaks from viruses — use a free legitimate alternative\nBring it in if it persists.',
       apps, null);
-  if (has(q, ['စာလုံးအတုံးအခဲ', 'font မမှန်', 'မြန်မာစာ မပေါ်', 'tofu', 'အတုံးအခဲပေါ်', 'zawgyi', 'ဇော်ဂျီ']))
+  if (has(q, ['စာလုံးအတုံးအခဲ', 'အတုံးအခဲ', 'font မမှန်', 'မြန်မာစာ မပေါ်', 'tofu', 'အတုံးအခဲပေါ်', 'zawgyi', 'ဇော်ဂျီ']))
     return troubleReply(lang,
       'မြန်မာစာ အတုံးအခဲ (□□□) ပေါ်ရင် Font ပြဿနာပါနော် 🔤\n၁။ Pyidaungsu Unicode Font တပ်ပါ (အောက်မှာ ရှာပေးထားပါတယ်)\n၂။ Zawgyi နဲ့ ရေးထားတဲ့ စာက Unicode မှာ မမှန်နိုင်လို့ ပြောင်းဖတ်ရပါတယ်\n၃။ Keyboard ကို Unicode လက်ကွက် ထားပါ\nဆိုင်မှာ Font/Keyboard Setup လုပ်ပေးပါတယ် — Software Setup စတင်ဈေး 15,000 ကျပ်ပါနော်။',
       'Myanmar text showing boxes (□□□) is a font problem 🔤\n1. Install Pyidaungsu Unicode font (below)\n2. Zawgyi text needs conversion for Unicode\n3. Use a Unicode keyboard layout\nWe offer font/keyboard setup from 15,000 Ks.',
@@ -1398,55 +1532,200 @@ function troubleshoot(q, lang, apps) {
   return null;
 }
 
+/* Simple safe markdown for bot replies: escape HTML first, then **bold**,
+   - / * bullets -> list, line breaks preserved. No raw HTML from model. */
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function renderMarkdown(text) {
+  var lines = escHtml(text).split('\n'), out = [], inList = false;
+  function inline(t) {
+    return t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/(^|[^*])\*([^\s*][^*]*)\*/g, '$1<em>$2</em>');
+  }
+  lines.forEach(function (line) {
+    var m = line.match(/^\s*[-*•]\s+(.*)$/);
+    if (m) {
+      if (!inList) { out.push('<ul class="ntai-ul">'); inList = true; }
+      out.push('<li>' + inline(m[1]) + '</li>');
+    } else {
+      if (inList) { out.push('</ul>'); inList = false; }
+      out.push(inline(line));
+    }
+  });
+  if (inList) out.push('</ul>');
+  return out.join('<br>').replace(/<br>(<\/?ul[^>]*>)/g, '$1').replace(/(<\/ul>)<br>/g, '$1').replace(/<br>(<li>)/g, '$1').replace(/(<\/li>)<br>/g, '$1');
+}
+
+function filterSessions(sessions, query) {
+  var q = String(query || '').trim().toLowerCase();
+  var list = Array.isArray(sessions) ? sessions : [];
+  if (!q) return list.slice();
+  return list.filter(function (x) {
+    return String((x && x.title) || '').toLowerCase().indexOf(q) !== -1;
+  });
+}
+function collectImages(sessions) {
+  var out = [];
+  (Array.isArray(sessions) ? sessions : []).forEach(function (sess) {
+    ((sess && sess.messages) || []).forEach(function (m) {
+      if (m && m.image && (m.image.src || m.image.subject))
+        out.push({ src: m.image.src || '', subject: m.image.subject || '',
+          sessionId: sess.id, sessionTitle: sess.title || '' });
+    });
+  });
+  return out;
+}
+function isAiRoute(hash) {
+  var h = String(hash == null ? '' : hash);
+  return h === '#/ai' || h.indexOf('#/ai/') === 0 || h.indexOf('#/ai?') === 0;
+}
+
 var NeoTechAI = { CONFIG: CONFIG, answer: answer, routeAnswer: routeAnswer, searchApps: searchApps, closestApps: closestApps, expandRoman: expandRoman, CHIPS: CHIPS,
   parseImageRequest: parseImageRequest, translateImagePrompt: translateImagePrompt,
   pollinationsUrl: pollinationsUrl, checkImageLimit: checkImageLimit,
   generateImage: generateImage, imageBlocked: imageBlocked, IMAGE_WORDS: IMAGE_WORDS,
   EMBEDDED_APPS: EMBEDDED_APPS, EMBEDDED_CATEGORIES: EMBEDDED_CATEGORIES,
-  catalogApps: catalogApps, catalogCategories: catalogCategories };
+  catalogApps: catalogApps, catalogCategories: catalogCategories, renderMarkdown: renderMarkdown, isAiRoute: isAiRoute,
+  filterSessions: filterSessions, collectImages: collectImages };
 if (typeof module !== 'undefined' && module.exports) module.exports = NeoTechAI;
 if (typeof window !== 'undefined') window.NeoTechAI = NeoTechAI;
 
-/* ---------------- browser UI ---------------- */
+/* ---------------- browser UI: full-page Gemini-style chat (#/ai) ---------------- */
 if (typeof document === 'undefined' || typeof window === 'undefined') return;
 
+var FONT = '"Manrope","Noto Sans Myanmar","Pyidaungsu","Myanmar Text","Noto Sans Myanmar UI",system-ui,sans-serif';
+var SUGGESTIONS = [
+  { icon: '✨', label: 'POS ဈေးနှုန်း မေးရန်', send: 'POS ဈေးနှုန်း' },
+  { icon: '🖥️', label: 'Software ရှာရန်', send: 'Software ရှာရန်' },
+  { icon: '🔧', label: 'Computer ပြဿနာ ဖြေရှင်းရန်', send: 'Computer ပြင်ရန်' },
+  { icon: '🎨', label: 'ပုံထုတ်ရန်', send: 'ပုံထုတ်ရန်' },
+  { icon: '📍', label: 'ဆိုင်လိပ်စာ/ဖုန်း', send: 'ဆိုင်လိပ်စာ/ဖုန်း' }
+];
+
 var CSS = [
-'.ntai-fab{position:fixed;right:18px;bottom:24px;z-index:980;display:flex;align-items:center;gap:9px;border:1px solid rgba(125,211,252,.55);cursor:pointer;color:#fff;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;padding:10px 16px 10px 10px;border-radius:999px;background:linear-gradient(145deg,#1d6fe0,#0b2f66 70%);box-shadow:0 16px 38px rgba(0,16,48,.55),inset 0 1px 0 rgba(255,255,255,.4)}',
+'.ntai-fab{position:fixed;right:18px;bottom:24px;z-index:980;display:flex;align-items:center;gap:9px;border:1px solid rgba(125,211,252,.55);cursor:pointer;color:#fff;font:800 16px/1.3 ' + FONT + ';padding:10px 16px 10px 10px;border-radius:999px;background:linear-gradient(145deg,#1d6fe0,#0b2f66 70%);box-shadow:0 16px 38px rgba(0,16,48,.55),inset 0 1px 0 rgba(255,255,255,.4)}',
 '.ntai-fab:hover{filter:brightness(1.12)}',
+'.ntai-fab.nt-hide{display:none}',
 '.ntai-logo{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:19px;font-weight:900;font-style:italic;color:#fff;background:radial-gradient(circle at 32% 28%,#7dd3fc,#1d6fe0 55%,#082a5c);box-shadow:inset 0 1px 2px rgba(255,255,255,.7),0 4px 12px rgba(0,20,60,.5)}',
-'.ntai-panel{position:fixed;right:18px;bottom:92px;z-index:981;width:min(392px,calc(100vw - 20px));height:min(600px,calc(100dvh - 116px));display:none;flex-direction:column;overflow:hidden;border-radius:22px;border:1px solid rgba(125,211,252,.4);background:linear-gradient(170deg,#0a2a57,#061a38 60%);color:#eaf4ff;font:400 15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 30px 70px rgba(0,8,32,.65)}',
-'.ntai-panel.open{display:flex}',
-'.ntai-head{display:flex;align-items:center;gap:10px;padding:13px 14px;background:linear-gradient(120deg,#17457f,#0c2c5c);border-bottom:1px solid rgba(125,211,252,.3)}',
-'.ntai-title{flex:1;min-width:0}.ntai-title b{font-size:16px;display:block}.ntai-title span{font-size:12px;color:#a9cdf5}',
+'.ntai-navlink{color:#7dd3fc!important}',
+/* user 2026-12-24: hide floating TikTok/Facebook/Telegram promo circles + popup cards site-wide (in-page .pos-promo sections untouched) */
+'.promo-dock,.promo-card{display:none!important;visibility:hidden!important;pointer-events:none!important}',
+/* full page */
+'.ntai-page{position:fixed;left:0;right:0;bottom:0;top:var(--ntai-top,0px);z-index:49;display:none;color:#fff;font:400 16.5px/1.7 ' + FONT + ';background:radial-gradient(900px 560px at 85% 108%,rgba(59,130,246,.55),transparent 62%),radial-gradient(760px 480px at 8% -12%,rgba(124,58,237,.42),transparent 60%),radial-gradient(620px 420px at 55% 45%,rgba(14,165,233,.20),transparent 65%),linear-gradient(165deg,#020617 0%,#071a3d 46%,#0b2a63 78%,#123a8f 100%);background-size:140% 140%;animation:ntai-glow 16s ease-in-out infinite alternate}',
+'@keyframes ntai-glow{0%{background-position:0% 0%}100%{background-position:70% 90%}}',
+'.ntai-page.open{display:flex}',
+'.ntai-page{overflow:hidden}',
+'.ntai-page::before,.ntai-page::after{content:"";position:absolute;inset:-22%;pointer-events:none;z-index:0;will-change:transform,opacity}',
+'.ntai-page::before{background:radial-gradient(42% 34% at 22% 26%,rgba(56,189,248,.50),transparent 70%),radial-gradient(38% 32% at 82% 72%,rgba(124,58,237,.48),transparent 70%),radial-gradient(30% 26% at 64% 16%,rgba(59,130,246,.42),transparent 70%);filter:blur(34px);animation:ntai-drift 18s ease-in-out infinite alternate}',
+'.ntai-page::after{background-image:radial-gradient(rgba(255,255,255,.75) 1px,transparent 1.6px),radial-gradient(rgba(125,211,252,.65) 1px,transparent 1.6px);background-size:130px 130px,190px 190px;background-position:0 0,60px 90px;opacity:.34;animation:ntai-stars 42s linear infinite}',
+'@keyframes ntai-drift{0%{transform:translate3d(-3%,-2%,0) scale(1) rotate(0deg);opacity:.82}50%{opacity:1}100%{transform:translate3d(4%,3%,0) scale(1.14) rotate(4deg);opacity:.9}}',
+'@keyframes ntai-stars{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-130px,-190px,0)}}',
+'.ntai-main,.ntai-side{position:relative;z-index:1}',
+'.ntai-msg.bot{text-shadow:0 1px 10px rgba(0,4,20,.55)}',
+'@media (prefers-reduced-motion:reduce){.ntai-page,.ntai-page::before,.ntai-page::after{animation:none!important}}',
+
+'.ntai-side{flex:none;width:300px;display:flex;flex-direction:column;gap:4px;padding:16px 14px;background:rgba(2,8,26,.66);backdrop-filter:blur(14px);border-right:1px solid rgba(147,197,253,.20);overflow:hidden}',
+'.ntai-page.sidehide .ntai-side{display:none}',
+'.ntai-side-brand{display:flex;align-items:center;gap:6px;padding:2px 2px 14px}',
+'.ntai-side-brand b{flex:1;font-size:24px;font-weight:600;display:block;line-height:1.35;color:#fff}',
+'.ntai-side-brand span{font-size:12.5px;color:#c3d4f5}',
 '.ntai-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:5px;box-shadow:0 0 8px #34d399}',
-'.ntai-iconbtn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(125,211,252,.4);background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer;line-height:1}',
-'.ntai-history{display:none;flex-direction:column;gap:8px;padding:12px;overflow:auto;flex:1}',
-'.ntai-history.open{display:flex}',
-'.ntai-hrow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(125,211,252,.25);border-radius:14px;padding:10px 12px}',
-'.ntai-hrow button:first-child{flex:1;text-align:left;background:none;border:0;color:#eaf4ff;font:600 14px system-ui,sans-serif;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-'.ntai-hrow small{display:block;color:#93b8e4;font-weight:400}',
-'.ntai-del{flex:none;background:none;border:0;color:#fda4af;font-size:16px;cursor:pointer}',
-'.ntai-msgs{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}',
-'.ntai-msg{max-width:88%;padding:10px 13px;border-radius:16px;white-space:normal;word-break:break-word}',
-'.ntai-msg.user{align-self:flex-end;background:linear-gradient(145deg,#2b8cff,#1450b4);color:#fff;border-bottom-right-radius:5px}',
-'.ntai-msg.bot{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid rgba(125,211,252,.22);border-bottom-left-radius:5px}',
-'.ntai-cards{display:flex;flex-direction:column;gap:8px;margin-top:9px}',
-'.ntai-card{display:block;text-decoration:none;color:#eaf4ff;background:rgba(6,27,58,.75);border:1px solid rgba(56,189,248,.45);border-radius:13px;padding:9px 12px}',
-'.ntai-card b{color:#7dd3fc}.ntai-card span{display:block;font-size:13px;color:#c4dcf7}.ntai-card em{font-style:normal;font-size:12px;color:#93b8e4}',
-'.ntai-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}',
-'.ntai-btns a{text-decoration:none;color:#fff;font-weight:700;font-size:13px;padding:7px 12px;border-radius:999px;background:linear-gradient(145deg,#1d6fe0,#0b3a7d);border:1px solid rgba(125,211,252,.5)}',
-'.ntai-chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 12px 10px}',
-'.ntai-chips button{cursor:pointer;color:#bae6fd;background:rgba(14,80,160,.35);border:1px solid rgba(56,189,248,.55);border-radius:999px;padding:7px 12px;font:700 13px system-ui,sans-serif}',
-'.ntai-imgwrap{margin-top:9px}',
-'.ntai-img{width:100%;max-width:320px;border-radius:14px;border:1px solid rgba(56,189,248,.5);display:block;background:rgba(6,27,58,.8);min-height:120px}',
-'.ntai-imgnote{font-size:12px;color:#93b8e4;margin-top:5px}',
-'.ntai-typing{align-self:flex-start;color:#a9cdf5;font-size:13px;padding:4px 8px}',
-'.ntai-form{display:flex;gap:8px;padding:11px;border-top:1px solid rgba(125,211,252,.3);background:rgba(4,18,42,.6)}',
-'.ntai-input{flex:1;min-width:0;border:1px solid rgba(125,211,252,.45);border-radius:999px;background:rgba(255,255,255,.09);color:#fff;padding:11px 15px;font:400 15px system-ui,sans-serif;outline:none}',
-'.ntai-input::placeholder{color:#93b8e4}',
-'.ntai-send{flex:none;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:18px;background:linear-gradient(145deg,#2b8cff,#0b3a7d);box-shadow:0 8px 20px rgba(0,30,90,.5)}',
-'@media (max-width:640px){.ntai-fab{right:12px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:8px 13px 8px 8px}.ntai-panel{right:10px;left:10px;width:auto;bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));height:min(560px,calc(100dvh - 230px))}.promo-dock{bottom:calc(156px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}}',
-'@media (min-width:641px){.promo-card{bottom:96px!important}}'
+'.ntai-item{display:flex;align-items:center;gap:18px;width:100%;min-height:56px;padding:10px 8px;border:0;border-radius:14px;background:none;cursor:pointer;color:#f2f2f2;text-align:left;font:400 18px/1.5 ' + FONT + '}',
+'.ntai-item:hover{background:rgba(59,130,246,.20)}',
+'.ntai-item .ic{flex:none;width:28px;text-align:center;font-size:21px}',
+'.ntai-search{width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px 16px;border-radius:999px;border:1px solid #333;background:#1a1a1a;color:#fff;font:400 15.5px/1.5 ' + FONT + ';outline:none}',
+'.ntai-settings{display:none;padding:8px;border-radius:14px;background:#141414;margin:4px 0}',
+'.ntai-settings.open{display:block}',
+'.ntai-settings button{display:block;width:100%;min-height:46px;padding:9px 12px;border:0;border-radius:10px;background:none;color:#f2f2f2;text-align:left;cursor:pointer;font:400 15.5px/1.5 ' + FONT + '}',
+'.ntai-settings button:hover{background:#232323}',
+'.ntai-chatbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;margin-top:12px;padding:13px 20px;border:0;border-radius:999px;cursor:pointer;color:#fff;font:600 18px/1.4 ' + FONT + ';background:#2f7bff}',
+'.ntai-chatbtn:hover{filter:brightness(1.12)}',
+
+'.ntai-side-label{font-size:16px;font-weight:500;color:#bfdbfe;padding:16px 8px 4px}',
+'.ntai-sessions{flex:1;overflow:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}',
+'.ntai-srow{display:flex;align-items:center;gap:4px;border-radius:14px;padding:2px 4px 2px 8px}',
+'.ntai-srow:hover{background:rgba(59,130,246,.16)}',
+'.ntai-srow.active{background:rgba(59,130,246,.30)}',
+'.ntai-srow button:first-child{flex:1;min-width:0;text-align:left;background:none;border:0;color:#f2f2f2;font:400 16px/1.55 ' + FONT + ';cursor:pointer;padding:9px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+'.ntai-srow small{display:block;color:#a9c2ec;font-weight:400;font-size:11.5px}',
+'.ntai-del{flex:none;min-width:42px;min-height:42px;background:none;border:0;border-radius:50%;color:#fda4af;font-size:16px;cursor:pointer}',
+'.ntai-del:hover{background:rgba(253,164,175,.14)}',
+'.ntai-side-foot{font-size:12.5px;color:#a9c2ec;line-height:1.6;padding:10px 8px 0}',
+'.ntai-main{flex:1;min-width:0;display:flex;flex-direction:column}',
+'.ntai-topbar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:transparent}',
+'.ntai-topbar b{flex:1;font-size:19px;font-weight:600;color:#fff;padding-left:6px}',
+'.ntai-iconbtn{flex:none;width:46px;height:46px;min-width:46px;min-height:46px;border-radius:50%;border:0;background:none;color:#fff;font-size:20px;cursor:pointer;line-height:1}',
+'.ntai-iconbtn:hover{background:rgba(59,130,246,.25)}',
+'.ntai-scroll{flex:1;overflow:auto;scroll-behavior:smooth}',
+'.ntai-col{max-width:820px;margin:0 auto;padding:14px 22px 18px;display:flex;flex-direction:column;gap:22px}',
+'.ntai-welcome{padding:9vh 2px 6px;text-align:left}',
+'.ntai-welcome h1{margin:0;font-size:clamp(28px,5vw,40px);font-weight:600;line-height:1.45;color:#fff}',
+'.ntai-welcome p{margin:10px 0 0;color:#dbeafe;font-size:16px}',
+'.ntai-suggest{display:flex;flex-direction:column;margin-top:30px}',
+'.ntai-srow2{display:flex;align-items:center;gap:20px;width:100%;text-align:left;cursor:pointer;color:#f2f2f2;background:none;border:0;border-radius:14px;padding:14px 8px;min-height:58px;font:400 18px/1.55 ' + FONT + '}',
+'.ntai-srow2:hover{background:rgba(59,130,246,.18)}',
+'.ntai-srow2 .ic{flex:none;width:30px;text-align:center;font-size:22px}',
+
+
+'.ntai-msg{word-break:break-word;letter-spacing:normal}',
+'.ntai-msg.user{align-self:flex-end;max-width:82%;padding:12px 18px;border-radius:24px;background:linear-gradient(145deg,#2f7bff,#1d4ed8);color:#fff;box-shadow:0 10px 26px rgba(29,78,216,.42)}',
+'.ntai-row{display:block}',
+'.ntai-avatar{display:none}',
+'.ntai-msg.bot{min-width:0}',
+'.ntai-msg strong{font-weight:800;color:#fff}',
+'.ntai-ul{margin:5px 0 5px 20px;padding:0}',
+'.ntai-ul li{margin:3px 0}',
+'.ntai-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}',
+'.ntai-card{display:block;text-decoration:none;color:#fff;background:rgba(10,30,68,.82);border:1px solid rgba(125,211,252,.45);border-radius:16px;padding:13px 15px}',
+'.ntai-card:hover{border-color:#7dd3fc;background:rgba(16,44,96,.92)}',
+'.ntai-card b{color:#8ab4f8}.ntai-card span{display:block;font-size:14px;line-height:1.65;color:#d6d6d6}.ntai-card em{font-style:normal;font-size:12px;color:#c3d4f5}',
+'.ntai-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}',
+'.ntai-btns a{text-decoration:none;color:#fff;font-weight:600;font-size:14.5px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;background:#2f7bff;border:0}',
+'.ntai-imgwrap{margin-top:12px}',
+'.ntai-img{width:100%;max-width:460px;border-radius:18px;border:0;display:block;background:#161616;min-height:140px}',
+'.ntai-imgnote{font-size:12.5px;color:#c3d4f5;margin-top:6px}',
+'.ntai-typing{display:flex;gap:10px;align-items:center;color:#c3d4f5;font-size:14.5px}',
+'.ntai-dots{display:inline-flex;gap:4px}.ntai-dots i{width:7px;height:7px;border-radius:50%;background:#8ab4f8;animation:ntai-blink 1.1s infinite}',
+'.ntai-dots i:nth-child(2){animation-delay:.18s}.ntai-dots i:nth-child(3){animation-delay:.36s}',
+'@keyframes ntai-blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}',
+'.ntai-composer{flex:none;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));background:transparent}',
+'.ntai-composer-in{max-width:820px;margin:0 auto}',
+'.ntai-chips{display:none;flex-wrap:wrap;gap:8px;padding:0 2px 10px}',
+'.ntai-chips.open{display:flex}',
+'.ntai-chips button{cursor:pointer;color:#fff;background:rgba(23,54,112,.88);border:1px solid rgba(125,211,252,.5);border-radius:999px;padding:10px 15px;min-height:44px;font:500 14px/1.5 ' + FONT + '}',
+'.ntai-chips button:hover{background:rgba(37,84,168,.95)}',
+'.ntai-form{display:flex;align-items:center;gap:4px;padding:10px;border-radius:999px;border:1px solid rgba(147,197,253,.55);background:rgba(15,35,75,.88);box-shadow:0 14px 40px rgba(2,10,40,.55),0 0 28px rgba(59,130,246,.28)}',
+'.ntai-form:focus-within{background:rgba(19,44,92,.95);border-color:#7dd3fc;box-shadow:0 14px 40px rgba(2,10,40,.55),0 0 0 3px rgba(56,189,248,.30),0 0 36px rgba(59,130,246,.45)}',
+'.ntai-input{flex:1;min-width:0;resize:none;border:0;background:transparent;color:#fff;padding:12px 6px;max-height:140px;font:400 17px/1.6 ' + FONT + ';outline:none}',
+'.ntai-plus,.ntai-mic{flex:none;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;border:0;background:none;color:#fff;font-size:26px;cursor:pointer;line-height:1}',
+'.ntai-plus:hover,.ntai-mic:hover{background:#333}',
+'.ntai-mic{font-size:21px}',
+'.ntai-mic.listening{background:#b3261e;animation:ntai-blink 1.1s infinite}',
+'.ntai-input::placeholder{color:#a8a8a8}',
+'.ntai-send{flex:none;width:52px;height:52px;min-width:52px;min-height:52px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:19px;background:#2f7bff}',
+'.ntai-send:hover{filter:brightness(1.15)}',
+'.ntai-hint{text-align:center;font-size:12px;color:#a9c2ec;margin-top:9px}',
+'.ntai-backdrop{display:none}',
+'.ntai-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}',
+'.ntai-gallery figure{margin:0}',
+'.ntai-gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#161616;display:block}',
+'.ntai-gallery figcaption{font-size:12.5px;color:#c3d4f5;margin-top:5px}',
+'@media (max-width:860px){',
+'.ntai-side{position:fixed;top:var(--ntai-top,0px);bottom:0;left:0;z-index:60;width:min(340px,92vw);transform:translateX(-105%);transition:transform .22s ease;background:rgba(2,8,26,.94)}',
+'.ntai-page.sidehide .ntai-side{display:flex}',
+'.ntai-page.drawer .ntai-side{transform:translateX(0)}',
+'.ntai-backdrop{display:none;position:fixed;inset:0;top:var(--ntai-top,0px);z-index:55;background:rgba(0,0,0,.65)}',
+'.ntai-page.drawer .ntai-backdrop{display:block}',
+'.ntai-topbar{display:flex}',
+'.ntai-col{padding:10px 18px 12px;gap:18px}',
+'.ntai-welcome{padding-top:6vh}',
+'.ntai-msg.user{max-width:88%}',
+'.ntai-composer{padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px))}',
+'.ntai-fab{right:12px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:9px 14px 9px 9px}',
+'}',
 ].join('\n');
 
 function esc(s) {
@@ -1482,36 +1761,89 @@ function init() {
   var style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
   var store = loadStore();
   var session = activeSession(store);
+  var prevBodyOverflow = '';
 
   var fab = document.createElement('button');
   fab.className = 'ntai-fab'; fab.type = 'button';
   fab.setAttribute('aria-label', 'NeoTech AI Agent ဖွင့်ရန်');
   fab.innerHTML = '<span class="ntai-logo" aria-hidden="true">N</span><span>NeoTech AI</span>';
 
-  var panel = document.createElement('section');
-  panel.className = 'ntai-panel'; panel.setAttribute('aria-label', 'NeoTech AI Agent chat');
-  panel.innerHTML =
-    '<div class="ntai-head"><span class="ntai-logo" aria-hidden="true">N</span>' +
-    '<div class="ntai-title"><b>NeoTech AI Agent</b><span><span class="ntai-dot"></span>Online · မြန်မာ / English</span></div>' +
-    '<button type="button" class="ntai-iconbtn" data-act="history" aria-label="Chat history">☰</button>' +
-    '<button type="button" class="ntai-iconbtn" data-act="new" aria-label="New chat">+</button>' +
-    '<button type="button" class="ntai-iconbtn" data-act="close" aria-label="Close chat">✕</button></div>' +
-    '<div class="ntai-history" aria-label="Chat sessions"></div>' +
-    '<div class="ntai-msgs" role="log" aria-live="polite"></div>' +
-    '<div class="ntai-chips"></div>' +
-    '<form class="ntai-form"><input class="ntai-input" type="text" autocomplete="off" ' +
-    'placeholder="မေးချင်တာ ရိုက်ပါ… / Ask anything…" aria-label="Message NeoTech AI">' +
-    '<button class="ntai-send" type="submit" aria-label="Send message">➤</button></form>';
-  document.body.appendChild(fab); document.body.appendChild(panel);
+  var page = document.createElement('section');
+  page.className = 'ntai-page'; page.setAttribute('aria-label', 'NeoTech AI Agent chat page');
+  page.innerHTML =
+    '<div class="ntai-backdrop" data-act="drawer-close"></div>' +
+    '<aside class="ntai-side" aria-label="NeoTech AI menu">' +
+      '<div class="ntai-side-brand"><b>NeoTech AI</b>' +
+      '<button type="button" class="ntai-iconbtn" data-act="search" aria-label="Search chats">🔍</button>' +
+      '<button type="button" class="ntai-iconbtn" data-act="drawer-close" aria-label="Close menu">✕</button></div>' +
+      '<input class="ntai-search" type="search" placeholder="Chat ရှာရန်…" aria-label="Search chats" hidden>' +
+      '<button type="button" class="ntai-item" data-act="images"><span class="ic">🖼️</span>ပုံများ</button>' +
+      '<button type="button" class="ntai-item" data-act="new"><span class="ic">＋</span>စကားအသစ်</button>' +
+      '<button type="button" class="ntai-item" data-act="settings"><span class="ic">⚙️</span>ဆက်တင်</button>' +
+      '<div class="ntai-settings">' +
+        '<button type="button" data-act="clear-name">👤 နာမည်မှတ်ထားတာ ဖျက်ရန်</button>' +
+        '<button type="button" data-act="clear-all">🗑 Chat အားလုံး ဖျက်ရန်</button>' +
+      '</div>' +
+      '<div class="ntai-side-label">🕐 စကားပြောမှတ်တမ်း</div>' +
+      '<div class="ntai-sessions"></div>' +
+      '<div class="ntai-side-foot">NeoTech Computer · ပျဉ်းမနား · 📞 09692887691</div>' +
+      '<button type="button" class="ntai-chatbtn" data-act="new">💬 Chat</button>' +
+    '</aside>' +
+    '<div class="ntai-main">' +
+      '<div class="ntai-topbar">' +
+        '<button type="button" class="ntai-iconbtn" data-act="drawer" aria-label="Menu">☰</button>' +
+        '<b>NeoTech AI</b>' +
+        '<button type="button" class="ntai-iconbtn" data-act="new" aria-label="New chat">✎</button>' +
+      '</div>' +
+      '<div class="ntai-scroll"><div class="ntai-col" role="log" aria-live="polite"></div></div>' +
+      '<div class="ntai-composer"><div class="ntai-composer-in">' +
+        '<div class="ntai-chips"></div>' +
+        '<form class="ntai-form">' +
+        '<button type="button" class="ntai-plus" data-act="plus" aria-label="Quick actions">＋</button>' +
+        '<textarea class="ntai-input" rows="1" autocomplete="off" ' +
+        'placeholder="NeoTech AI ကို မေးပါ" aria-label="Message NeoTech AI"></textarea>' +
+        '<button type="button" class="ntai-mic" data-act="mic" aria-label="Voice input" hidden>🎙️</button>' +
+        '<button class="ntai-send" type="submit" aria-label="Send message">➤</button></form>' +
+        '<div class="ntai-hint">Software · POS ဈေးနှုန်း · Computer ပြဿနာ · ပုံထုတ် — အကုန် မေးလို့ရပါတယ်</div>' +
+      '</div></div>' +
+    '</div>';
+  document.body.appendChild(fab); document.body.appendChild(page);
 
-  var msgsEl = panel.querySelector('.ntai-msgs'),
-      chipsEl = panel.querySelector('.ntai-chips'),
-      histEl = panel.querySelector('.ntai-history'),
-      input = panel.querySelector('.ntai-input'),
-      form = panel.querySelector('.ntai-form');
+  var colEl = page.querySelector('.ntai-col'),
+      scrollEl = page.querySelector('.ntai-scroll'),
+      chipsEl = page.querySelector('.ntai-chips'),
+      sessEl = page.querySelector('.ntai-sessions'),
+      input = page.querySelector('.ntai-input'),
+      form = page.querySelector('.ntai-form'),
+      searchInput = page.querySelector('.ntai-search'),
+      micBtn = page.querySelector('.ntai-mic');
 
+  /* ---- nav menu item (like Software / Products / Services) ---- */
+  function injectNav() {
+    var nav = document.getElementById('navLinks');
+    if (!nav || nav.querySelector('.ntai-navlink')) return;
+    var a = document.createElement('a');
+    a.href = '#/ai'; a.className = 'ntai-navlink'; a.setAttribute('data-route', 'ai');
+    a.textContent = '✨ NeoTech AI';
+    var anchor = nav.querySelector('.auth-menu-row');
+    if (anchor) nav.insertBefore(a, anchor); else nav.appendChild(a);
+    syncNav();
+  }
+  function syncNav() {
+    var nav = document.getElementById('navLinks'); if (!nav) return;
+    var link = nav.querySelector('.ntai-navlink'); if (!link) return;
+    link.classList.toggle('active', isAiRoute(window.location.hash));
+  }
+  injectNav();
+  if (typeof MutationObserver !== 'undefined') {
+    var navEl = document.getElementById('navLinks');
+    if (navEl) new MutationObserver(injectNav).observe(navEl, { childList: true });
+  }
+
+  function scrollBottom() { scrollEl.scrollTop = scrollEl.scrollHeight; }
   function renderChips(chips) {
     chipsEl.innerHTML = '';
+    if (!chips || !chips.length) chipsEl.classList.remove('open');
     (chips || []).forEach(function (c) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = c;
       b.addEventListener('click', function () { send(c); });
@@ -1519,7 +1851,7 @@ function init() {
     });
   }
   function msgHtml(m) {
-    var html = esc(m.text).replace(/\n/g, '<br>');
+    var html = renderMarkdown(m.text);
     if (m.cards && m.cards.length) {
       html += '<div class="ntai-cards">' + m.cards.map(function (c) {
         return '<a class="ntai-card" href="' + esc(c.href) + '"><b>' + esc(c.name) + '</b>' +
@@ -1545,42 +1877,63 @@ function init() {
     return html;
   }
   function appendMsg(m) {
-    var d = document.createElement('div');
-    d.className = 'ntai-msg ' + (m.role === 'user' ? 'user' : 'bot');
-    d.innerHTML = msgHtml(m);
-    var imgEl = d.querySelector ? d.querySelector('.ntai-img') : null;
-    if (imgEl) imgEl.addEventListener('error', function () {
-      var note = document.createElement('div'); note.className = 'ntai-imgnote';
-      note.textContent = 'ပုံတက်မလာသေးပါနော် 🙏 ခဏနေမှ "နောက်တစ်ပုံ" လို့ ပြန်ပြောကြည့်ပါ။';
-      imgEl.parentNode.appendChild(note);
-    });
-    msgsEl.appendChild(d);
-    msgsEl.scrollTop = msgsEl.scrollHeight;
-    return d;
-  }
-  function renderSession() {
-    msgsEl.innerHTML = ''; histEl.classList.remove('open'); msgsEl.style.display = '';
-    if (!session.messages.length) {
-      appendMsg({ role: 'bot', text: 'မင်္ဂလာပါ' + (store.name ? ' ' + store.name : '') +
-        ' 🙏 ကျွန်မက NeoTech AI Agent ပါနော်။ Software ရှာတာ၊ POS ဈေးနှုန်း၊ Computer ပြဿနာတွေ မေးလို့ရသလို ပုံလည်း ထုတ်ပေးနိုင်ပါတယ်နော် — ဥပမာ \'ကြောင်ပုံ ထုတ်ပေး\'။' });
-      renderChips(CHIPS);
+    var wrap;
+    if (m.role === 'user') {
+      wrap = document.createElement('div');
+      wrap.className = 'ntai-msg user';
+      wrap.innerHTML = msgHtml(m);
     } else {
-      session.messages.forEach(appendMsg);
-      var last = session.messages[session.messages.length - 1];
-      renderChips(last && last.chips && last.chips.length ? last.chips : CHIPS);
+      wrap = document.createElement('div');
+      wrap.className = 'ntai-row';
+      wrap.innerHTML = '<span class="ntai-avatar" aria-hidden="true">N</span>' +
+        '<div class="ntai-msg bot">' + msgHtml(m) + '</div>';
     }
-    msgsEl.scrollTop = msgsEl.scrollHeight;
+    var imgEl = wrap.querySelector ? wrap.querySelector('.ntai-img') : null;
+    if (imgEl) {
+      imgEl.addEventListener('load', scrollBottom);
+      imgEl.addEventListener('error', function () {
+        var note = document.createElement('div'); note.className = 'ntai-imgnote';
+        note.textContent = 'ပုံတက်မလာသေးပါနော် 🙏 ခဏနေမှ "နောက်တစ်ပုံ" လို့ ပြန်ပြောကြည့်ပါ။';
+        imgEl.parentNode.appendChild(note);
+      });
+    }
+    colEl.appendChild(wrap);
+    scrollBottom();
+    return wrap;
   }
-  function renderHistory() {
-    histEl.innerHTML = '';
-    if (!store.sessions.length) histEl.innerHTML = '<p>Chat မရှိသေးပါဘူးနော်</p>';
-    store.sessions.forEach(function (s) {
-      var row = document.createElement('div'); row.className = 'ntai-hrow';
+  function renderWelcome() {
+    var w = document.createElement('div');
+    w.className = 'ntai-welcome';
+    w.innerHTML = '<h1>မင်္ဂလာပါ' + (store.name ? ' ' + esc(store.name) : '') +
+      '၊<br>ဘာကူညီပေးရမလဲ?</h1>' +
+      '<p>NeoTech AI ပါနော် — ကြိုက်တာ မေးလို့ရပါတယ်။</p>' +
+      '<div class="ntai-suggest"></div>';
+    var grid = w.querySelector('.ntai-suggest');
+    SUGGESTIONS.forEach(function (s) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ntai-srow2';
+      b.innerHTML = '<span class="ic" aria-hidden="true">' + s.icon + '</span><span>' +
+        esc(s.label) + '</span>';
+      b.addEventListener('click', function () { send(s.send); });
+      grid.appendChild(b);
+    });
+    colEl.appendChild(w);
+  }
+  function renderSessions() {
+    sessEl.innerHTML = '';
+    var list = filterSessions(store.sessions, searchInput ? searchInput.value : '');
+    if (!list.length) {
+      sessEl.innerHTML = '<p style="color:#c3d4f5;padding:4px 8px">Chat မရှိသေးပါဘူးနော်</p>';
+      return;
+    }
+    list.forEach(function (s) {
+      var row = document.createElement('div');
+      row.className = 'ntai-srow' + (s.id === session.id ? ' active' : '');
       var open = document.createElement('button'); open.type = 'button';
       open.innerHTML = esc(s.title || 'Chat') + '<small>' + esc(new Date(s.updated).toLocaleString()) + '</small>';
       open.setAttribute('aria-label', 'Open chat ' + (s.title || ''));
       open.addEventListener('click', function () {
-        session = s; store.activeId = s.id; saveStore(store); renderSession(); input.focus();
+        session = s; store.activeId = s.id; saveStore(store);
+        page.classList.remove('drawer'); renderSession();
       });
       var del = document.createElement('button'); del.type = 'button'; del.className = 'ntai-del';
       del.textContent = '🗑'; del.setAttribute('aria-label', 'Delete this chat');
@@ -1588,10 +1941,23 @@ function init() {
         store.sessions = store.sessions.filter(function (x) { return x.id !== s.id; });
         if (!store.sessions.length) session = newSession(store);
         else if (session.id === s.id) { session = store.sessions[0]; store.activeId = session.id; }
-        saveStore(store); renderHistory();
+        saveStore(store); renderSession();
       });
-      row.appendChild(open); row.appendChild(del); histEl.appendChild(row);
+      row.appendChild(open); row.appendChild(del); sessEl.appendChild(row);
     });
+  }
+  function renderSession() {
+    colEl.innerHTML = '';
+    if (!session.messages.length) {
+      renderWelcome();
+      renderChips([]);
+    } else {
+      session.messages.forEach(appendMsg);
+      var last = session.messages[session.messages.length - 1];
+      renderChips(last && last.chips && last.chips.length ? last.chips : CHIPS);
+    }
+    renderSessions();
+    scrollBottom();
   }
   function pushMsg(m) {
     var stored = m;
@@ -1599,10 +1965,12 @@ function init() {
       stored = {}; for (var k in m) stored[k] = m[k];
       stored.image = { subject: m.image.subject, prompt: m.image.prompt, source: m.image.source, src: '' };
     }
+    var welcome = colEl.querySelector('.ntai-welcome');
+    if (welcome) welcome.remove();
     session.messages.push(stored); session.updated = Date.now();
     if (m.role === 'user' && session.messages.filter(function (x) { return x.role === 'user'; }).length === 1)
       session.title = m.text.slice(0, 42);
-    saveStore(store); appendMsg(m);
+    saveStore(store); appendMsg(m); renderSessions();
   }
   function loadImageRecord() {
     try { return JSON.parse(window.localStorage.getItem(CONFIG.imageStorageKey) || 'null'); }
@@ -1627,20 +1995,19 @@ function init() {
     if (r.imageRecord) { try { window.localStorage.setItem(CONFIG.imageStorageKey, JSON.stringify(r.imageRecord)); } catch (e) {} }
     pushMsg({ role: 'bot', text: r.text, cards: r.cards || [], buttons: r.buttons || [], chips: r.chips || [], image: r.image || null });
     renderChips(r.chips && r.chips.length ? r.chips : CHIPS);
-    if (r.openHref) {
-      window.location.hash = r.openHref;
-      if (window.innerWidth <= 640) closePanel();
-    }
+    if (r.openHref) window.location.hash = r.openHref; // hashchange exits AI page cleanly
   }
   function send(text) {
     text = String(text || '').trim(); if (!text) return;
     pushMsg({ role: 'user', text: text });
-    input.value = ''; renderChips([]);
+    input.value = ''; autoGrow(); renderChips([]);
     var typing = document.createElement('div');
     typing.className = 'ntai-typing';
-    typing.textContent = parseImageRequest(text, session.context)
-      ? 'ပုံထုတ်နေပါတယ်… ခဏစောင့်ပါနော် 🎨' : 'NeoTech AI ရိုက်နေပါတယ်…';
-    msgsEl.appendChild(typing); msgsEl.scrollTop = msgsEl.scrollHeight;
+    typing.innerHTML = '<span class="ntai-avatar" aria-hidden="true">N</span><span>' +
+      (parseImageRequest(text, session.context)
+        ? 'ပုံထုတ်နေပါတယ်… ခဏစောင့်ပါနော် 🎨' : 'NeoTech AI ရိုက်နေပါတယ်…') +
+      '</span><span class="ntai-dots"><i></i><i></i><i></i></span>';
+    colEl.appendChild(typing); scrollBottom();
     function done(r) { typing.remove(); applyReply(r); }
     var history = session.messages.map(function (m) { return { role: m.role, content: m.text }; });
     var started = Date.now();
@@ -1657,29 +2024,126 @@ function init() {
       setTimeout(function () { done(r); }, wait);
     }).catch(function () { done(localAnswer(text)); });
   }
-  function openPanel() { panel.classList.add('open'); renderSession(); setTimeout(function () { input.focus(); }, 60); }
-  function closePanel() { panel.classList.remove('open'); fab.focus(); }
+  function autoGrow() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+  }
 
-  fab.addEventListener('click', function () {
-    panel.classList.contains('open') ? closePanel() : openPanel();
+  function renderImages() {
+    var imgs = collectImages(store.sessions);
+    colEl.innerHTML = '';
+    var head = document.createElement('div'); head.className = 'ntai-welcome';
+    head.innerHTML = '<h1>🖼️ ပုံများ</h1><p>' + (imgs.length
+      ? 'NeoTech AI ထုတ်ပေးထားတဲ့ ပုံတွေပါနော်။'
+      : 'ပုံ မရှိသေးပါဘူးနော် — "ကြောင်ပုံ ထုတ်ပေး" လို့ မေးကြည့်ပါ။') + '</p>';
+    colEl.appendChild(head);
+    if (imgs.length) {
+      var gal = document.createElement('div'); gal.className = 'ntai-gallery';
+      imgs.forEach(function (im) {
+        var fig = document.createElement('figure');
+        fig.innerHTML = (im.src
+          ? '<img alt="' + esc(im.subject || 'NeoTech AI image') + '" loading="lazy" src="' + esc(im.src) + '">'
+          : '<div class="ntai-img" style="display:grid;place-items:center;min-height:0;aspect-ratio:1;font-size:34px">🎨</div>') +
+          '<figcaption>' + esc(im.subject || im.sessionTitle || '') + '</figcaption>';
+        gal.appendChild(fig);
+      });
+      colEl.appendChild(gal);
+    }
+    renderChips([]);
+    page.classList.remove('drawer');
+    scrollEl.scrollTop = 0;
+  }
+
+  /* ---- routing: #/ai full page, anything else = normal site ---- */
+  function headerOffset() {
+    var h = document.querySelector('header');
+    return h ? h.offsetHeight : 0;
+  }
+  function syncRoute() {
+    var onAi = isAiRoute(window.location.hash);
+    if (onAi) {
+      page.style.setProperty('--ntai-top', headerOffset() + 'px');
+      if (!page.classList.contains('open')) {
+        prevBodyOverflow = document.body.style.overflow || '';
+        page.classList.add('open');
+        renderSession();
+        setTimeout(function () { if (window.innerWidth > 860) input.focus(); }, 60);
+      }
+      document.body.style.overflow = 'hidden';
+      fab.classList.add('nt-hide');
+    } else {
+      page.classList.remove('open'); page.classList.remove('drawer');
+      document.body.style.overflow = prevBodyOverflow;
+      fab.classList.remove('nt-hide');
+    }
+    syncNav();
+  }
+
+  fab.addEventListener('click', function () { window.location.hash = '#/ai'; });
+  page.querySelectorAll('[data-act="new"]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      session = newSession(store); page.classList.remove('drawer');
+      renderSession(); input.focus();
+    });
   });
-  panel.querySelector('[data-act="close"]').addEventListener('click', closePanel);
-  panel.querySelector('[data-act="new"]').addEventListener('click', function () {
-    session = newSession(store); renderSession(); input.focus();
+  page.querySelector('[data-act="drawer"]').addEventListener('click', function () {
+    if (window.innerWidth <= 860) page.classList.toggle('drawer');
+    else page.classList.toggle('sidehide');
   });
-  panel.querySelector('[data-act="history"]').addEventListener('click', function () {
-    var show = !histEl.classList.contains('open');
-    if (show) { renderHistory(); histEl.classList.add('open'); msgsEl.style.display = 'none'; }
-    else { histEl.classList.remove('open'); msgsEl.style.display = ''; }
+  page.querySelectorAll('[data-act="drawer-close"]').forEach(function (b) {
+    b.addEventListener('click', function () { page.classList.remove('drawer'); });
   });
+  page.querySelector('[data-act="images"]').addEventListener('click', renderImages);
+  page.querySelector('[data-act="settings"]').addEventListener('click', function () {
+    page.querySelector('.ntai-settings').classList.toggle('open');
+  });
+  page.querySelector('[data-act="clear-name"]').addEventListener('click', function () {
+    store.name = ''; saveStore(store); renderSession();
+  });
+  page.querySelector('[data-act="clear-all"]').addEventListener('click', function () {
+    store.sessions = []; session = newSession(store); saveStore(store);
+    page.classList.remove('drawer'); renderSession();
+  });
+  page.querySelector('[data-act="search"]').addEventListener('click', function () {
+    searchInput.hidden = !searchInput.hidden;
+    if (!searchInput.hidden) searchInput.focus();
+    else { searchInput.value = ''; renderSessions(); }
+  });
+  searchInput.addEventListener('input', renderSessions);
+  page.querySelector('[data-act="plus"]').addEventListener('click', function () {
+    if (!chipsEl.children.length) renderChips(CHIPS);
+    chipsEl.classList.toggle('open');
+  });
+  /* voice input: real Web Speech API only, hidden when unavailable */
+  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRec && micBtn) {
+    micBtn.hidden = false;
+    micBtn.addEventListener('click', function () {
+      var rec = new SpeechRec();
+      rec.lang = 'my-MM'; rec.interimResults = false;
+      micBtn.classList.add('listening');
+      rec.onresult = function (e) {
+        var t = e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript;
+        if (t) { input.value = (input.value ? input.value + ' ' : '') + t; autoGrow(); input.focus(); }
+      };
+      rec.onend = rec.onerror = function () { micBtn.classList.remove('listening'); };
+      try { rec.start(); } catch (e) { micBtn.classList.remove('listening'); }
+    });
+  }
   form.addEventListener('submit', function (e) { e.preventDefault(); send(input.value); });
+  input.addEventListener('input', autoGrow);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input.value); }
+  });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && panel.classList.contains('open')) closePanel();
+    if (e.key === 'Escape') page.classList.remove('drawer');
   });
-  panel.addEventListener('click', function (e) {
-    var a = e.target.closest ? e.target.closest('a') : null;
-    if (a && (a.getAttribute('href') || '').charAt(0) === '#' && window.innerWidth <= 640) closePanel();
+  window.addEventListener('hashchange', syncRoute);
+  window.addEventListener('resize', function () {
+    if (page.classList.contains('open'))
+      page.style.setProperty('--ntai-top', headerOffset() + 'px');
   });
+  syncRoute();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
