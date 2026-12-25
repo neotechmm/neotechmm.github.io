@@ -1814,14 +1814,14 @@ window.__neotechPendingGoogleLogin = [idToken || "", errorMessage || ""];
 <a href="#/second" data-route="second">Second Computer</a>
 <a href="#/tools" data-route="tools">Tools</a>
 <a href="#/contact" data-route="contact">Contact</a>
-<div class="auth-menu-row" data-auth-slot></div> <div class="theme-menu-row"><button type="button" data-theme-open aria-haspopup="true" aria-expanded="false">🎨 <span data-en="Customize Theme" data-my="Theme အရောင် ရွေးရန်">Theme အရောင် ရွေးရန်</span></button></div>
+<div class="auth-menu-row" data-auth-slot></div> <div class="theme-menu-row"><button type="button" data-theme-open aria-haspopup="true" aria-expanded="false">🎨 <span data-en="Customize Theme" data-my="Theme အရောင် ရွေးရန်">Theme အရောင် ရွေးရန်</span><span class="play-hint">▶ တန်းဆော့ရန် နှိပ်ပါ</span></button></div>
 </nav>
 <form class="search" id="headerSearch" role="search" autocomplete="off">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
 <input type="search" id="headerSearchInput" data-en-ph="Search software…" data-my-ph="Software ရှာရန်…" placeholder="Software ရှာရန်…" aria-label="Search software" />
 <div class="search-results" id="headerSearchResults" hidden></div>
 </form>
-<button type="button" class="theme-btn" data-theme-open aria-haspopup="true" aria-expanded="false" aria-label="Theme customize">🎨<span data-en="Theme" data-my="Theme">Theme</span></button> <div class="lang" role="group" aria-label="Language">
+<button type="button" class="theme-btn" data-theme-open aria-haspopup="true" aria-expanded="false" aria-label="Theme customize">🎨<span data-en="Theme" data-my="Theme">Theme</span><span class="play-hint">▶ တန်းဆော့ရန် နှိပ်ပါ</span></button> <div class="lang" role="group" aria-label="Language">
 <button type="button" id="langEn" aria-pressed="false">EN</button>
 <button type="button" id="langMy" aria-pressed="true">မြန်မာ</button>
 </div>
@@ -2333,6 +2333,24 @@ data-my="အမျိုးအစားကို ရွေးပါ၊ ဒါမ
 .ntg-stage:fullscreen .ntg-mem{max-width:min(75vh,680px)}
 .ntg2-stage:fullscreen .ntg2-board{zoom:1.7}
 </style>
+<style>
+/* NeoTech PC Game cards: see the game at a glance (2026-12-25) */
+.app-card.game-card{flex-direction:column;gap:0;padding:0;overflow:hidden;align-items:stretch}
+.gc-cover{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#0d1938}
+.gc-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.app-card.game-card:hover .gc-cover img{transform:scale(1.07)}
+.gc-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;padding:14px}
+.gc-fallback b{font-size:1.15rem;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.gc-badge{position:absolute;top:10px;right:10px;z-index:2;background:rgba(2,10,30,.82);color:#fde68a;font-weight:800;font-size:.78rem;border-radius:999px;padding:5px 11px;border:1px solid rgba(253,230,138,.5)}
+.gc-genre{position:absolute;left:10px;bottom:10px;z-index:2;background:rgba(2,10,30,.82);color:#a5f3fc;font-weight:800;font-size:.78rem;border-radius:999px;padding:5px 11px;border:1px solid rgba(103,232,249,.45)}
+.gc-body{display:block;padding:14px 16px 16px;min-width:0}
+.gc-body h3{margin:0 0 4px}
+.gc-body p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:640px){.gc-body{padding:12px 13px 14px}.gc-genre,.gc-badge{font-size:.72rem}}
+/* playable cards: clearer at a glance */
+.ntg-card .emo,.ntg2-card .emo{font-size:52px}
+.ntg-card .play-hint,.ntg2-card .play-hint{display:block;margin-top:8px;color:#67e8f9;font-weight:800;font-size:13px}
+</style>
 <!-- NeoTech: 3 clear groups inside Software & Games (2026-12-25) -->
 <style>
 .nt-sg-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 6px}
@@ -2349,7 +2367,7 @@ data-my="အမျိုးအစားကို ရွေးပါ၊ ဒါမ
 @media(max-width:640px){.nt-sg-groups{grid-template-columns:1fr}.nt-sg-card{display:flex;align-items:center;gap:14px;padding:14px}.nt-sg-card .emo{font-size:32px}.nt-sg-card b{margin:0 0 2px;font-size:17px}.nt-sg-card .cnt{margin-top:6px}}
 </style>
 <div class="nt-sg-groups" id="ntSgGroups" role="tablist" aria-label="Software and Games groups">
-<button type="button" class="nt-sg-card" data-ntgroup="software" role="tab" aria-selected="false"><span class="emo">💻</span><span><b>Software</b><span data-en="Free software by category" data-my="အမျိုးအစားအလိုက် အခမဲ့ Software များ">အမျိုးအစားအလိုက် အခမဲ့ Software များ</span><span class="cnt" data-ntcount="software">…</span></span></button> <button type="button" class="nt-sg-card" data-ntgroup="game" role="tab" aria-selected="false"><span class="emo">🎮</span><span><b>PC Game</b><span data-en="PC games — download, install &amp; play" data-my="PC Game များ — Download ချပြီး Install တင်ဆော့ရန်">PC Game များ — Download ချပြီး Install တင်ဆော့ရန်</span><span class="cnt" data-ntcount="game">73 ခု</span></span></button> <button type="button" class="nt-sg-card" data-ntgroup="playable" role="tab" aria-selected="false"><span class="emo">🕹️</span><span><b data-en="Play in Website" data-my="Website ပေါ်တင်ဆော့လို့ရတဲ့ Game">Website ပေါ်တင်ဆော့လို့ရတဲ့ Game</b><span data-en="Play right here — no download" data-my="Download မလိုဘဲ ဒီမှာတင် တန်းဆော့ရန်">Download မလိုဘဲ ဒီမှာတင် တန်းဆော့ရန်</span><span class="cnt" data-ntcount="playable">၅၃ ခု</span></span></button>
+<button type="button" class="nt-sg-card" data-ntgroup="software" role="tab" aria-selected="false"><span class="emo">💻</span><span><b>Software</b><span data-en="Free software by category" data-my="အမျိုးအစားအလိုက် အခမဲ့ Software များ">အမျိုးအစားအလိုက် အခမဲ့ Software များ</span><span class="cnt" data-ntcount="software">…</span></span><span class="play-hint">▶ တန်းဆော့ရန် နှိပ်ပါ</span></button> <button type="button" class="nt-sg-card" data-ntgroup="game" role="tab" aria-selected="false"><span class="emo">🎮</span><span><b>PC Game</b><span data-en="PC games — download, install &amp; play" data-my="PC Game များ — Download ချပြီး Install တင်ဆော့ရန်">PC Game များ — Download ချပြီး Install တင်ဆော့ရန်</span><span class="cnt" data-ntcount="game">73 ခု</span></span><span class="play-hint">▶ တန်းဆော့ရန် နှိပ်ပါ</span></button> <button type="button" class="nt-sg-card" data-ntgroup="playable" role="tab" aria-selected="false"><span class="emo">🕹️</span><span><b data-en="Play in Website" data-my="Website ပေါ်တင်ဆော့လို့ရတဲ့ Game">Website ပေါ်တင်ဆော့လို့ရတဲ့ Game</b><span data-en="Play right here — no download" data-my="Download မလိုဘဲ ဒီမှာတင် တန်းဆော့ရန်">Download မလိုဘဲ ဒီမှာတင် တန်းဆော့ရန်</span><span class="cnt" data-ntcount="playable">၅၃ ခု</span></span><span class="play-hint">▶ တန်းဆော့ရန် နှိပ်ပါ</span></button>
 </div>
 </div>
 <div class="wrap" id="categoryBrowse">
@@ -3243,7 +3261,7 @@ function render(){var q=(searchEl.value||"").trim().toLowerCase();grid.innerHTML
   if(q&&(g.name+" "+g.my+" "+id).toLowerCase().indexOf(q)<0)return;
   shown++;var c=document.createElement("button");c.type="button";c.className="ntg2-card";
   c.setAttribute("data-play2",id);
-  c.innerHTML='<span class="emo"></span><b></b><span></span>';
+  c.innerHTML='<span class="emo"></span><b></b><span></span><span class="play-hint">▶ တန်းဆော့ရန် နှိပ်ပါ</span>';
   c.querySelector(".emo").textContent=g.emo;c.querySelector("b").textContent=g.name;
   c.querySelectorAll("span")[1].textContent=g.my;
   c.addEventListener("click",function(){openGame(id);});
@@ -8745,12 +8763,29 @@ function tile(app, cls){
 return '<span class="tile '+cls+'" style="background:linear-gradient(145deg,'+app.color+','+app.color+'cc)" aria-hidden="true">'
 + appIcon(app.id) + '</span>';
 }
+var NT_GENRE_LABEL={strategy:"⚔️ စစ်တိုက် / Strategy",shooter:"🔫 ပစ်ခတ် / Shooter",racing:"🏎️ ပြိုင်ကား / Racing",simulation:"🏙️ မြို့တည် / Simulation",rpg:"🗡️ စွန့်စားခန်း / RPG",puzzle:"🧩 ဉာဏ်စမ်း / Puzzle",platform:"🏃 Platform / အခြား"};
 function appCard(app){
 var meta = '<span class="free">'+s("free")+'</span>';
 if (app.web) meta += '<span>'+s("noDownload")+'</span>';
 else if (app.size) meta += '<span>'+esc(app.size)+(app.fileType ? ' · '+esc(app.fileType) : '')+'</span>';
 meta += '<span>'+esc(t(catById(app.cat).name))+'</span>';
-return '<a class="app-card" href="#/app/'+app.id+'" data-search="'+esc((app.name+' '+app.keywords+' '+catById(app.cat).name.en).toLowerCase())+'">'
+var search=esc((app.name+' '+app.keywords+' '+catById(app.cat).name.en).toLowerCase());
+if(app.cat==="games"){
+ var shot=(app.shots&&app.shots.length)?app.shots[0]:"";
+ var cover='<span class="gc-cover" style="background:linear-gradient(145deg,'+app.color+','+app.color+'99)">'
+  +'<span class="gc-fallback">'+tile(app,'lg')+'<b>'+esc(app.name)+'</b></span>'
+  +(shot?'<img src="'+esc(shot)+'" alt="'+esc(app.name)+' screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">':'')
+  +(app.video?'<span class="gc-badge">🎬 Video</span>':'')
+  +'<span class="gc-genre">'+esc(NT_GENRE_LABEL[app.genre]||app.genre||"🎮 PC Game")+'</span></span>';
+ var gmeta='<span class="free">'+s("free")+'</span>'
+  +(app.size?'<span>⬇️ '+esc(app.size)+'</span>':'')
+  +(app.video?'<span>🎬 Video ကြည့်ရန်</span>':'')
+  +'<span>🎮 PC Game</span>';
+ return '<a class="app-card game-card" href="#/app/'+app.id+'" data-search="'+search+'">'
+  +cover+'<span class="gc-body"><h3>'+esc(app.name)+'</h3><p>'+esc(t(app.tagline))+'</p>'
+  +'<span class="app-meta">'+gmeta+'</span></span></a>';
+}
+return '<a class="app-card" href="#/app/'+app.id+'" data-search="'+search+'">'
 + tile(app,'')
 + '<div><h3>'+esc(app.name)+'</h3><p>'+esc(t(app.tagline))+'</p>'
 + '<span class="app-meta">'+meta+'</span></div></a>';
