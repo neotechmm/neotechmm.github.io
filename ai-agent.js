@@ -3174,12 +3174,16 @@ var CSS = [
 '.ntai-msgactions{display:flex;gap:6px;margin-top:6px}',
 '.ntai-msgactions button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#dbeafe;border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;min-height:32px}',
 '.ntai-msgactions button:hover{background:rgba(255,255,255,.18)}',
-'.ntai-account{margin:6px 2px;padding:12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(147,197,253,.25);font-size:14px;line-height:1.55;color:#dbeafe}',
-'.ntai-account .who{display:flex;align-items:center;gap:9px;font-weight:700;color:#fff}',
-'.ntai-account .who img{width:34px;height:34px;border-radius:50%;object-fit:cover}',
-'.ntai-account button{margin-top:9px;width:100%;min-height:44px;border:0;border-radius:999px;cursor:pointer;font:700 14.5px/1.4 ' + FONT + ';background:#fff;color:#123}',
+'.ntai-account{margin:4px 2px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(147,197,253,.18);font-size:13px;line-height:1.35;color:#dbeafe}',
+'.ntai-account .row{display:flex;align-items:center;gap:7px;min-width:0}',
+'.ntai-account .who{display:flex;align-items:center;gap:7px;font-weight:600;color:#fff;min-width:0;flex:1}',
+'.ntai-account .who img,.ntai-account .ava{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:0 0 auto}',
+'.ntai-account .ava{display:flex;align-items:center;justify-content:center;background:#1e7a4f;color:#fff;font-size:12px;font-weight:700}',
+'.ntai-account .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
+'.ntai-account .sync{font-size:10.5px;color:#8fb3e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+'.ntai-account button{flex:0 0 auto;width:auto;margin:0;min-height:28px;border:0;border-radius:999px;cursor:pointer;padding:3px 10px;font:600 12px/1.3 ' + FONT + ';background:#fff;color:#123}',
 '.ntai-account button.ghost{background:rgba(255,255,255,.12);color:#fff}',
-'.ntai-account .note{font-size:12.5px;color:#a9c2ec;margin-top:7px}',
+'.ntai-account .note{font-size:11px;color:#a9c2ec;margin-top:4px}',
 '.ntai-train{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;color:#f2f2f2;font-size:14.5px;line-height:1.55;cursor:pointer}',
 '.ntai-train input{width:20px;height:20px;margin-top:3px;flex:none}',
 '.ntai-privacy{padding:0 12px 10px;font-size:12.5px;line-height:1.6;color:#a9c2ec}',
@@ -4332,18 +4336,18 @@ function init() {
     var box = page.querySelector('.ntai-account'); if (!box) return;
     var st = authUiState(aiUser);
     if (!st.loggedIn) {
-      box.innerHTML = '<div class="who">👤 Guest အနေနဲ့ သုံးနေပါတယ်</div>' +
-        '<button type="button" data-act="ai-login">Google နဲ့ Login ဝင်ရန်</button>' +
-        '<div data-gis-holder style="margin-top:8px"></div>' +
-        (syncStatus ? '<div class="note">' + esc(syncStatus) + '</div>' : '') +
-        '<div class="note">Login မဝင်ဘဲလည်း အကုန်သုံးလို့ရပါတယ်။ ဝင်ထားရင် Chat မှတ်တမ်း စက်အမျိုးမျိုးမှာ တူညီနေမယ်။</div>';
+      box.innerHTML = '<div class="row"><span class="ava">👤</span><span class="nm">Guest</span>' +
+        '<button type="button" data-act="ai-login">Login</button></div>' +
+        '<div data-gis-holder></div>' +
+        (syncStatus ? '<div class="sync">' + esc(syncStatus) + '</div>' : '');
       box.querySelector('[data-act="ai-login"]').addEventListener('click', startAiLogin);
     } else {
-      box.innerHTML = '<div class="who">' + (st.photo
-          ? '<img alt="" src="' + esc(st.photo) + '">' : '👤') +
-        '<span>' + esc(st.label) + '</span></div>' +
-        '<div class="note">' + esc(syncStatus || 'Login ဝင်ပြီးပါပြီ ✅') + '</div>' +
-        '<button type="button" class="ghost" data-act="ai-logout">Logout ထွက်ရန်</button>';
+      box.innerHTML = '<div class="row">' + (st.photo
+          ? '<img class="ava" alt="" src="' + esc(st.photo) + '">'
+          : '<span class="ava">' + esc((st.label || 'U').trim().charAt(0).toUpperCase()) + '</span>') +
+        '<span class="who"><span class="nm" title="' + esc(st.label) + '">' + esc(st.label) + '</span></span>' +
+        '<button type="button" class="ghost" data-act="ai-logout" title="Logout ထွက်ရန်" aria-label="Logout">↪ Logout</button></div>' +
+        '<div class="sync">' + esc(syncStatus || '✅ သိမ်းပြီး') + '</div>';
       box.querySelector('[data-act="ai-logout"]').addEventListener('click', function () {
         ensureAiAuth().then(function (auth) { return auth.signOut(); }).catch(function () {});
       });
