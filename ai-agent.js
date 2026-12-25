@@ -50,6 +50,11 @@ function norm(s) {
     .replace(/ဝယ်ခြင်|လိုခြင်|ပြင်ခြင်|သုံးခြင်|ဆွဲခြင်|တပ်ခြင်/g, function (m) { return m.replace('ခြင်', 'ချင်'); })
     .replace(/ဘယ်လောက်ကြမလဲ|ဘယ်လောက်ကျမလဲ/g, 'ဘယ်လောက်လဲ')
     .replace(/ဖွင့်ထားလား/g, 'ဖွင့်နေလား')
+    .replace(/မရပု|မရဖူး/g, 'မရဘူး').replace(/ပု(?=\s|$)/g, 'ဘူး').replace(/ဖူး(?=\s|$)/g, 'ဘူး').replace(/မလာပု|မလာဖူး/g, 'မလာဘူး')
+    .replace(/ဒေါင်းချင်/g, 'ဒေါင်းလုပ် ဆွဲချင်').replace(/ဒေါင်းပေး/g, 'ဒေါင်းလုပ် ဆွဲပေး')
+    .replace(/ဝယ်မလို့/g, 'ဝယ်ချင်').replace(/ပြင်မလို့/g, 'ပြင်ချင်').replace(/တပ်မလို့/g, 'တပ်ချင်')
+    .replace(/ဘယ်လောက်ရှိလဲ/g, 'ဘယ်လောက်လဲ').replace(/ဘယ်လောက်ပေးရလဲ/g, 'ဘယ်လောက်လဲ')
+    .replace(/အားသွင်းမဝင်/g, 'အားမဝင်').replace(/အားမဝင်တော့/g, 'အားမဝင်')
     .replace(/\s+/g, ' ').trim();
 }
 function has(q, words) {
@@ -1145,7 +1150,7 @@ function answer(input, ctx) {
   var prodR = productReply(raw, ctx); if (prodR) return prodR;
 
   /* negation: "POS မဟုတ်ဘူး software ..." -> answer the part after it */
-  if (!ctx._depth && (q.indexOf('မဟုတ်ဘူး') !== -1 || q.indexOf('မဟုတ်ပါ') !== -1 || /^not\s+\w+[, ]/.test(q) || /^no[, ]+/.test(q))) {
+  if (!ctx._depth && !/^(no sound|no internet|no display|no power|no audio)/.test(q) && (q.indexOf('မဟုတ်ဘူး') !== -1 || q.indexOf('မဟုတ်ပါ') !== -1 || /^not\s+\w+[, ]/.test(q) || /^no[, ]+/.test(q))) {
     var afterNeg = q.indexOf('မဟုတ်ဘူး') !== -1 ? q.split('မဟုတ်ဘူး').slice(1).join(' ').trim()
       : q.indexOf('မဟုတ်ပါ') !== -1 ? q.split('မဟုတ်ပါ').slice(1).join(' ').trim()
       : /^no[, ]+/.test(q) ? q.replace(/^no[, ]+/, '').trim()
@@ -1475,7 +1480,29 @@ var ROMAN = [
   ['kyay zu tin par tal naww','ကျေးဇူးတင်ပါတယ်'],['naut mha tway mal','ဘိုင်း'],
   ['pon htoke pay par','ပုံထုတ်ပေး'],['kyaung pon htoke pay','ကြောင် ပုံထုတ်ပေး'],
   ['pos san thone chin','pos စမ်းသုံးချင်'],['pos wal chin tal','pos ဝယ်ချင်တယ်'],
-  ['laptop wal chin tal','laptop ဝယ်ချင်တယ်'],['gaming pc lo chin','gaming pc လိုချင်']
+  ['laptop wal chin tal','laptop ဝယ်ချင်တယ်'],['gaming pc lo chin','gaming pc လိုချင်'],
+  ['down pay','download ဆွဲပေး'],['down chin','download ဆွဲချင်'],['down lote','download လုပ်'],
+  ['kyi chin','ကြည့်ချင်'],['kyi pay','ကြည့်ပေး'],['pya pay','ပြပေး'],['lote pay','လုပ်ပေး'],
+  ['bal lo thone','ဘယ်လို သုံး'],['thone ya','သုံးရ'],['thone lo ya','သုံးလို့ရ'],
+  ['offline ai shi','offline ai ရှိ'],['gemma download','gemma ဒေါင်းလုပ်'],
+  ['aar ma win','အားမဝင်'],['aar kone','အားကုန်'],['battery aar','battery အား'],
+  ['screen ma lar','screen မလာ'],['a than ma htoke','အသံမထွက်'],
+  ['fan a than kyay','fan အသံကျယ်'],['a pu tat','အပူတက်'],
+  ['internet hnay','internet နှေး'],['line hnay','လိုင်းနှေး'],
+  ['ssd htet ram','ssd ထက် ram'],['bal har a kaung sone','ဘယ်ဟာ အကောင်းဆုံး'],
+  ['a kaung sone','အကောင်းဆုံး'],['wal lo kaung','ဝယ်လို့ကောင်း'],
+  ['sai phwint lar','ဆိုင် ဖွင့်လား'],['di nay phwint','ဒီနေ့ ဖွင့်'],
+  ['ain lar pyin','အိမ်လာ ပြင်'],['kpay ya lar','kpay ရလား'],['wave ya lar','wave ရလား'],
+  ['a haung yaung','အဟောင်း ရောင်း'],['a haung wal','အဟောင်း ဝယ်'],
+  ['video kyi','video ကြည့်'],['thachin na htaung','သီချင်း နားထောင်'],
+  ['sa yike chin','စာရိုက်ချင်'],['myanmar sa','မြန်မာစာ'],
+  ['pos a kywe','pos အကြွေး'],['pos stock kyi','pos stock ကြည့်'],
+  ['pos voucher htoke','pos voucher ထုတ်'],['pos win htan','pos ဝန်ထမ်း'],
+  ['pos sai hna sai','pos ဆိုင်နှစ်ဆိုင်'],['hna sai','နှစ်ဆိုင်'],
+  ['computer a pu','computer အပူ'],['laptop aar','laptop အား'],
+  ['sha chin','ရှာချင်'],['tway chin','တွေ့ချင်'],['ma tway','မတွေ့'],
+  ['bal nar mar','ဘယ်နားမှာ'],['bal a chain','ဘယ်အချိန်'],
+  ['a myan sone','အမြန်ဆုံး'],['myan aung','မြန်အောင်'],['myan chin','မြန်ချင်']
 ];
 var _romanSorted = null;
 function expandRoman(q) {
@@ -1589,6 +1616,12 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
       'စိတ်မကောင်းဖြစ်ရတဲ့အတွက် တောင်းပန်ပါတယ်နော် 🙏 အဆင်မပြေတာ ဘာဖြစ်ခဲ့လဲ ပြောပြပေးပါ၊ ဆိုင်ရှင်ကို တိုက်ရိုက် ပြောနိုင်အောင် ဖုန်း ' + CONFIG.phone + ' (သို့) Telegram @kohtike1367 ကနေ ဆက်သွယ်ပေးပါနော်။ သေချာ ပြန်စစ်ဆေးပေးပါမယ်။',
       'I am very sorry about that 🙏 Please tell us what happened, and contact the owner directly on ' + CONFIG.phone + ' or Telegram @kohtike1367. We will check it properly.'),
       { buttons: contactButtons(), chips: CHIPS });
+  /* NeoTech AI itself / offline Gemma */
+  if (has(q, ['offline ai', 'gemma', 'internet မရှိလည်း ai', 'လိုင်းမရှိလည်း ai', 'neotech ai ဘယ်လို သုံး', 'ai ဘယ်လို သုံးရ', 'ai app', 'ai ဒေါင်း', 'offline သုံးလို့ရလား ai']))
+    return reply('offline-ai', pick(lang,
+      'NeoTech AI ကို Website မှာ Guest အနေနဲ့ တန်းသုံးလို့ရပါတယ်နော် 🤖 Google Login ဝင်ရင် စကားပြော History Sync ရပါတယ်။\nဖုန်း Android App မှာတော့ Offline AI (Gemma-4) ပါပြီး App ဖွင့်တာနဲ့ Model ကို အလိုလို ဒေါင်းပေးပါတယ် (Wi-Fi ဆိုရင် တန်း၊ Mobile Data ဆိုရင် တစ်ချက်နှိပ်မှ) — ဒေါင်းနေတုန်းလည်း AI ကို သုံးလို့ရပြီး၊ ပြီးရင် Internet မရှိလည်း ဖြေပေးနိုင်ပါတယ်နော်။',
+      'NeoTech AI works right away on the website as a guest 🤖 Sign in with Google to sync chat history.\nThe Android app includes Offline AI (Gemma-4): the model auto-downloads on first launch (immediately on Wi-Fi, one tap on mobile data), chat stays usable while downloading, and afterwards it answers with no internet.'),
+      { chips: ['POS ဈေးနှုန်း','Software ရှာရန်','ဆိုင်လိပ်စာ/ဖုန်း'] });
   /* small talk */
   if (has(q, ['နေကောင်းလား','how are you','နေကောင်းရဲ့လား']))
     return reply('smalltalk', pick(lang, 'နေကောင်းပါတယ်နော်' + (name ? ' ' + name : '') + ' 😊 မေးပေးတာ ကျေးဇူးပါ။ ဘာကူညီပေးရမလဲနော်?', 'I am doing well, thank you 😊 How can I help you?'), { chips: CHIPS });
@@ -1674,7 +1707,7 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
       return reply('pos-renew', pick(lang,'Trial/Plan သက်တမ်းကုန်ရင် Data မပျောက်ပါဘူးနော် ✅ Activation Key အသစ် ထည့်လိုက်ရင် ဆက်သုံးနိုင်ပါတယ်။ သက်တမ်းတိုးဖို့ ဖုန်း ' + CONFIG.phone + ' / Telegram @kohtike1367 ကနေ မှာယူပါနော်။ ဈေးနှုန်း — ၁ လ 25,000 / ၃ လ 60,000 / ၆ လ 110,000 / ၁ နှစ် 200,000 / ၃ နှစ် 450,000 ကျပ်ပါနော်။','When a trial/plan expires your data stays safe ✅ Enter a new activation key to continue. To renew, call ' + CONFIG.phone + ' or message Telegram @kohtike1367. Prices — 1mo 25,000 / 3mo 60,000 / 6mo 110,000 / 1yr 200,000 / 3yr 450,000 Ks.'),{buttons:contactButtons(),chips:['POS ဈေးနှုန်း']});
     if (has(q, ['computer လဲ','စက်အသစ် ရွှေ့','pc လဲ','data ရွှေ့ pos','pos ရွှေ့']))
       return reply('pos-move', pick(lang,'Computer အသစ် လဲရင် POS Data ကို Backup ဖိုင်ကနေ ရွှေ့လို့ရပါတယ်နော် 💾 Activation Key က Computer တစ်လုံးနဲ့ ချိတ်ထားလို့ ဆိုင်ကို ဆက်သွယ်ပြီး Reset လုပ်ခိုင်းပါနော် — ဖုန်း ' + CONFIG.phone,'Moving to a new computer: restore POS data from backup 💾 The activation key is bound to one computer, so contact us to reset it — ' + CONFIG.phone),{buttons:contactButtons(),chips:['POS ဈေးနှုန်း']});
-    if (has(q, ['နှစ်လုံး','2 လုံး','lan','network ချိတ်','cloud pos','ဖုန်းနဲ့ pos','android pos','mobile pos']))
+    if (has(q, ['နှစ်လုံး','2 လုံး','lan','network ချိတ်','cloud pos','ဖုန်းနဲ့ pos','android pos','mobile pos','နှစ်ဆိုင်','ဆိုင်ခွဲ','two shops','two branches','branch pos']))
       return reply('pos-single', pick(lang,'NeoTech POS က Windows Computer တစ်လုံးမှာ Offline သုံးဖို့ လုပ်ထားတာပါနော် 🖥️ Computer နှစ်လုံး LAN/Cloud ချိတ်သုံးတာတော့ မပါပါဘူး။ ဆိုင်ခွဲ/စက်အများကြီး လိုရင် ဆိုင်နဲ့ တိုင်ပင်ပေးပါနော် — ဖုန်း ' + CONFIG.phone,'NeoTech POS is an offline Windows POS for one computer 🖥️ LAN/cloud multi-PC sharing is not included. For multiple branches/PCs, please discuss with the shop — ' + CONFIG.phone),{buttons:contactButtons(),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
     if (has(q, ['expiry','သက်တမ်းကုန်ရက် ပစ္စည်း','ရက်လွန်','ကုန်ဆုံးရက်','exp date','သက်တမ်းကုန်ခါနီး']))
       return reply('pos-expiry', pick(lang,'POS မှာ ပစ္စည်း Expiry Date မှတ်ထားပြီး သက်တမ်းကုန်ခါနီး သတိပေးပါတယ်နော် 📅 ကုန်စုံ/အလှကုန်/ဆေးဆိုင်တွေအတွက် အထူးအသုံးဝင်ပါတယ်။','POS records product expiry dates and warns before they expire 📅 Great for grocery/cosmetics/pharmacy shops.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
@@ -1702,7 +1735,7 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
       return reply('pos-daily', pick(lang,'POS မှာ နေ့စဉ် အရောင်း/အသုံးစရိတ်/အမြတ် စာရင်းချုပ် ကြည့်နိုင်ပြီး PDF Report လည်း ထုတ်နိုင်ပါတယ်နော် 📊','POS shows daily sales/expense/profit summaries with PDF reports 📊'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
     if (has(q, ['barcode','ဘားကုဒ်','scanner','စကန်နာ','scan ဖတ်','camera scan']))
       return reply('pos-barcode', pick(lang,'NeoTech POS မှာ Barcode Scanner (USB) ချိတ်သုံးနိုင်သလို Camera နဲ့လည်း Scan ဖတ်နိုင်ပါတယ်နော် 📷 ပစ္စည်းကို Scan ဖတ်လိုက်တာနဲ့ အရောင်းထဲ တန်းဝင်ပြီး ဈေး/Stock အလိုအလျောက် တွက်ပေးပါတယ်။ Scanner မရှိလည်း နာမည်ရိုက်ရှာပြီး ရောင်းလို့ရပါတယ်နော်။','NeoTech POS works with a USB barcode scanner and camera scanning 📷 Scanning adds the item with price/stock automatically. You can also search by name without a scanner.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
-    if (has(q, ['printer','ပရင်တာ','80mm','58mm','a5','a4','ဘောက်ချာ ထုတ်','ဘောက်ချာ print','thermal']))
+    if (has(q, ['printer','ပရင်တာ','80mm','58mm','a5','a4','ဘောက်ချာ ထုတ်','ဘောက်ချာ print','thermal','voucher print','voucher ထုတ်','receipt print']))
       return reply('pos-printer', pick(lang,'POS ဘောက်ချာကို A4 / A5 / 80mm / 58mm Printer အမျိုးမျိုးနဲ့ ထုတ်နိုင်ပါတယ်နော် 🖨️ Thermal Printer (80mm) ဆိုရင် ဆိုင်အရောင်းအတွက် အမြန်ဆုံးပါ။ Print Customize မှာ ဆိုင်နာမည်/Logo/ပုံစံ ပြင်လို့ရပါတယ်။','POS vouchers print on A4 / A5 / 80mm / 58mm printers 🖨️ An 80mm thermal printer is fastest for shop sales. Shop name/logo/layout are customizable.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
     if (has(q, ['ဝန်ထမ်း','staff','permission','ခွင့်ပြု','အလုပ်သမား','cashier','အရောင်းဝန်ထမ်း','admin account']))
       return reply('pos-staff', pick(lang,'POS မှာ Owner/Admin နဲ့ ဝန်ထမ်း အကောင့် ခွဲထားနိုင်ပါတယ်နော် 👥 ဝန်ထမ်းက ယနေ့အရောင်းပဲ မြင်ရပြီး အမြတ်/ကုန်ကျစရိတ် မမြင်ရအောင် သတ်မှတ်ထားလို့ရပါတယ်။ ဘယ် Menu သုံးခွင့်ပေးမလဲဆိုတာ Admin က ရွေးပေးနိုင်ပါတယ်နော်။','POS has owner/admin and staff accounts 👥 Staff can be limited to today sales only, without seeing profit/cost. Admin controls which menus each person can use.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')].concat(contactButtons()),chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
@@ -1718,7 +1751,7 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
       return reply('pos-offline', pick(lang,'POS သုံးဖို့ Internet မလိုပါဘူးနော် ✅ Offline အလုပ်လုပ်ပါတယ်။ Activation Key ထည့်ချိန်မှာပဲ Internet တစ်ကြိမ် လိုပါတယ်။','No internet needed to use the POS ✅ It works offline; internet is needed once for activation.'),{buttons:[btnRoute('POS အသေးစိတ်','pos.html')],chips:['POS ဈေးနှုန်း','POS စမ်းသုံးရန်']});
   }
   /* payment / delivery — never invent */
-  if (has(q, ['ငွေချေ','payment method','kbzpay','kpay','wavepay','wave pay','ဘဏ် လွှဲ','ငွေလွှဲ','ဘယ်လို ပေးရ']))
+  if (has(q, ['ငွေချေ','payment method','kbzpay','kpay','wavepay','wave pay','wave ရလား','ဘဏ် လွှဲ','ငွေလွှဲ','ဘယ်လို ပေးရ','aya pay','cb pay']))
     return reply('payment', pick(lang,'ငွေချေနည်းကို ဆိုင်နဲ့ တိုက်ရိုက် အတည်ပြုပေးပါနော် 🙏 ဖုန်း ' + CONFIG.phone + ' (သို့) Telegram @kohtike1367 ကနေ မေးလိုက်ရင် အဆင်ပြေဆုံး နည်းလမ်း ပြောပြပါမယ်။ ကျွန်မ မသေချာတာ မပြောချင်လို့ပါနော်။','Please confirm the payment method directly with the shop 🙏 Call ' + CONFIG.phone + ' or message Telegram @kohtike1367 for the best option.'),{buttons:contactButtons(),chips:CHIPS});
   if (has(q, ['ပို့ပေး','delivery','အိမ်ရောက်','ပို့ခ','တင်ပို့']))
     return reply('delivery', pick(lang,'ပို့ပေးနိုင်မနိုင်နဲ့ ပို့ခက နေရာပေါ် မူတည်လို့ ဆိုင်ကို အရင် မေးပေးပါနော် 🚚 ဖုန်း ' + CONFIG.phone + ' / Telegram @kohtike1367 ပါ။ POS Activation Key ဆိုရင်တော့ Telegram ကနေ ပို့ပေးပါတယ်နော်။','Delivery availability and fee depend on your location, so please ask the shop first 🚚 ' + CONFIG.phone + ' / Telegram @kohtike1367. POS activation keys are sent via Telegram.'),{buttons:contactButtons(),chips:CHIPS});
@@ -2296,7 +2329,22 @@ function troubleshoot(q, lang, apps) {
       'Virus / Shortcut Virus ဖြစ်နိုင်ပါတယ်နော် 🦠\n၁။ USB ကို တခြား Computer တွေမှာ မထိုးပါနဲ့\n၂။ Shortcut တွေကို မနှိပ်ပါနဲ့၊ Data အစစ်က ဖျောက်ထားတာ ဖြစ်တတ်ပါတယ်\n၃။ NeoTech Error Fixer နဲ့ အခမဲ့ စစ်ဆေးရှင်းလင်းနိုင်ပါတယ် (အောက်မှာ ကြည့်ပါ)\n၄။ မရရင် ဆိုင်ယူလာပါ — Virus ရှင်းခြင်း စတင်ဈေး 20,000 ကျပ်ပါနော်',
       'This sounds like a virus / shortcut virus 🦠\n1. Do not plug the USB into other computers\n2. Do not click the shortcuts — your real data is usually just hidden\n3. Try the free NeoTech Error Fixer below\n4. If it persists, bring it to us — virus clean-up starts at 20,000 Ks',
       apps, 'neotech error fixer shortcut virus');
-  if (has(q, ['နှေးနေ', 'နှေးတယ်', 'နှေး', 'slow', 'လေးနေ', 'hang', 'ဟမ်း', 'စောင့်နေရ']))
+  if (has(q, ['internet နှေး', 'လိုင်းနှေး', 'wifi နှေး', 'net နှေး', 'slow internet', 'internet slow']))
+    return troubleReply(lang,
+      'Internet နှေးရင် 📶\n၁။ Router Restart လုပ်ကြည့်ပါ (၃၀ စက္ကန့် ပိတ်ပြီး ပြန်ဖွင့်)\n၂။ ဖုန်းနဲ့ အဲဒီ Wi-Fi စမ်းပါ — ဖုန်းလည်းနှေးရင် လိုင်းဘက်ကပါ\n၃။ Download/Update ကြီးတွေ ဆွဲနေလား စစ်ပါ\n၄။ Router နဲ့ နီးနီး (သို့) ကြိုးနဲ့ စမ်းကြည့်ပါ\nမရရင် ဆိုင်မှာ Wi-Fi/Network Setup စစ်ပေးပါတယ် — စတင်ဈေး 15,000 ကျပ်ပါနော်။',
+      'Slow internet 📶\n1. Restart the router (off 30 seconds)\n2. Test the same Wi-Fi on your phone — if also slow, it is the line\n3. Check for big downloads/updates running\n4. Move closer to the router or test with a cable\nWe offer Wi-Fi/network setup from 15,000 Ks.',
+      apps, null);
+  if (has(q, ['zoom အသံ', 'meeting အသံ', 'teams အသံ', 'mic မရ', 'microphone မရ', 'အသံမကြားရ']))
+    return troubleReply(lang,
+      'Zoom/Meeting အသံမကြားရရင် 🎙️\n၁။ Zoom Settings > Audio မှာ Speaker/Mic မှန်လား စစ်ပြီး Test လုပ်ပါ\n၂။ Headphone တပ်ထားရင် အဲဒီ Headphone ကို ရွေးထားလား စစ်ပါ\n၃။ Windows Privacy မှာ Microphone ခွင့်ပြုထားလား စစ်ပါ\n၄။ Zoom ကို Update လုပ်ပြီး ပြန်ဝင်ကြည့်ပါ\nမရရင် ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
+      'No audio in Zoom/meetings 🎙️\n1. In Zoom Settings > Audio, check speaker/mic and test\n2. If using headphones, make sure they are selected\n3. Allow microphone in Windows Privacy settings\n4. Update Zoom and rejoin\nBring it in if it persists.',
+      apps, null);
+  if (has(q, ['hard disk အသံ', 'hdd အသံ', 'disk အသံမြည်', 'clicking sound', 'တတောက်တောက်']))
+    return troubleReply(lang,
+      'Hard Disk အသံမြည်နေရင် အရေးကြီးပါတယ် ⚠️\n၁။ အရေးကြီး File တွေ ချက်ချင်း Backup လုပ်ပါ — Disk ပျက်ခါနီး လက္ခဏာ ဖြစ်နိုင်ပါတယ်\n၂။ စက်ကို အတင်း ဆက်မသုံးပါနဲ့\n၃။ SSD လဲလိုက်ရင် မြန်လည်းမြန်၊ စိတ်ချရပါတယ် (တပ်ဆင်ခ စတင်ဈေး 10,000 ကျပ်၊ ပစ္စည်းဖိုး မပါ)\nData အရေးကြီးရင် ဆိုင်ယူလာပါနော်။',
+      'A clicking hard disk is serious ⚠️\n1. Back up important files immediately — it may be failing\n2. Avoid heavy use\n3. An SSD upgrade is faster and safer (fitting from 10,000 Ks, parts extra)\nBring it in if your data matters.',
+      apps, null);
+  if (has(q, ['နှေးနေ', 'နှေးတယ်', 'နှေး', 'slow', 'လေးနေ', 'hang', 'ဟမ်း', 'စောင့်နေရ', 'speed up', 'မြန်အောင် လုပ်', 'မြန်ချင်']))
     return troubleReply(lang,
       'PC နှေးရင် ဒီအဆင့်လေးတွေ စစ်ကြည့်ပါနော် 🐢\n၁။ Restart တစ်ခါ လုပ်ကြည့်ပါ\n၂။ Task Manager (Ctrl+Shift+Esc) မှာ CPU/Memory အများဆုံးသုံးနေတဲ့ Program ကို ပိတ်ပါ\n၃။ C: Drive နေရာလွတ် 15% အထက် ရှိပါစေ\n၄။ Startup Program တွေ လျှော့ပါ\n၅။ HDD သုံးနေရင် SSD လဲလိုက်ရင် အများကြီး မြန်လာပါမယ် (တပ်ဆင်ခ စတင်ဈေး 10,000 ကျပ်)\nမရရင် ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
       'If your PC is slow, try these steps 🐢\n1. Restart once\n2. In Task Manager (Ctrl+Shift+Esc), close the heaviest program\n3. Keep at least 15% free space on C:\n4. Reduce startup programs\n5. Upgrading HDD to SSD makes a huge difference (fitting from 10,000 Ks)\nStill slow? Bring it in and we will check it.',
@@ -2321,7 +2369,7 @@ function troubleshoot(q, lang, apps) {
       'Printer မထုတ်ရင် 🖨️\n၁။ Printer ဖွင့်ထားလား၊ စာရွက်/မင် ရှိလား စစ်ပါ\n၂။ USB ကြိုး (သို့) Wi-Fi ချိတ်ဆက်မှု စစ်ပါ\n၃။ Print Queue ထဲက အလုပ်ဟောင်းတွေ ရှင်းပြီး ပြန်ထုတ်ကြည့်ပါ\n၄။ Default Printer မှန်လား စစ်ပါ\nမရရင် Printer Setup လုပ်ပေးပါတယ် — စတင်ဈေး 15,000 ကျပ်ပါနော်။',
       'Printer not printing 🖨️\n1. Check power, paper and ink\n2. Check the USB cable or Wi-Fi connection\n3. Clear old jobs in the print queue and retry\n4. Check the default printer is correct\nWe offer printer setup from 15,000 Ks.',
       apps, null);
-  if (has(q, ['ပူနေ', 'အရမ်းပူ', 'overheat', 'ပူပြီး ပိတ်', 'fan သံကျယ်']))
+  if (has(q, ['ပူနေ', 'အရမ်းပူ', 'overheat', 'ပူပြီး ပိတ်', 'fan သံကျယ်', 'အပူတက်', 'fan အသံကျယ်', 'အပူချိန် မြင့်', 'getting hot', 'too hot']))
     return troubleReply(lang,
       'Computer အရမ်းပူရင် 🌡️\n၁။ လေဝင်လေထွက် ပိတ်နေတဲ့နေရာမှာ မသုံးပါနဲ့၊ စာအုပ်ပုံပေါ် မတင်ပါနဲ့\n၂။ Fan ပေါက်က ဖုန်တွေ သန့်ရှင်းပါ\n၃။ အတွင်းပိုင်း သန့်ရှင်းရေးနဲ့ Thermal Paste လဲရင် အများကြီး သက်သာပါတယ် — စတင်ဈေး 25,000 ကျပ်ပါနော်\nပူပြီး အလိုအလျောက် ပိတ်နေရင် ဆိုင်ယူလာပါနော်။',
       'If the computer overheats 🌡️\n1. Do not block the vents or use it on soft surfaces\n2. Clean dust from the fan vents\n3. Internal cleaning + new thermal paste helps a lot — from 25,000 Ks\nIf it shuts down from heat, please bring it in.',
@@ -2336,12 +2384,17 @@ function troubleshoot(q, lang, apps) {
       'Data ပျောက်သွားရင် အရေးကြီးတာက ⚠️\n၁။ အဲဒီ Drive/USB ကို ဆက်မသုံးပါနဲ့ — ရေးမိလေ ပြန်ရဖို့ ခက်လေပါ\n၂။ Recycle Bin ထဲ အရင်ကြည့်ပါ\n၃။ Format ချမိရင်လည်း ဘာမှ အသစ်မရေးဘဲ ဆိုင်ယူလာပါနော်\nData Backup/ပြန်လည်ရယူရန် အကူအညီ စတင်ဈေး 15,000 ကျပ်ပါ။ ပြန်ရနိုင်မရနိုင်က အခြေအနေပေါ် မူတည်လို့ ပွင့်လင်းစွာ စစ်ဆေးပြောပြပါတယ်နော်။',
       'If data is lost, most important ⚠️\n1. Stop using that drive/USB — writing more makes recovery harder\n2. Check the Recycle Bin first\n3. Even after a format, bring it in without writing anything new\nBackup/recovery help starts at 15,000 Ks; we will honestly assess the chances.',
       apps, null);
-  if (has(q, ['black screen', 'screen မဲ', 'မျက်နှာပြင် မဲ', 'display မလာ']))
+  if (has(q, ['မီးလာပြီး မပွင့်', 'fan လည်ပြီး', 'screen မလာဘူး power', 'beep သံ', 'အသံမြည် computer']))
+    return troubleReply(lang,
+      'Power လာပြီး Screen မလာရင် ⚠️\n၁။ RAM ကို ဖြုတ်/ပြန်တပ် ကြည့်နိုင်ရင် စမ်းပါ (မရဲရင် မလုပ်ပါနဲ့နော်)\n၂။ Monitor ကြိုး/တခြား Monitor စမ်းပါ\n၃။ Beep သံ အရေအတွက်က ပြဿနာ ညွှန်ပြတတ်လို့ မှတ်ထားပါ\nMotherboard/RAM ပြဿနာ ဖြစ်နိုင်လို့ ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော် — Motherboard/Power ပြင် စတင်ဈေး 40,000 ကျပ်ပါ။',
+      'Power on but no display ⚠️\n1. Reseat RAM only if you are confident\n2. Test the monitor cable/another monitor\n3. Note any beep pattern — it indicates the fault\nIt may be motherboard/RAM — diagnosis at the shop, repair from 40,000 Ks.',
+      apps, null);
+  if (has(q, ['black screen', 'screen မဲ', 'မျက်နှာပြင် မဲ', 'display မလာ', 'screen မလာ', 'မျက်နှာပြင် မလာ', 'no display', 'screen blank', 'display မပေါ်', 'screen black', 'black after update']))
     return troubleReply(lang,
       'Screen မဲနေရင် ⬛\n၁။ Brightness တင်ကြည့်ပါ၊ Caps Lock မီးလာလား စစ်ပါ\n၂။ HDMI/Display ကြိုး သေချာတပ်ထားလား စစ်ပါ\n၃။ Power ခလုတ် ၁၅ စက္ကန့် ဖိပြီး ပြန်ဖွင့်ကြည့်ပါ\nမရရင် Screen/Graphics ပြဿနာ ဖြစ်နိုင်လို့ ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
       'Black screen ⬛\n1. Raise brightness; check if the Caps Lock light responds\n2. Check the HDMI/display cable\n3. Hold power 15 seconds and restart\nIf it persists, it may be a screen/graphics fault — bring it in for diagnosis.',
       apps, null);
-  if (has(q, ['အသံမလာ', 'အသံမထွက်', 'no sound', 'sound မရ', 'speaker မလာ', 'audio မရ']))
+  if (has(q, ['အသံမလာ', 'အသံမထွက်', 'no sound', 'sound မရ', 'speaker မလာ', 'audio မရ', 'sound not working', 'audio not working', 'no audio']))
     return troubleReply(lang,
       'အသံမလာရင် 🔊\n၁။ Volume အသံချဲ့ထားလား၊ Mute ဖြစ်နေလား စစ်ပါ\n၂။ Speaker/Headphone မှန်တဲ့နေရာ ရွေးထားလား စစ်ပါ (အသံအိုင်ကွန် နှိပ်ကြည့်ပါ)\n၃။ Audio Driver Update လုပ်ကြည့်ပါ\n၄။ တခြား Headphone နဲ့ စမ်းကြည့်ပါ\nမရရင် ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
       'No sound 🔊\n1. Check volume and mute\n2. Check the correct speaker/headphone output is selected\n3. Update the audio driver\n4. Test with another headphone\nStill silent? Bring it in for diagnosis.',
@@ -2351,7 +2404,7 @@ function troubleshoot(q, lang, apps) {
       'Keyboard/Mouse/Touchpad မရရင် ⌨️\n၁။ USB ကြိုး ပြန်ဖြုတ်/တပ် ကြည့်ပါ၊ တခြား Port စမ်းပါ\n၂။ Laptop Touchpad ဆိုရင် Fn ခလုတ်နဲ့ ပိတ်မိနေလား စစ်ပါ\n၃။ Restart လုပ်ကြည့်ပါ\n၄။ အရည်ဖိတ်ထားရင် ချက်ချင်း ပိတ်ပြီး ဆိုင်ယူလာပါနော်\nအစိတ်အပိုင်း လဲတပ်ခ စတင်ဈေး 15,000 ကျပ်ပါ (ပစ္စည်းဖိုး မပါ)။',
       'Keyboard/mouse/touchpad not working ⌨️\n1. Replug USB and try another port\n2. On laptops, check the Fn touchpad toggle\n3. Restart\n4. If liquid was spilled, switch off and bring it in immediately\nPart fitting starts at 15,000 Ks (parts extra).',
       apps, null);
-  if (has(q, ['battery မခံ', 'ဘက်ထရီ မခံ', 'battery ကုန်မြန်', 'အားမခံ', 'charging မရ', 'အားသွင်းမရ', 'battery ပွ']))
+  if (has(q, ['battery မခံ', 'ဘက်ထရီ မခံ', 'battery ကုန်မြန်', 'အားမခံ', 'charging မရ', 'အားသွင်းမရ', 'battery ပွ', 'အားမဝင်', 'အားကုန်မြန်', 'battery drain', 'not charging', 'battery အားကုန်']))
     return troubleReply(lang,
       'Battery အားမခံရင် 🔋\n၁။ Brightness လျှော့၊ မလိုတဲ့ Program ပိတ်ပါ\n၂။ Battery Health စစ်ကြည့်ပါ (ဆိုင်မှာ စစ်ပေးပါတယ်)\n၃။ Battery ပွလာရင်/ဖောင်းလာရင် ဆက်မသုံးပါနဲ့ — အန္တရာယ် ရှိပါတယ်နော်\nBattery လဲတပ်ခ စတင်ဈေး 15,000 ကျပ်ပါ (ပစ္စည်းဖိုး မပါ)။',
       'Battery draining fast 🔋\n1. Lower brightness and close unused programs\n2. Check battery health (we can test it)\n3. If the battery is swollen, stop using it — it is dangerous\nBattery fitting starts at 15,000 Ks (parts extra).',
@@ -2405,11 +2458,6 @@ function troubleshoot(q, lang, apps) {
     return troubleReply(lang,
       'အချိန်/Date မမှန်ရင် 🕘\n၁။ Settings မှာ Automatic Time ဖွင့်ပါ\n၂။ Internet ချိတ်ပြီး Sync လုပ်ကြည့်ပါ\n၃။ ပိတ်တိုင်း အချိန်ပျက်နေရင် CMOS Battery ကုန်နေနိုင်ပါတယ်\nဆိုင်မှာ စစ်ဆေးလဲပေးပါတယ်နော်။',
       'Wrong date/time 🕘\n1. Enable automatic time in Settings\n2. Connect to internet and sync\n3. If it resets every shutdown, the CMOS battery may be flat\nWe can check and replace it.',
-      apps, null);
-  if (has(q, ['မီးလာပြီး မပွင့်', 'fan လည်ပြီး', 'screen မလာဘူး power', 'beep သံ', 'အသံမြည် computer']))
-    return troubleReply(lang,
-      'Power လာပြီး Screen မလာရင် ⚠️\n၁။ RAM ကို ဖြုတ်/ပြန်တပ် ကြည့်နိုင်ရင် စမ်းပါ (မရဲရင် မလုပ်ပါနဲ့နော်)\n၂။ Monitor ကြိုး/တခြား Monitor စမ်းပါ\n၃။ Beep သံ အရေအတွက်က ပြဿနာ ညွှန်ပြတတ်လို့ မှတ်ထားပါ\nMotherboard/RAM ပြဿနာ ဖြစ်နိုင်လို့ ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော် — Motherboard/Power ပြင် စတင်ဈေး 40,000 ကျပ်ပါ။',
-      'Power on but no display ⚠️\n1. Reseat RAM only if you are confident\n2. Test the monitor cable/another monitor\n3. Note any beep pattern — it indicates the fault\nIt may be motherboard/RAM — diagnosis at the shop, repair from 40,000 Ks.',
       apps, null);
   return null;
 }
