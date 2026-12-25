@@ -5,9 +5,12 @@
    - Same-origin static assets (icons, manifest): stale-while-revalidate.
    - Never cache: speed-test file (would corrupt speed results),
      downloads, cross-origin requests, non-GET requests. */
-const CACHE = 'neotech-pwa-v4';
+const CACHE = 'neotech-pwa-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
+  './games.html', './games.webmanifest',
+  './icons/games-icon-192.png', './icons/games-icon-512.png',
+  './icons/games-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -34,7 +37,11 @@ self.addEventListener('fetch', (event) => {
   if (/\.(exe|msi|zip|rar|7z|apk|dmg|pkg|iso|ttf|otf)$/i.test(url.pathname)) return;
 
   const isNavigation = req.mode === 'navigate' ||
-    url.pathname === '/' || url.pathname.endsWith('/index.html');
+    url.pathname === '/' || url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/games.html');
+  /* Cache each page under its own key so games.html never overwrites the
+     homepage offline copy (and vice versa). */
+  const navKey = url.pathname.endsWith('/games.html') ? './games.html' : './index.html';
 
   /* NeoTech AI must update immediately: never serve a stale ai-agent.js
      (ignoreSearch cache matching previously hid Logo/doll updates). */
@@ -56,10 +63,10 @@ self.addEventListener('fetch', (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+          caches.open(CACHE).then((cache) => cache.put(navKey, copy));
           return res;
         })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }))
+        .catch(() => caches.match(navKey, { ignoreSearch: true }))
     );
     return;
   }

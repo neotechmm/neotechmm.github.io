@@ -1,0 +1,64 @@
+{
+ "name": "NeoTech Games",
+ "short_name": "NeoTech Games",
+ "id": "./games.html",
+ "description": "NeoTech Games — mini-game များ တန်းဆော့ရန် နှင့် အခမဲ့ PC game download များ။ NeoTech Computer 09692887691",
+ "lang": "my",
+ "dir": "ltr",
+ "start_url": "./games.html?source=pwa",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#050d24",
+ "theme_color": "#08264f",
+ "categories": [
+  "games",
+  "entertainment"
+ ],
+ "icons": [
+  {
+   "src": "icons/games-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/games-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/games-icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Website ထဲမှာ တန်းဆော့ရန်",
+   "short_name": "Play",
+   "url": "./games.html",
+   "icons": [
+    {
+     "src": "icons/games-icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "PC Game Download",
+   "short_name": "PC Games",
+   "url": "./#/games",
+   "icons": [
+    {
+     "src": "icons/games-icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
+}
