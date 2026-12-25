@@ -10464,6 +10464,7 @@ document.getElementById("softwareSearchInput").value = pendingSearch;
 pendingSearch = "";
 applySoftwareSearch();
 }
+window.__ntApps=APPS; /* expose catalog for group/genre script */
 function applySoftwareSearch(){
 var input = document.getElementById("softwareSearchInput");
 var q = input.value.trim();
@@ -16425,7 +16426,10 @@ function blocks(){
 </script>
 
 <script>
-/* NeoTech Software & Games: 3 groups + Software sub-categories (2026-12-25) */
+/* NeoTech Software & Games: 3 groups + Software sub-categories (2026-12-25)
+   Group-fix 2026-12-25: software category cards show ONLY in Software group.
+   (Previous build called applyGenre() which was scoped inside another IIFE,
+   throwing before categoryBrowse/sections could be hidden.) */
 (function(){
 var groupsEl=document.getElementById("ntSgGroups"); if(!groupsEl) return;
 var playable=document.getElementById("playableGames");
@@ -16434,32 +16438,84 @@ var grouped=document.getElementById("groupedSoftware");
 var noRes=document.getElementById("softwareNoResults");
 var subWrap=document.getElementById("ntSgSubcatWrap");
 var subEl=document.getElementById("ntSgSubcats");
+var genreWrap=document.getElementById("ntGenreWrap");
+var genreEl=document.getElementById("ntGenreChips");
 var searchInput=document.getElementById("softwareSearchInput");
-var group="software", subcat="all";
-try{ var saved=localStorage.getItem("nt-sg-group"); if(saved) group=saved;
+var GROUPS=["software","game","playable"];
+var group="software", subcat="all", genre="all";
+try{ var saved=localStorage.getItem("nt-sg-group"); if(GROUPS.indexOf(saved)>=0) group=saved;
      var ss=localStorage.getItem("nt-sg-subcat"); if(ss) subcat=ss; }catch(e){}
-if(location.hash==="#/games"||location.hash==="#/game") group="playable";
+function hashGroup(){
+  var h=location.hash||"";
+  if(h==="#/games"||h==="#/game") return "playable";
+  if(/^#\/software\/.+/.test(h)) return "software"; /* category detail */
+  return null;
+}
+var hg=hashGroup(); if(hg) group=hg;
+
+/* CSS guard: even if other render code un-hides an element, the selected
+   group decides what is visible. */
+var guard=document.createElement("style");
+guard.textContent=
+ 'html[data-nt-sg-group="game"] #categoryBrowse,'+
+ 'html[data-nt-sg-group="playable"] #categoryBrowse,'+
+ 'html[data-nt-sg-group="game"] #ntSgSubcatWrap,'+
+ 'html[data-nt-sg-group="playable"] #ntSgSubcatWrap,'+
+ 'html[data-nt-sg-group="software"] #ntGenreWrap,'+
+ 'html[data-nt-sg-group="playable"] #ntGenreWrap,'+
+ 'html[data-nt-sg-group="software"] #playableGames,'+
+ 'html[data-nt-sg-group="game"] #playableGames,'+
+ 'html[data-nt-sg-group="playable"] #groupedSoftware{display:none!important}';
+document.head.appendChild(guard);
 
 function sections(){ return Array.prototype.slice.call(grouped.querySelectorAll(".cat-section")); }
 function secGroup(sec){ return sec.getAttribute("data-cat-section")==="games" ? "game" : "software"; }
-function visibleCards(sec){ var n=0; sec.querySelectorAll(".app-card").forEach(function(c){ if(!c.hidden) n++; }); return n; }
+function cardVisible(c){ return !c.hidden && c.style.display!=="none"; }
+function visibleCards(sec){ var n=0; sec.querySelectorAll(".app-card").forEach(function(c){ if(cardVisible(c)) n++; }); return n; }
+function searchVisibleCards(sec){ var n=0; sec.querySelectorAll(".app-card").forEach(function(c){ if(!c.hidden) n++; }); return n; }
 function totalCards(sec){ return sec.querySelectorAll(".app-card").length; }
+
+/* ---- PC Game genre chips (local to this script; APPS is global data) ---- */
+var GENRES=[["all","အားလုံး"],["strategy","⚔️ စစ်တိုက် / Strategy"],["shooter","🔫 ပစ်ခတ် / Shooter"],
+ ["racing","🏎️ ပြိုင်ကား / Racing"],["simulation","🏙️ မြို့တည် / Simulation"],
+ ["rpg","🗡️ စွန့်စားခန်း / RPG"],["puzzle","🧩 ဉာဏ်စမ်း / Puzzle"],["platform","🏃 Platform / အခြား"]];
+var genreMap={};
+try{ (window.__ntApps||window.APPS||[]).forEach(function(a){ if(a.cat==="games") genreMap[a.id]=a.genre||"platform"; }); }catch(e){}
+function buildGenreChips(){
+  if(!genreEl) return;
+  genreEl.innerHTML="";
+  GENRES.forEach(function(g){
+    var n=g[0]==="all"?Object.keys(genreMap).length
+      :Object.keys(genreMap).filter(function(k){return genreMap[k]===g[0];}).length;
+    var b=document.createElement("button"); b.type="button";
+    b.className="nt-sg-chip"+(genre===g[0]?" on":""); b.setAttribute("data-ntgenre",g[0]);
+    b.textContent=g[1]+" ("+n+")";
+    b.addEventListener("click",function(){ genre=g[0];
+      genreEl.querySelectorAll(".nt-sg-chip").forEach(function(x){x.classList.toggle("on",x===b);});
+      apply(); });
+    genreEl.appendChild(b); });
+}
+function applyGenre(){
+  sections().forEach(function(sec){ if(secGroup(sec)!=="game") return;
+    sec.querySelectorAll(".app-card").forEach(function(c){
+      var m=(c.getAttribute("href")||"").match(/#\/app\/(.+)/); var id=m?m[1]:"";
+      var show=genre==="all"||genreMap[id]===genre;
+      c.style.display=show?"":"none"; }); });
+}
 
 function buildCountsAndChips(){
   var gameN=0, softN=0;
   sections().forEach(function(sec){ if(secGroup(sec)==="game") gameN+=totalCards(sec); else softN+=totalCards(sec); });
   var set=function(k,v){ var el=groupsEl.querySelector('[data-ntcount="'+k+'"]'); if(el) el.textContent=v+" ခု"; };
   set("game",gameN); set("playable",53); set("software",softN);
-  /* hide PC Games card from software category grid */
   document.querySelectorAll("#categoryGrid .cat-card").forEach(function(c){
     if((c.getAttribute("href")||"")==="#/software/games") c.style.display="none"; });
-  /* sub-category chips from rendered sections (software only) */
   subEl.innerHTML="";
   var mk=function(id,label,count){
     var b=document.createElement("button"); b.type="button";
     b.className="nt-sg-chip"+(subcat===id?" on":""); b.setAttribute("data-ntsubcat",id);
     b.textContent=label+" ("+count+")";
-    b.addEventListener("click",function(){ subcat=id;
+    b.addEventListener("click",function(){ subcat=id; group="software";
       try{localStorage.setItem("nt-sg-subcat",id);}catch(e){}
       subEl.querySelectorAll(".nt-sg-chip").forEach(function(x){x.classList.toggle("on",x===b);});
       apply(); });
@@ -16469,24 +16525,27 @@ function buildCountsAndChips(){
     if(secGroup(sec)!=="software") return;
     var h=sec.querySelector("h2"); var label=h?h.textContent.trim():sec.getAttribute("data-cat-section");
     mk(sec.getAttribute("data-cat-section"),label,totalCards(sec)); });
+  buildGenreChips();
 }
 
 function apply(){
   var q=searchInput?searchInput.value.trim():"";
-  /* search auto-switch between download groups when current has no match */
   if(q&&(group==="game"||group==="software")){
     var cur=0,other=0,otherName=group==="game"?"software":"game";
-    sections().forEach(function(sec){ var n=visibleCards(sec);
+    sections().forEach(function(sec){ var n=searchVisibleCards(sec);
       if(secGroup(sec)===group)cur+=n; else if(secGroup(sec)===otherName)other+=n; });
     if(cur===0&&other>0) group=otherName;
   }
+  document.documentElement.setAttribute("data-nt-sg-group",group);
   groupsEl.querySelectorAll(".nt-sg-card").forEach(function(c){
     var on=c.getAttribute("data-ntgroup")===group;
     c.classList.toggle("on",on); c.setAttribute("aria-selected",on?"true":"false"); });
   try{localStorage.setItem("nt-sg-group",group);}catch(e){}
+  applyGenre();
   playable.hidden = group!=="playable";
   grouped.hidden = group==="playable";
-  subWrap.hidden = group!=="software"; var gw=document.getElementById("ntGenreWrap"); if(gw) gw.hidden = group!=="game"; applyGenre();
+  subWrap.hidden = group!=="software";
+  if(genreWrap) genreWrap.hidden = group!=="game";
   catBrowse.hidden = group!=="software" || !!q;
   var shown=0;
   sections().forEach(function(sec){
@@ -16505,18 +16564,17 @@ if(searchInput) searchInput.addEventListener("input",function(){
     if(ps){ ps.value=searchInput.value; ps.dispatchEvent(new Event("input",{bubbles:true})); } }
   setTimeout(apply,0); });
 window.addEventListener("hashchange",function(){
-  if(location.hash==="#/games"||location.hash==="#/game"){ group="playable"; }
+  var g=hashGroup(); if(g) group=g;
   setTimeout(function(){ buildCountsAndChips(); apply(); },80); });
-/* grouped sections render dynamically; rebuild when they change */
 var tries=0;
 (function init(){ if(sections().length){ buildCountsAndChips(); apply(); }
   else if(tries++<40) setTimeout(init,150); })();
 new MutationObserver(function(){ buildCountsAndChips(); apply(); })
   .observe(grouped,{childList:true});
-window.__ntSgGroups={get group(){return group;},set:function(g){group=g;apply();},
-  get subcat(){return subcat;}};
-})();
-</script>
+window.__ntSgGroups={get group(){return group;},
+  set:function(g){ if(GROUPS.indexOf(g)>=0){group=g;apply();} },
+  get subcat(){return subcat;}, get genre(){return genre;}, apply:apply};
+})();</script>
 
 
 <script>
