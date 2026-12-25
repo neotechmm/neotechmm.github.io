@@ -174,6 +174,13 @@ header{position:sticky;top:0;z-index:50;background:rgba(6,27,58,.9);backdrop-fil
 .app-install-head-text{flex:1 1 300px;min-width:0}
 .app-install-head h2{font-size:clamp(1.35rem,3vw,1.8rem);margin:2px 0 6px}
 .app-install-head p{color:var(--muted);margin:0;max-width:680px}
+
+.ai-apk-btn{background:linear-gradient(135deg,#6d28d9,#2563eb)!important;color:#fff!important;border:2px solid #a78bfa!important;box-shadow:0 6px 24px rgba(124,58,237,.45)}
+.ai-apk-btn img{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:none}
+.ai-apk-float{position:fixed;top:74px;right:14px;z-index:9998;display:none;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff!important;font-weight:800;text-decoration:none;box-shadow:0 8px 28px rgba(0,0,0,.45);border:2px solid #a78bfa}
+.ai-apk-float img{width:26px;height:26px;border-radius:7px;object-fit:cover}
+.ai-apk-float.show{display:flex}
+@media(max-width:640px){.ai-apk-float{top:auto;bottom:86px;right:12px;padding:9px 13px;font-size:.92rem}}
 .app-install-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
 .app-install-actions .btn{flex:1 1 240px;min-height:54px;font-size:1.02rem}
 .app-install-actions .btn[hidden]{display:none}
@@ -1990,11 +1997,16 @@ data-my="ဒီ website ကို App အဖြစ် install လုပ်ထာ
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 18.5h.01"/></svg>
 <span data-en="Install the app" data-my="App Install လုပ်ရန်">App Install လုပ်ရန်</span>
 </button>
-<a class="btn btn-call" href="#" download id="apkDownloadBtn">
+<a class="btn btn-call" href="NeoTech.apk" download id="apkDownloadBtn">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
-<span data-en="Download Android APK" data-my="Android APK Download">Android APK Download</span>
+<span data-en="📱 NeoTech App APK" data-my="📱 NeoTech App APK Download">📱 NeoTech App APK Download</span>
+</a>
+<a class="btn ai-apk-btn" href="NeoTech-AI.apk" download id="aiApkDownloadBtn">
+<img src="assets/neotech-ai-logo.png" alt="NeoTech AI logo">
+<span data-en="🤖 NeoTech AI APK Download" data-my="🤖 NeoTech AI APK Download">🤖 NeoTech AI APK Download</span>
 </a>
 </div>
+<p style="margin-top:12px;font-weight:700" data-en="🤖 NeoTech AI is a separate app — tap the purple NeoTech AI APK button above to download it." data-my="🤖 NeoTech AI က သီးသန့် App ပါ — အပေါ်က ခရမ်းရောင် NeoTech AI APK ခလုတ်ကို နှိပ်ပြီး Download လုပ်ပါ။">🤖 NeoTech AI က သီးသန့် App ပါ — အပေါ်က ခရမ်းရောင် NeoTech AI APK ခလုတ်ကို နှိပ်ပြီး Download လုပ်ပါ။</p>
 <p class="app-install-standalone" id="pwaStandaloneMsg" hidden data-en="✓ You are using the NeoTech App" data-my="✓ NeoTech App အဖြစ် သုံးနေပါတယ်">✓ NeoTech App အဖြစ် သုံးနေပါတယ်</p>
 <div class="app-install-notes">
 <div class="app-install-note">
@@ -16247,6 +16259,8 @@ var savedAccent=read("neotech-accent");
 if(savedAccent&&/^#[0-9a-fA-F]{6}$/.test(savedAccent))applyAccent(savedAccent,false);
 })();
 </script>
+<a class="ai-apk-float" id="aiApkFloat" href="NeoTech-AI.apk" download><img src="assets/neotech-ai-logo.png" alt="NeoTech AI logo"><span>🤖 NeoTech AI APK Download</span></a>
+<script>(function(){function t(){var e=document.getElementById('aiApkFloat');if(e)e.classList.toggle('show',location.hash.indexOf('#/ai')===0);}window.addEventListener('hashchange',t);t();})();</script>
 <script src="ai-agent.js?v=23" defer></script>
 <script>
 (function(){
