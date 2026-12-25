@@ -5,7 +5,7 @@
    - Same-origin static assets (icons, manifest): stale-while-revalidate.
    - Never cache: speed-test file (would corrupt speed results),
      downloads, cross-origin requests, non-GET requests. */
-const CACHE = 'neotech-pwa-v3';
+const CACHE = 'neotech-pwa-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
