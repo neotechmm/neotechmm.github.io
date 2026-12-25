@@ -5,7 +5,7 @@
    - Same-origin static assets (icons, manifest): stale-while-revalidate.
    - Never cache: speed-test file (would corrupt speed results),
      downloads, cross-origin requests, non-GET requests. */
-const CACHE = 'neotech-pwa-v2';
+const CACHE = 'neotech-pwa-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
@@ -35,6 +35,21 @@ self.addEventListener('fetch', (event) => {
 
   const isNavigation = req.mode === 'navigate' ||
     url.pathname === '/' || url.pathname.endsWith('/index.html');
+
+  /* NeoTech AI must update immediately: never serve a stale ai-agent.js
+     (ignoreSearch cache matching previously hid Logo/doll updates). */
+  const isAiAsset = url.pathname.endsWith('/ai-agent.js') ||
+    url.pathname.endsWith('/ai.html');
+  if (isAiAsset) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(req, copy));
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
 
   if (isNavigation) {
     event.respondWith(

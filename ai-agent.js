@@ -201,6 +201,7 @@ function searchApps(apps, query, limit) {
   apps.forEach(function (a) {
     var meta = appMeta(a), name = meta.name, text = meta.text, score = 0;
     if (name && q.indexOf(name) !== -1) score += 100;
+    if (a.id && q.indexOf(String(a.id).toLowerCase()) !== -1) score += 100; /* train300k id search */
     tokens.forEach(function (t) {
       var bounded = t.length > 5 || containsBounded(name, t);
       var boundedKw = t.length > 5 || containsBounded(meta.keywords, t);
@@ -297,6 +298,8 @@ function exactAppMatch(q, apps) {
     var score = 0;
     if (name.length >= 3 && (' ' + q + ' ').indexOf(' ' + name + ' ') !== -1) score = 100 + name.length;
     else if (idSpaced.length >= 3 && (' ' + q + ' ').indexOf(' ' + idSpaced + ' ') !== -1) score = 90 + idSpaced.length;
+    /* train300k: name glued to Burmese ('GPU-Zရှာပေး') still exact */
+    else if ((name.length >= 6 || name.indexOf('-') !== -1) && q.indexOf(name) !== -1) score = 88 + name.length;
     else if (idSpaced.length >= 4 && containsBounded(q, idSpaced)) score = 85 + idSpaced.length;
     else if (idFlat.length >= 5 && containsBounded(q.replace(/-/g, ''), idFlat)) score = 80;
     else {
@@ -452,6 +455,8 @@ function searchProducts(query, budgetKs, limit) {
 }
 function productReply(raw, ctx) {
   var q = expandRoman(norm(raw));
+  /* train300k: video/second/site-search contexts keep their intents */
+  if (has(q, ['episode', 'lesson', 'သင်ခန်းစာ', 'second computer', 'products မှာ', 'product မှာ', 'video ရှိလား', 'video ကြည့်', 'အကြောင်း video'])) return null;
   var lang = isMy(q) ? 'my' : 'en';
   var mem = detectMemory(q, ctx && ctx.memory);
   var budget = parseBudgetKs(q) || (has(q, ['အဲဒီ budget', 'အဲဒီဘတ်ဂျက်', 'that budget', 'အဲဒီဈေး']) ? mem.budgetKs : null);
@@ -511,13 +516,13 @@ function productReply(raw, ctx) {
 function lengthReply(raw, ctx) {
   var q = expandRoman(norm(raw));
   var lang = isMy(q) ? 'my' : 'en';
-  var short = has(q, ['အတိုချုံး', 'အတိုပဲ', 'တိုတိုပဲ', 'short answer', 'briefly', 'အတိုပြော']);
-  var long = has(q, ['အသေးစိတ် ပြော', 'အကျယ်တဝင့်', 'detailed answer', 'in detail', 'အသေးစိတ် ရှင်း']);
+  var short = has(q, ['အတိုချုံး', 'အတိုပဲ', 'တိုတိုပဲ', 'short answer', 'briefly', 'အတိုပြော', 'အကျဉ်းချုပ်']);
+  var long = has(q, ['အသေးစိတ် ပြော', 'အကျယ်တဝင့်', 'detailed answer', 'in detail', 'အသေးစိတ် ရှင်း', 'အဆင့်ဆင့် ပြော']);
   if (!short && !long) return null;
   if (q.length > 40) return null; /* length word inside a real question: memory only */
   /* train300k: 'X အကြောင်း အသေးစိတ် ပြောပေး' is a real question about X,
      not a length preference — only standalone length requests count */
-  var rest = q.replace(/အသေးစိတ်|အတိုချုံး|အတိုပဲ|တိုတိုပဲ|အတိုပြော|အသေးစိတ် ပြော|အသေးစိတ် ရှင်း|အကျယ်တဝင့်|short answer|briefly|detailed answer|in detail|ပြောပေး|ရှင်းပြပေး|ရှင်းပြ|ပြောပြ|ကျေးဇူးပြုပြီး|ကျေးဇူးပါ|please|နော်|ပါ|ရှင့်/g, '').trim();
+  var rest = q.replace(/အသေးစိတ်|အတိုချုံး|အတိုပဲ|တိုတိုပဲ|အတိုပြော|အသေးစိတ် ပြော|အသေးစိတ် ရှင်း|အကျယ်တဝင့်|အဆင့်ဆင့် ပြော|အကျဉ်းချုပ်|short answer|briefly|detailed answer|in detail|ပြောပေး|ရှင်းပြပေး|ရှင်းပြ|ပြောပြ|ကျေးဇူးပြုပြီး|ကျေးဇူးပါ|please|နော်|ပါ|ရှင့်/g, '').trim();
   if (rest.length > 4) return null;
   var mem = detectMemory(q, ctx && ctx.memory);
   return reply('length-pref', pick(lang,
@@ -736,6 +741,7 @@ function searchVideos(raw) {
   else if (lsM || has(q, ['learn'])) series = 'motherboard-repair-learn';
   else if (has(q, ['motherboard', 'repair'])) series = 'motherboard-repair-video';
   var num = lsM ? +lsM[1] : (epM ? +epM[1] : null);
+  if (num === null && series) { var bareM = q.match(/(?:^|\s)0*(\d{1,2})(?:\s|$)/); if (bareM) num = +bareM[1]; } /* 'video computer a+ 5' */
   if (has(q, ['နောက်ဆုံး', 'latest', 'newest', 'အသစ်ဆုံး'])) {
     var pool = EMBEDDED_VIDEOS.filter(function (v) { return !series || v.cat === series; });
     pool.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.episode - a.episode; });
@@ -842,6 +848,8 @@ function parseSiteCommand(raw, ctx) {
   if (!q) return null;
   /* ordinal follow-up ("ပထမတစ်ခု ဖွင့်ပေးပါ") stays with pick-result */
   if (has(q, ['ပထမ', 'ဒုတိယ', 'တတိယ', 'first one', 'second one', 'third one'])) return null;
+  if (/^home\s+(ပြပါ|ကြည့်ချင်တယ်|ပြပေး|ဖွင့်ပေး)/.test(q))
+    return siteReply(lang, 'ဟုတ်ကဲ့နော် — ပင်မစာမျက်နှာ (Home) ဖွင့်ပေးလိုက်ပါမယ် 🏠', 'Sure — opening the Home page 🏠', [navAction('#/', 'Home')]);
 
   /* capabilities of website control */
   if (has(q, ['website မှာ ဘာတွေ ခိုင်း', 'website control', 'ဘာတွေ ခိုင်းလို့ရ', 'ခိုင်းလို့ရလဲ',
@@ -1129,7 +1137,7 @@ function parseSiteCommand(raw, ctx) {
     (has(q, ['website', 'site', 'menu', 'စာမျက်နှာ', 'software', 'video']) &&
      has(q, ['ခိုင်း', 'control', 'လုပ်ပေး', 'ဖွင့်', 'ပြ', 'သွား', 'ရှာ']));
   /* train300k: 'show me vpn apps' is a category request, not unsupported */
-  if (cmdLike && !has(q, ['ပုံ', 'image', 'photo', 'ဈေး', 'price', 'ဘယ်လောက်', 'vpn', 'browser', 'media', 'office', 'chat', 'developer', 'graphics', 'utilities', 'webapps', 'it-service', 'design', 'graphics', 'အသေးစိတ်', 'အတိုချုံး'])) {
+  if (cmdLike && !has(q, ['ပုံ', 'image', 'photo', 'ဈေး', 'price', 'ဘယ်လောက်', 'vpn', 'browser', 'media', 'office', 'chat', 'developer', 'graphics', 'utilities', 'webapps', 'it-service', 'design', 'graphics', 'အသေးစိတ်', 'အတိုချုံး', 'web apps', 'အွန်လိုင်း'])) {
     var nearApps = closestApps(apps.length ? apps : EMBEDDED_APPS, q, 3);
     var nearCards = cardsOf(nearApps, lang);
     return reply('site-unsupported', pick(lang,
@@ -1152,6 +1160,14 @@ function answer(input, ctx) {
   ctx = ctx || {};
   var apps = ctx.apps || [], cats = ctx.categories || [];
   var raw = String(input || '').trim(), q = expandRoman(norm(raw));
+  /* train300k: polite greeting/thanks around a real question must not
+     hijack it ('မင်္ဂလာပါ VLC ရှာပေး', 'VLC ရှာပေး ကျေးဇူးပါ') */
+  if (q.length > 18) {
+    var qStrip = q.replace(/^(ကျေးဇူးပြုပြီး|မင်္ဂလာပါ|ကျေးဇူးပါ|hello|hi|please)[\s,]+/, '')
+      .replace(/[\s,]+(ကျေးဇူးပါ|ကျေးဇူးတင်ပါတယ်|thank you|thanks)$/, '');
+    /* keep greeting/thanks when nothing substantive remains */
+    if (qStrip.replace(/ပြောပေး|သိချင်တယ်|အသေးစိတ်|ဘယ်လိုလဲ|ပေးပါ|ပြပေး|please|နော်|ပါ|လေး|ရှင့်/g, '').trim().length >= 3) q = qStrip;
+  }
   var lang = isMy(q) ? 'my' : 'en';
   var name = ctx.name || '';
   var greetName = name ? ' ' + name : '';
@@ -1207,7 +1223,7 @@ function answer(input, ctx) {
   /* train300k: '<App> offline သုံးလို့ရလား' asks about that app, not NeoTech AI */
   var _offApp = exactAppMatch(q, apps);
   var offlineAiAsk = !/(^|[^a-z])pos([^a-z]|$)/.test(q) &&
-    !(_offApp && String(_offApp.name || '').length >= 5) && (
+    !(_offApp && !(_offApp.id === 'line' && /off[-\s]line/.test(q))) && (
     /gemma/.test(q) ||
     /neotech\s?ai/.test(q) ||
     (/(offline|off[-\s]?line)/.test(q) && (/(^|[^a-z])ai([^a-z]|$)/.test(q) || has(q, ['သုံး', 'ရှိ'])) && !has(q, ['game', 'ဂိမ်း', 'software', 'ဆော့ဖ်ဝဲ'])) ||
@@ -1220,6 +1236,45 @@ function answer(input, ctx) {
       'NeoTech AI ကို Website မှာ Guest အနေနဲ့ တန်းသုံးလို့ရပါတယ်နော် 🤖 Google Login ဝင်ရင် စကားပြော History Sync ရပါတယ်။\nဖုန်း Android App မှာတော့ Offline AI (Gemma-4) ပါပြီး App ဖွင့်တာနဲ့ Model ကို အလိုလို ဒေါင်းပေးပါတယ် (Wi-Fi ဆိုရင် တန်း၊ Mobile Data ဆိုရင် တစ်ချက်နှိပ်မှ) — ဒေါင်းနေတုန်းလည်း AI ကို သုံးလို့ရပြီး၊ ပြီးရင် Internet မရှိလည်း ဖြေပေးနိုင်ပါတယ်နော်။',
       'NeoTech AI works right away on the website as a guest 🤖 Sign in with Google to sync chat history.\nThe Android app includes Offline AI (Gemma-4): the model auto-downloads on first launch (immediately on Wi-Fi, one tap on mobile data), chat stays usable while downloading, and afterwards it answers with no internet.'),
       { chips: CHIPS });
+
+  /* Date/day/time from device clock (Myanmar time) — never "don't know".
+     User screenshot 2026-12-25: 'ဒီနေ့ဘာနေ့လဲ' / 'မင်းမသိဘူးလား' must answer. */
+  var dateTimeAsk = !has(q, ['ဆိုင်', 'ဖွင့်ချိန်', 'ပိတ်ချိန်', 'opening', 'closing']) && (
+    has(q, ['ဒီနေ့ ဘာနေ့', 'ဒီနေ့ဘာနေ့', 'ဘာနေ့လဲ', 'ဘာနေ့ လဲ', 'ဒီနေ့ ရက်စွဲ', 'ရက်စွဲ ဘယ်လောက်',
+      'ဒီနေ့ ဘယ်နှစ်ရက်', 'ဘယ်နှစ်ရက်နေ့', 'ရက်စွဲ ပြော', 'ဒီနေ့ ဘယ်လ', 'ဘယ်လ ဘယ်နှစ်',
+      'အခု အချိန်', 'အခု ဘယ်နှစ်နာရီ', 'ဘယ်နှစ်နာရီ ထိုးပြီ', 'အချိန် ပြောပေး', 'နာရီ ပြောပေး',
+      'မင်းမသိဘူးလား', 'မသိဘူးလား', 'di nay bar nay', 'bar nay lal', 'yat swe',
+      'what day is', 'what is the date', 'what date is', 'current date', 'today date',
+      'date today', 'what time is', 'current time', 'time now']) ||
+    /^(ဒီနေ့|today)(\s+(please|နော်|ပါ|ကျေးဇူးပါ|ရှင့်|လေး|နော်ရှင့်|ပါရှင့်|ပေးပါနော်|ပေးပါရှင့်|လေးနော်|ပါနော်))?[\s?？]*$/.test(q));
+  if (dateTimeAsk) {
+    var nowParts = {};
+    try {
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Yangon', weekday: 'long',
+        day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric',
+        minute: '2-digit', hour12: false }).formatToParts(new Date())
+        .forEach(function (p) { nowParts[p.type] = p.value; });
+    } catch (e) { var d0 = new Date();
+      nowParts = { weekday: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d0.getDay()],
+        day: d0.getDate(), month: d0.getMonth() + 1, year: d0.getFullYear(),
+        hour: d0.getHours(), minute: ('0' + d0.getMinutes()).slice(-2) }; }
+    var myDays = { Sunday: 'တနင်္ဂနွေ', Monday: 'တနင်္လာ', Tuesday: 'အင်္ဂါ', Wednesday: 'ဗုဒ္ဓဟူး',
+      Thursday: 'ကြာသပတေး', Friday: 'သောကြာ', Saturday: 'စနေ' };
+    var myMonths = ['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','ဩဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ'];
+    var enMonths = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var myNum = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '၀၁၂၃၄၅၆၇၈၉'[+d]; }); };
+    var hh = parseInt(nowParts.hour, 10) % 24;
+    var dayPart = hh < 4 ? 'ည' : hh < 11 ? 'မနက်' : hh < 13 ? 'နေ့လယ်' : hh < 18 ? 'နေ့လယ်ခင်း' : 'ည';
+    var h12 = hh % 12 === 0 ? 12 : hh % 12;
+    return reply('datetime', pick(lang,
+      'သိပါတယ်နော် 😊 ဒီနေ့က ' + (myDays[nowParts.weekday] || nowParts.weekday) + 'နေ့၊ ' +
+        myNum(nowParts.day) + ' ' + myMonths[parseInt(nowParts.month, 10) - 1] + ' ' + myNum(nowParts.year) +
+        ' ပါနော်။ အခု မြန်မာအချိန် ' + dayPart + ' ' + myNum(h12) + ':' + myNum(nowParts.minute) + ' ပါနော်။',
+      'Today is ' + nowParts.weekday + ', ' + nowParts.day + ' ' +
+        enMonths[parseInt(nowParts.month, 10) - 1] + ' ' + nowParts.year +
+        '. Myanmar time now is ' + h12 + ':' + nowParts.minute + (hh < 12 ? ' AM' : ' PM') + '.'),
+      { chips: CHIPS });
+  }
 
   /* General any-topic + follow-up/correction: route to Gemini/Gemma
      (fallback intent = remote/offline model in routeAnswer) instead of
@@ -1291,11 +1346,15 @@ function answer(input, ctx) {
       { buttons: [btnTg(), btnRoute('Tools စာမျက်နှာ', '#/tools')], chips: CHIPS });
 
   /* website control commands (navigate/search/filter/theme/...) */
+  if (has(q, ['တခြားနည်းလမ်း', 'နောက်တစ်နည်း', 'another way', 'other way']))
+    return reply('clarify', pick(lang, 'ရပါတယ်နော် 🙏 ဘယ်အကြောင်းအရာအတွက် တခြားနည်းလမ်း လိုချင်တာလဲ ပြောပေးပါနော် — Software၊ POS၊ ဒါမှမဟုတ် Computer ပြဿနာလား?', 'Sure 🙏 For which topic do you want another way — software, POS, or a computer problem?'), { chips: CHIPS });
   var lenR = lengthReply(raw, ctx); if (lenR) return lenR;
+  /* train300k: exact product model wins over video/site commands
+     ('video edit အတွက် <Product> ဈေး') */
+  var prodR = productReply(raw, ctx); if (prodR) return prodR;
   var siteCmd = parseSiteCommand(raw, ctx);
   if (siteCmd) return siteCmd;
   var webR = webSearchReply(raw); if (webR) return webR;
-  var prodR = productReply(raw, ctx); if (prodR) return prodR;
 
   /* negation: "POS မဟုတ်ဘူး software ..." -> answer the part after it */
   if (!ctx._depth && !/^(no sound|no internet|no display|no power|no audio|not charging|not working|not booting|not turning)/.test(q) && (q.indexOf('မဟုတ်ဘူး') !== -1 || q.indexOf('မဟုတ်ပါ') !== -1 || /^not\s+\w+[, ]/.test(q) || /^no[, ]+/.test(q))) {
@@ -1391,8 +1450,11 @@ function answer(input, ctx) {
     return reply('pos-buy', posBuyText(lang), { buttons: contactButtons().concat([btnRoute('POS အသေးစိတ် ကြည့်ရန်', 'pos.html')]), chips: ['POS စမ်းသုံးရန်', 'POS Feature များ'] });
   }
 
+  /* train300k: exact app named wins over substring shop/social intents */
+  var exactNamed300 = exactAppMatch(q, apps);
+  var exactPlatform300 = exactNamed300 && ['facebook','youtube','tiktok','telegram','messenger'].indexOf(exactNamed300.id) !== -1 && !has(q, ['download','ဒေါင်း','software','ဆော့ဖ်ဝဲ','install','app ရှာ','ဘယ်လိုသုံး','သုံးနည်း','သုံးရမလဲ','ရှာပေး','ဖွင့်ပေး','how to','အကြောင်း','တူတာ','64 bit','portable','version','ဖျက်','update','error','shortcut','requirement','offline','ဖွင့်မရ','shi lar','ma shi','မရှိလား','ရှိလား မရှိ','ma ရှိလား','softwere','software']) && (has(q, ['channel','page','ရှိလား','ဆက်သွယ်']) || q.length <= 12);
   /* greeting / identity / thanks / bye */
-  if (/^(hi|hello|hey|မင်္ဂလာပါ|ဟယ်လို|ဟိုင်း|နေကောင်းလား|mingalarpar|mingalaba)(\s*(နော်|please|ပါ|လေး))?[\s!.]*$/.test(q) || has(q, ['မင်္ဂလာပါ']))
+  if (/^(hi|hello|hey|မင်္ဂလာပါ|ဟယ်လို|ဟိုင်း|နေကောင်းလား|mingalarpar|mingalaba)(\s+(ပြောပေး|သိချင်တယ်|အသေးစိတ်|ဘယ်လိုလဲ|ပေးပါ|ပြပေး))?(\s*(နော်|please|ပါ|လေး|ရှင့်|နော်ရှင့်|ပါရှင့်|ပေးပါနော်|လေးနော်|ပါနော်))?[\s!.]*$/.test(q) || (has(q, ['မင်္ဂလာပါ']) && !exactNamed300))
     return reply('greeting', pick(lang,
       'မင်္ဂလာပါ' + greetName + ' 🙏 ကျွန်မက NeoTech AI Agent ပါနော်။ Software ရှာတာ၊ POS အကြောင်း၊ Computer ပြဿနာတွေ ကူညီပေးနိုင်ပါတယ်။ ဘာလိုအပ်ပါသလဲနော်?',
       'Hello' + greetName + ' 🙏 I am the NeoTech AI Agent. I can help you find software, explain NeoTech POS, or troubleshoot your computer. What do you need?'),
@@ -1402,36 +1464,36 @@ function answer(input, ctx) {
       'ကျွန်မက NeoTech Computer ရဲ့ AI Agent ပါနော် 🤖 ဆိုင်ရဲ့ Software တွေ၊ POS၊ Service ဈေးနှုန်းနဲ့ Computer ပြဿနာ အခြေခံတွေ ဖြေပေးနိုင်ပါတယ်။ လူနဲ့ တိုက်ရိုက်ပြောချင်ရင် ဖုန်း / Telegram ကနေ ဆက်သွယ်လို့ရပါတယ်နော်။',
       'I am the AI Agent of NeoTech Computer 🤖 I can answer about our software, POS, service prices and basic computer problems. For a human, please call or message us on Telegram.'),
       { buttons: contactButtons(), chips: CHIPS });
-  if (has(q, ['ကျေးဇူး', 'thank', 'thanks', 'ကျေးဇူးတင်']) && !has(q, ['pos', 'software', 'ဆော့ဖ်ဝဲ', 'download', 'ဒေါင်း', 'ဈေး', 'price', 'ရှာ', 'ပြင်', 'ဝယ်', 'ဘယ်လောက်', 'ဘယ်မှာ', 'ဘယ်လို']))
+  if (!exactNamed300 && has(q, ['ကျေးဇူး', 'thank', 'thanks', 'ကျေးဇူးတင်']) && !has(q, ['pos', 'software', 'ဆော့ဖ်ဝဲ', 'download', 'ဒေါင်း', 'ဈေး', 'price', 'ရှာ', 'ပြင်', 'ဝယ်', 'ဘယ်လောက်', 'ဘယ်မှာ']))
     return reply('thanks', pick(lang, 'ရပါတယ်နော်' + greetName + ' 😊 နောက်ထပ် လိုအပ်တာ ရှိရင် မေးလိုက်ပါနော်။', 'You are welcome' + greetName + ' 😊 Ask me anything else you need.'), { chips: CHIPS });
   if (has(q, ['ဘိုင်း', 'သွားတော့မယ်', 'ဒါပဲနော်']) || /(^|[^a-z])bye([^a-z]|$)/.test(q))
     return reply('bye', pick(lang, 'ဟုတ်ကဲ့နော်၊ နောက်မှ ပြန်တွေ့ကြမယ်နော် 👋 NeoTech Computer — နေ့တိုင်း မနက် ၉ နာရီမှ ည ၇ နာရီ ဖွင့်ပါတယ်နော်။', 'Goodbye for now 👋 NeoTech Computer is open every day, 9 AM – 7 PM.'), { buttons: contactButtons() });
 
   /* shop info */
-  if (has(q, ['ဘယ်မှာလဲ', 'ဘယ်မှာ', 'ဘယ်နား', 'လိပ်စာ', 'ဆိုင်နေရာ', 'နေရာ ပြော', 'location', 'address', 'where', 'ဆိုင်ဘယ်နား', 'ပျဉ်းမနား', 'နေပြည်တော်']))
+  if (!exactNamed300 && has(q, ['ဘယ်မှာလဲ', 'ဘယ်မှာ', 'ဘယ်နား', 'လိပ်စာ', 'ဆိုင်နေရာ', 'နေရာ ပြော', 'location', 'address', 'where', 'ဆိုင်ဘယ်နား', 'ပျဉ်းမနား', 'နေပြည်တော်']))
     return reply('location', pick(lang,
       'NeoTech Computer က ပျဉ်းမနား၊ နေပြည်တော်မှာ ရှိပါတယ်နော် 📍\nနေ့တိုင်း မနက် ၉ နာရီမှ ည ၇ နာရီအထိ ဖွင့်ပါတယ်။\nလာခါနီး ဖုန်းလေး အရင်ဆက်ပေးရင် ပိုအဆင်ပြေပါတယ်နော် — ' + CONFIG.phone,
       'NeoTech Computer is in Pyinmana, Nay Pyi Taw 📍\nOpen every day, 9 AM – 7 PM.\nPlease call before you come: ' + CONFIG.phone),
       { buttons: contactButtons().concat([btnRoute('ဆက်သွယ်ရန် စာမျက်နှာ', '#/contact')]), chips: CHIPS });
-  if (has(q, ['ဘယ်အချိန်', 'ဖွင့်ချိန်', 'ပိတ်ချိန်', 'opening', 'open', 'hours', 'ဖွင့်လား', 'ဘယ်နှစ်နာရီ']))
+  if (!exactNamed300 && has(q, ['ဘယ်အချိန်', 'ဖွင့်ချိန်', 'ပိတ်ချိန်', 'opening', 'open', 'hours', 'ဖွင့်လား', 'ဘယ်နှစ်နာရီ']))
     return reply('hours', pick(lang,
       'နေ့တိုင်း မနက် ၉ နာရီမှ ည ၇ နာရီအထိ ဖွင့်ပါတယ်နော် 🕘 ပိတ်ရက် မရှိပါဘူး။',
       'We are open every day from 9 AM to 7 PM 🕘 No closing days.'),
       { buttons: contactButtons(), chips: CHIPS });
   /* train300k: headphone/microphone must not trigger shop phone contact */
-  if (/^ဖုန်း(လေး)?(\s+(နော်|please|ပါ|လေး))?$/.test(q) || /(^|[^a-z])(phone|call)([^a-z]|$)/.test(q) || has(q, ['ဖုန်းနံပါတ်', 'ဖုန်းဆက်', 'ဆက်သွယ်', 'contact', 'telegram', 'တယ်လီဂရမ်', 'viber နံပါတ်', 'viber ဆက်သွယ်']))
+  if ((!exactNamed300 || exactPlatform300) && (/^ဖုန်း(လေး)?(\s+(နော်|please|ပါ|လေး))?$/.test(q) || /(^|[^a-z])(phone|call)([^a-z]|$)/.test(q) || has(q, ['ဖုန်းနံပါတ်', 'ဖုန်း ရှိလား', 'ဖုန်း ပြောပေး', 'ဖုန်း သိချင်တယ်', 'ဖုန်း ပေးပါ', 'ဖုန်း အသေးစိတ်', 'ဖုန်း ဘယ်လိုလဲ', 'ဖုန်းဆက်', 'ဆက်သွယ်', 'contact', 'telegram', 'တယ်လီဂရမ်', 'viber နံပါတ်', 'viber ဆက်သွယ်'])))
     return reply('contact', pick(lang,
       'ဆက်သွယ်လို့ရတဲ့ နည်းလမ်းတွေပါနော် 📞\n• ဖုန်း — ' + CONFIG.phone + ' (နေ့တိုင်း 9AM–7PM)\n• Telegram — @kohtike1367\n• Telegram Channel — t.me/neotechcomputer2026',
       'You can reach us here 📞\n• Phone — ' + CONFIG.phone + ' (daily 9AM–7PM)\n• Telegram — @kohtike1367\n• Telegram Channel — t.me/neotechcomputer2026'),
       { buttons: contactButtons().concat([{ label: '📣 Telegram Channel', href: CONFIG.telegramChannel }]), chips: CHIPS });
-  if (has(q, ['youtube', 'tiktok', 'facebook', 'ဗီဒီယိုကြည့်', 'channel']))
+  if ((!exactNamed300 || exactPlatform300) && has(q, ['youtube', 'tiktok', 'facebook', 'ဗီဒီယိုကြည့်', 'channel']))
     return reply('social', pick(lang,
       'NeoTech ကို ဒီနေရာတွေမှာလည်း တွေ့နိုင်ပါတယ်နော် 📺\n• YouTube — @neotechcomputer (Computer A+ နှင့် Motherboard Repair သင်ခန်းစာများ)\n• TikTok — @neotech.computer1\n• Telegram Channel — t.me/neotechcomputer2026',
       'Find NeoTech here 📺\n• YouTube — @neotechcomputer (Computer A+ & Motherboard Repair lessons)\n• TikTok — @neotech.computer1\n• Telegram Channel — t.me/neotechcomputer2026'),
       { buttons: [{ label: '▶️ YouTube', href: CONFIG.youtube }, { label: '🎵 TikTok', href: CONFIG.tiktok }, btnRoute('Video များ ကြည့်ရန်', '#/videos')], chips: CHIPS });
 
   /* POS */
-  if (has(q, ['pos', 'ပီအိုအက်စ်', 'အရောင်းစနစ်', 'ဆိုင်သုံးဆော့ဖ်', 'ဘောက်ချာ software', 'stock software'])) {
+  if (/(^|[^a-z])pos([^a-z]|$)/.test(q) || has(q, ['ပီအိုအက်စ်', 'အရောင်းစနစ်', 'ဆိုင်သုံးဆော့ဖ်', 'ဘောက်ချာ software', 'stock software'])) {
     if (has(q, ['ဈေး', 'price', 'ဘယ်လောက်', 'how much', 'ကျပ်', 'ks']))
       return reply('pos-price', pick(lang, POS_PRICES_MY, POS_PRICES_EN),
         { buttons: [btnRoute('POS အသေးစိတ် ကြည့်ရန်', 'pos.html')].concat(contactButtons()), chips: ['POS ဝယ်ချင်တယ်', 'POS စမ်းသုံးရန်', 'POS Feature များ'] });
@@ -1477,14 +1539,14 @@ function answer(input, ctx) {
   /* service prices / services */
   for (var si = 0; si < SERVICE_PRICES.length; si++) {
     var sp = SERVICE_PRICES[si];
-    if (has(q, sp.keys) && has(q, ['ဈေး', 'price', 'ဘယ်လောက်', 'ကျပ်', 'service', 'ဝန်ဆောင်မှု', 'လုပ်ချင်', 'ပြင်', 'တင်', 'တပ်', 'ရှင်း', 'လဲ', 'setup'])) {
+    if (!exactNamed300 && has(q, sp.keys) && has(q, ['ဈေး', 'price', 'ဘယ်လောက်', 'ကျပ်', 'service', 'ဝန်ဆောင်မှု', 'လုပ်ချင်', 'ပြင်', 'တင်', 'တပ်', 'ရှင်း', 'လဲ', 'setup'])) {
       return reply('service-price', pick(lang,
         sp.my + '\nစတင်ဈေး — ' + sp.price + ' ကျပ် ပါနော်။\nနောက်ဆုံးဈေးက စက်အခြေအနေပေါ် မူတည်လို့ စစ်ဆေးပြီးမှ မပြင်ခင် ဈေးကို အရင်ပြောပြပါတယ်နော်။',
         sp.en + '\nStarting price — ' + sp.price + ' Ks.\nFinal price depends on the machine; we check first and quote before repairing.'),
         { buttons: contactButtons().concat([btnRoute('Service ဈေးနှုန်းစာရင်း', '#/services')]), chips: CHIPS });
     }
   }
-  if (has(q, ['service', 'ဝန်ဆောင်မှု', 'ပြင်ချင်', 'ပြင်ရန်', 'repair', 'ပြင်ဆိုင်', 'computer ပြင်', 'laptop ပြင်'])) {
+  if (!exactNamed300 && !has(q, ['video', 'episode', 'lesson', 'သင်ခန်းစာ']) && has(q, ['service', 'ဝန်ဆောင်မှု', 'ပြင်ချင်', 'ပြင်ရန်', 'repair', 'ပြင်ဆိုင်', 'computer ပြင်', 'laptop ပြင်'])) {
     return reply('services', pick(lang,
       'NeoTech Computer မှာ ဒီ Service တွေ ရပါတယ်နော် 🔧 (စတင်ဈေးများ)\n• Windows တင်ပေးခြင်း — 25,000 ကျပ်\n• Software တပ်ဆင် Setup — 15,000 ကျပ်\n• PC နှေးခြင်း / Virus ရှင်းခြင်း — 20,000 ကျပ်\n• အတွင်းပိုင်း သန့်ရှင်းရေး — 25,000 ကျပ်\n• SSD/RAM တပ်ဆင်ခ — 10,000 ကျပ်\n• Motherboard/Power ပြင် — 40,000 ကျပ်\nစစ်ဆေးပြီးမှ မပြင်ခင် ဈေးကို အရင်ပြောပြပါတယ်နော်။ ပျဉ်းမနား၊ နေ့တိုင်း 9AM–7PM ပါ။',
       'Our services 🔧 (starting prices)\n• Windows installation — 25,000 Ks\n• Software setup — 15,000 Ks\n• Slow PC / virus clean-up — 20,000 Ks\n• Internal cleaning — 25,000 Ks\n• SSD/RAM fitting — 10,000 Ks\n• Motherboard/power repair — 40,000 Ks\nWe check first and quote before repairing. Pyinmana, daily 9AM–7PM.'),
@@ -1492,29 +1554,29 @@ function answer(input, ctx) {
   }
 
   /* site sections */
-  if (has(q, ['second', 'အဟောင်း', 'တစ်ပတ်ရစ်', 'used computer', 'စက်အဟောင်း', 'ရောင်းချင်']))
+  if (!exactNamed300 && has(q, ['second', 'အဟောင်း', 'တစ်ပတ်ရစ်', 'used computer', 'စက်အဟောင်း', 'ရောင်းချင်']))
     return reply('second', pick(lang,
       'Second Computer စာမျက်နှာမှာ အသုံးပြုပြီး Computer တွေ ကြည့်နိုင်သလို ကိုယ့်စက်ကိုလည်း တင်ရောင်းနိုင်ပါတယ်နော် 💻 ဝယ်ခါနီး စက်ကို သေချာစစ်ဆေးပြီး ကြိုတင်ငွေ မလွှဲပါနဲ့နော်။',
       'On the Second Computer page you can browse used computers or list your own for sale 💻 Please inspect before buying and never pay in advance.'),
       { buttons: [btnRoute('Second Computer ကြည့်ရန်', '#/second')], chips: CHIPS });
-  if (has(q, ['product', 'ပစ္စည်း', 'ဝယ်လို့ရတဲ့', 'accessories', 'mouse', 'keyboard ဝယ်']))
+  if (!exactNamed300 && has(q, ['product', 'ပစ္စည်း', 'ဝယ်လို့ရတဲ့', 'accessories', 'mouse', 'keyboard ဝယ်']))
     return reply('products', pick(lang,
       'Products စာမျက်နှာမှာ Computer ပစ္စည်းတွေ ဈေးနှုန်းနဲ့တကွ ကြည့်နိုင်ပါတယ်နော် 🛒 လိုချင်တာရှိရင် ဖုန်း / Telegram ကနေ မေးလိုက်ပါနော်။',
       'Browse computer products with prices on the Products page 🛒 Ask us by phone or Telegram for anything you want.'),
       { buttons: [btnRoute('Products ကြည့်ရန်', '#/products')].concat(contactButtons()), chips: CHIPS });
-  if (/(^|[^a-z])tools?([^a-z]|$)/.test(q) || has(q, ['ကိရိယာ', 'speed test', 'အမြန်နှုန်း စစ်']))
+  if (!exactNamed300 && (/(^|[^a-z])tools?([^a-z]|$)/.test(q) || has(q, ['ကိရိယာ', 'speed test', 'အမြန်နှုန်း စစ်'])))
     return reply('tools', pick(lang, 'Tools စာမျက်နှာမှာ အသုံးဝင်တဲ့ Online ကိရိယာတွေ အခမဲ့ သုံးနိုင်ပါတယ်နော် 🧰', 'Use our free online tools on the Tools page 🧰'),
       { buttons: [btnRoute('Tools ကြည့်ရန်', '#/tools')], chips: CHIPS });
-  if (has(q, ['video', 'သင်ခန်းစာ', 'lesson', 'a+', 'motherboard သင်']) &&
+  if (!exactNamed300 && has(q, ['video', 'သင်ခန်းစာ', 'lesson', 'a+', 'motherboard သင်']) &&
       !has(q, ['software', 'ဆော့ဖ်ဝဲ', 'ရှာ', 'download', 'player', 'ကြည့်တဲ့']))
     return reply('videos', pick(lang,
       'Video စာမျက်နှာမှာ Computer A+ နှင့် Motherboard Repair သင်ခန်းစာတွေ အခမဲ့ ကြည့်နိုင်ပါတယ်နော် 🎬 YouTube @neotechcomputer မှာလည်း နေ့တိုင်း အသစ်တင်ပါတယ်နော်။',
       'Watch free Computer A+ and Motherboard Repair lessons on the Videos page 🎬 New videos daily on YouTube @neotechcomputer.'),
       { buttons: [btnRoute('Video များ ကြည့်ရန်', '#/videos'), { label: '▶️ YouTube', href: CONFIG.youtube }], chips: CHIPS });
-  if (has(q, ['news', 'သတင်း', 'tech news']))
+  if (!exactNamed300 && has(q, ['news', 'သတင်း', 'tech news']))
     return reply('news', pick(lang, 'Tech News စာမျက်နှာမှာ နည်းပညာသတင်းအသစ်တွေ နေ့တိုင်း ဖတ်နိုင်ပါတယ်နော် 📰', 'Read fresh tech news daily on the Tech News page 📰'),
       { buttons: [btnRoute('Tech News ဖတ်ရန်', '#/news')], chips: CHIPS });
-  if (has(q, ['android', 'apk', 'app ဒေါင်း', 'ဖုန်း app', 'mobile app']))
+  if (!exactNamed300 && has(q, ['android', 'apk', 'app ဒေါင်း', 'ဖုန်း app', 'mobile app']))
     return reply('app', pick(lang,
       'NeoTech Android App (APK) ကို Website ကနေ Download ဆွဲပြီး ဖုန်းမှာ တပ်သုံးနိုင်ပါတယ်နော် 📱 App ထဲမှာလည်း Software တွေ ဒီအတိုင်း ရှာပြီး Download လုပ်နိုင်ပါတယ်။',
       'Download the NeoTech Android app (APK) from this website 📱 You can search and download the same software inside the app.'),
@@ -1794,6 +1856,7 @@ function compareReply(q, lang, apps) {
 }
 function answerV2(q, lang, ctx, apps, cats, raw) {
   var name = ctx.name || '';
+  var exactNamed300 = exactAppMatch(q, apps); /* train300k substring guards */
   /* complaint / angry customer first */
   if (has(q, ['မကျေနပ်','စိတ်ပျက်','စိတ်ဆိုး','တိုင်မယ်','refund','ငွေပြန်အမ်း','ဝန်ဆောင်မှု မကောင်း','အလိမ်ခံ','complaint','မကောင်းဘူး ဆိုင်']) && q.indexOf('pos') === -1)
     return reply('complaint', pick(lang,
@@ -1815,7 +1878,7 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
     return reply('joke', pick(lang, 'Computer က ဘာလို့ အေးနေလဲ သိလား? Windows တွေ ဖွင့်ထားလို့ပါ 😄 နောက်ထပ် ဘာကူညီပေးရမလဲနော်?', 'Why was the computer cold? It left its Windows open 😄 How else can I help?'), { chips: CHIPS });
   if (has(q, ['အသက်ဘယ်လောက်','how old are you','ချစ်လား','love you']))
     return reply('smalltalk', pick(lang, 'ကျွန်မက AI Agent လေးမို့ အသက်တော့ မရှိပါဘူးနော် 😊 ဒါပေမဲ့ Customer တွေကို ကူညီရတာ ကြိုက်ပါတယ်။ ဘာလိုအပ်ပါသလဲနော်?', 'I am an AI agent, so I have no age 😊 But I do enjoy helping customers. What do you need?'), { chips: CHIPS });
-  if (has(q, ['ဘာလုပ်နိုင်','ဘာတွေ လုပ်နိုင်','what can you do','အကူအညီ','help','ဘယ်လိုသုံးရ','menu ပြပါ']))
+  if (!exactNamed300 && !has(q, ['software menu','video menu','pos menu','products menu','tools menu']) && has(q, ['ဘာလုပ်နိုင်','ဘာတွေ လုပ်နိုင်','what can you do','အကူအညီ','help','ဘယ်လိုသုံးရ','menu ပြပါ']))
     return reply('capabilities', pick(lang,'ကျွန်မ ကူညီပေးနိုင်တာတွေပါနော် 😊\n• Software ရှာပေးတာ (နာမည်/လိုအပ်ချက် ပြောပါ)\n• NeoTech POS ဈေးနှုန်း/Feature/စမ်းသုံးနည်း\n• Computer ပြဿနာ အခြေခံ ဖြေရှင်းနည်း\n• Service ဈေးနှုန်း၊ ဆိုင်လိပ်စာ/ဖွင့်ချိန်/ဖုန်း\n• ပုံထုတ်ပေးတာ (ဥပမာ "ကြောင်ပုံ ထုတ်ပေး")\nဘာလိုအပ်ပါသလဲနော်?','Here is what I can do 😊\n• Find software (by name or need)\n• NeoTech POS prices/features/trial\n• Basic computer troubleshooting\n• Service prices, shop address/hours/phone\n• Generate images (e.g. "draw a cat")\nWhat do you need?'),{chips:['POS ဈေးနှုန်း','Software ရှာရန်','Computer ပြင်ရန်','ကြောင်ပုံ ထုတ်ပေး']});
   if (has(q, ['မနက်ခင်း','good morning','နေ့လယ်','good afternoon','ညချမ်း','good evening','good night']))
     return reply('greeting', pick(lang,'မင်္ဂလာပါ' + (name ? ' ' + name : '') + ' 🙏 NeoTech AI Agent ပါနော်။ ဘာကူညီပေးရမလဲနော်?','Hello' + (name ? ' ' + name : '') + ' 🙏 I am the NeoTech AI Agent. How can I help?'),{chips:CHIPS});
@@ -1825,7 +1888,7 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
     return reply('smalltalk', pick(lang,'ရပါတယ်နော်၊ စိတ်မရှိပါဘူး 😊 ဘာကူညီပေးရမလဲနော်?','No problem at all 😊 How can I help?'),{chips:CHIPS});
   if (/^(ဟုတ်ကဲ့|ဟုတ်|ok|okay|အင်း|အေး)[\s!.နော်]*$/.test(q))
     return reply('ack', pick(lang,'ဟုတ်ကဲ့နော် 😊 နောက်ထပ် ဘာလိုအပ်ပါသလဲနော်?','Sure 😊 What else do you need?'),{chips:CHIPS});
-  if (has(q, ['တနင်္ဂနွေ','sunday','ပိတ်ရက်','ရုံးပိတ်ရက်','holiday ဖွင့်']))
+  if (!exactNamed300 && has(q, ['တနင်္ဂနွေ','sunday','ပိတ်ရက်','ရုံးပိတ်ရက်','holiday ဖွင့်']))
     return reply('hours', pick(lang,'တနင်္ဂနွေအပါအဝင် နေ့တိုင်း ဖွင့်ပါတယ်နော် 🕘 မနက် ၉ နာရီမှ ည ၇ နာရီ၊ ပိတ်ရက် မရှိပါဘူး။','Open every day including Sunday 🕘 9 AM – 7 PM, no closing days.'),{buttons:contactButtons(),chips:CHIPS});
   if (has(q, ['အိမ်လာပြင်','အိမ်ရောက် service','home service','လာပြင်ပေး','အိမ်မှာ လာလုပ်']))
     return reply('home-service', pick(lang,'အိမ်လာ Service ရမရက နေရာနဲ့ အလုပ်ပေါ် မူတည်လို့ ဆိုင်ကို အရင် မေးပေးပါနော် 🙏 ဖုန်း ' + CONFIG.phone + ' / Telegram @kohtike1367 ပါ။ ဆိုင်မှာဆိုရင် ပျဉ်းမနား၊ နေ့တိုင်း 9AM–7PM ပါနော်။','Home service depends on location and the job, so please ask the shop first 🙏 ' + CONFIG.phone + ' / Telegram @kohtike1367. The shop is in Pyinmana, daily 9AM–7PM.'),{buttons:contactButtons(),chips:CHIPS});
@@ -1944,7 +2007,7 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
     return reply('service-time', pick(lang,'ပြင်ချိန်က ပြဿနာပေါ် မူတည်ပါတယ်နော် ⏱️ Windows တင်တာ/Software Setup ဆိုရင် ပုံမှန် တစ်ရက်အတွင်း ရတတ်ပြီး၊ Hardware/Motherboard ဆိုရင် စစ်ဆေးပြီးမှ အချိန် ပြောပြပါမယ်။ မပြင်ခင် ဈေးနဲ့ အချိန်ကို အရင် ပြောပြပါတယ်နော်။','Repair time depends on the problem ⏱️ Windows/software setup is usually same-day; hardware/motherboard timing is quoted after diagnosis. We quote price and time before repairing.'),{buttons:contactButtons(),chips:CHIPS});
   if (has(q, ['ဘာယူလာ','ဘာတွေ ယူလာ','charger ယူ','bring what','ယူလာရမလဲ']))
     return reply('service-bring', pick(lang,'ဆိုင်လာရင် စက်နဲ့အတူ Charger/Adapter ပါ ယူလာပေးပါနော် 🔌 အရေးကြီး File ရှိရင် ကြိုပြောပါ — မပြင်ခင် Backup လုပ်ပေးပါမယ်။ Password ရှိရင်လည်း စစ်ဆေးဖို့ လိုနိုင်ပါတယ်နော်။','Please bring the charger/adapter with the machine 🔌 Tell us about important files first — we back up before repairing. A login password may be needed for testing.'),{buttons:contactButtons(),chips:CHIPS});
-  if (has(q, ['အာမခံ','warranty ရ','warranty ရှိ','ပြန်ပျက်']))
+  if (!exactNamed300 && !/(^|[^a-z])pos([^a-z]|$)/.test(q) && has(q, ['အာမခံ','warranty ရ','warranty ရှိ','ပြန်ပျက်']))
     return reply('warranty', pick(lang,'အာမခံက ပြင်တဲ့ အမျိုးအစားနဲ့ လဲတဲ့ ပစ္စည်းပေါ် မူတည်လို့ ဆိုင်မှာ အတိအကျ မေးပေးပါနော် 🙏 ပြင်ပြီးရင် ဘာတွေ လုပ်ထားလဲ၊ ဘယ်လောက် အာမခံလဲ ရှင်းပြပေးပါမယ်။','Warranty depends on the repair type and parts, so please confirm exactly at the shop 🙏 We explain what was done and the warranty after repair.'),{buttons:contactButtons(),chips:CHIPS});
   if (has(q, ['data ပျောက်မလား','file ပျောက်မလား','backup လုပ်ပေး','မပြင်ခင်']))
     return reply('service-backup', pick(lang,'မပြင်ခင် အရေးကြီး File တွေကို Backup အရင် လုပ်ပေးပါတယ်နော် 💾 ဒါပေမဲ့ ကိုယ့်ဘက်ကလည်း USB/Drive ထဲ Copy တစ်ခု ထားရင် ပိုလုံခြုံပါတယ်။ Data အရေးကြီးရင် ဆိုင်ကို ကြိုပြောပေးပါနော်။','We back up important files before repairing 💾 Keeping your own copy on USB/Drive is even safer. Please tell us first if data is critical.'),{buttons:contactButtons(),chips:CHIPS});
@@ -2020,7 +2083,7 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
     return reply('ram-basics', pick(lang,'RAM က တစ်ပြိုင်နက် ဖွင့်သုံးနိုင်တဲ့ ပမာဏပါနော် 🧠\n• စာရိုက်/Internet — 8GB လုံလောက်\n• Office + Browser အများကြီး — 16GB ပိုချော\n• Game/Video Edit — 16GB အနည်းဆုံး\nRAM နည်းရင် စက် နှေးပြီး Hang တတ်ပါတယ်။ တပ်ဆင်ခ စတင်ဈေး 10,000 ကျပ်ပါနော် (ပစ္စည်းဖိုး မပါ)။','RAM is how much you can run at once 🧠\n• Typing/internet — 8GB is enough\n• Office + many browser tabs — 16GB is smoother\n• Gaming/video editing — at least 16GB\nToo little RAM causes slowness and hangs. Fitting starts at 10,000 Ks (parts extra).'),{buttons:contactButtons(),chips:CHIPS});
   if (has(q, ['cpu ဆိုတာ','processor ဆိုတာ','cpu ဘယ်လို ရွေး']))
     return reply('cpu-basics', pick(lang,'CPU က Computer ရဲ့ ဦးနှောက်ပါနော် 🧠 Core များပြီး Generation အသစ်လေ ပိုမြန်လေပါ။ ရုံးသုံးဆိုရင် အလယ်အလတ် CPU လုံလောက်ပြီး၊ Game/Edit ဆိုရင် CPU ကောင်းကောင်း လိုပါတယ်။ Model အတိအကျက ဘတ်ဂျက်ပေါ် မူတည်လို့ ဆိုင်မှာ မေးပေးပါနော်။','The CPU is the computer brain 🧠 More cores and newer generation means faster. A mid CPU is enough for office; gaming/editing needs a stronger one. Ask the shop for models in your budget.'),{buttons:contactButtons(),chips:CHIPS});
-  if (has(q, ['gpu','graphics card','ဂရပ်ဖစ်']))
+  if (!exactNamed300 && has(q, ['gpu','graphics card','ဂရပ်ဖစ်']))
     return reply('gpu-basics', pick(lang,'Graphics Card (GPU) က Game နဲ့ Video Edit အတွက် အရေးကြီးပါတယ်နော် 🎮 ရုံးသုံး/စာရိုက်ရုံဆိုရင် သီးသန့် GPU မလိုပါဘူး။ Game ဆော့မယ်ဆိုရင် GPU ကို ဘတ်ဂျက် အများဆုံး ပေးရွေးပါနော်။','A graphics card (GPU) matters for gaming and video editing 🎮 Office/typing does not need a dedicated GPU. For gaming, spend the biggest share on the GPU.'),{buttons:contactButtons(),chips:CHIPS});
   if (has(q, ['windows 10 နဲ့ 11','windows 11 နဲ့ 10','windows 10 vs 11','windows ဘယ်ဟာ']))
     return reply('windows-compare', pick(lang,'စက်အသစ်/အားကောင်းရင် Windows 11၊ စက်ဟောင်း/အားနည်းရင် Windows 10 က ပိုချောပါတယ်နော် 🪟 Windows 10 က Update ရပ်သွားပြီမို့ လုံခြုံရေးအတွက် ရရင် Windows 11 တင်တာ ပိုကောင်းပါတယ်။ ဆိုင်မှာ Windows တင်ပေးခြင်း စတင်ဈေး 25,000 ကျပ်ပါ။','Windows 11 for newer/stronger PCs; Windows 10 runs smoother on older/weaker ones 🪟 Windows 10 updates have ended, so Windows 11 is safer if supported. Installation starts at 25,000 Ks.'),{buttons:contactButtons().concat([btnRoute('Service အသေးစိတ်','#/services')]),chips:CHIPS});
@@ -2030,7 +2093,7 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
     return reply('printer-buying', pick(lang,'Printer ရွေးရင် ဒါတွေ ကြည့်ပါနော် 🖨️\n• နေ့တိုင်း စာရွက်များများ ထုတ်ရင် Ink Tank (မင်ပုလင်း) အမျိုးအစား ပိုတန်ပါတယ်\n• ဆိုင်ဘောက်ချာဆို 80mm Thermal Printer\n• Wi-Fi ပါရင် ဖုန်းကနေပါ ထုတ်လို့ရပါတယ်\n• Scanner ပါတဲ့ All-in-One ဆိုရင် Scan/Copy ပါ ရပါတယ်\nလက်ရှိဈေးနဲ့ Model ကို ဆိုင်မှာ မေးပေးပါနော်။ Setup လုပ်ပေးခြင်း စတင်ဈေး 15,000 ကျပ်ပါ။','Choosing a printer 🖨️\n• Heavy daily printing: ink-tank models are cheapest to run\n• Shop vouchers: 80mm thermal printer\n• Wi-Fi models print from phones too\n• All-in-one models add scan/copy\nAsk the shop for current models/prices. Setup starts at 15,000 Ks.'),{buttons:contactButtons(),chips:CHIPS});
   if (has(q, ['router','ရောက်တာ','wifi အားနည်း','wifi မမိ','လိုင်းအားနည်း']))
     return reply('router-basics', pick(lang,'Wi-Fi အားနည်းရင် Router ကို အိမ်အလယ်နဲ့ မြင့်တဲ့နေရာ ထားပါနော် 📶 နံရံထူရင် အားကျပါတယ်။ အိမ်ကျယ်ရင် Router အားကောင်းတာ (သို့) ထပ်ဆင့် တစ်လုံး လိုနိုင်ပါတယ်။ Setup လုပ်ပေးခြင်း စတင်ဈေး 15,000 ကျပ်ပါနော်။','For weak Wi-Fi, place the router centrally and high 📶 Thick walls weaken it. Large homes may need a stronger router or a second access point. Setup starts at 15,000 Ks.'),{buttons:contactButtons(),chips:CHIPS});
-  if (has(q, ['ups','မီးပျက်','အင်ဗာတာ','inverter','မီးအားကျ']))
+  if (!exactNamed300 && has(q, ['ups','မီးပျက်','အင်ဗာတာ','inverter','မီးအားကျ']))
     return reply('ups-basics', pick(lang,'မီးပျက်တတ်တဲ့ နေရာမှာ UPS သုံးရင် Computer ကို ရုတ်တရက် မပိတ်ဘဲ Save လုပ်ချိန် ရပါတယ်နော် 🔋 Desktop ဆိုရင် UPS အထူးလိုပြီး၊ Laptop က Battery ပါလို့ ပိုခံပါတယ်။ ကိုယ့်စက် Watt နဲ့ ကိုက်တာ ရွေးရပါမယ် — ဆိုင်မှာ မေးပေးပါနော်။','A UPS gives you time to save work when power cuts 🔋 Desktops especially need one; laptops have batteries. Choose by your PC wattage — ask the shop.'),{buttons:contactButtons(),chips:CHIPS});
   if (has(q, ['ဘယ်ဟာ အကောင်းဆုံး','which is best','အကောင်းဆုံး software','best app'])) {
     var pop2 = apps.filter(function(a){return a.popular;}).slice(0,5);
@@ -2378,8 +2441,22 @@ function offlineSystemPrompt() {
     'direct to phone 09692887691 / Telegram @kohtike1367. Only legitimate/free software; refuse cracked software ' +
     'and suggest a free alternative. You are running offline on the phone; say so if asked about live news/prices.';
 }
+/* Current date/time context sent with EVERY remote (Gemini worker) and
+   offline (Gemma) request so the model always knows today/now in
+   Myanmar time and never answers "I don't know the date". */
+function nowContext() {
+  var text = '';
+  try {
+    text = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Yangon',
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date());
+  } catch (e) { text = new Date().toString(); }
+  return { iso: new Date().toISOString(), timezone: 'Asia/Yangon',
+    text: text + ' (Myanmar time, Asia/Yangon)' };
+}
 function buildOfflinePrompt(messages, input) {
-  var lines = [];
+  var lines = ['[Current date/time: ' + nowContext().text +
+    '. Use this for today/date/time questions; never say you do not know the date.]'];
   (messages || []).slice(-8).forEach(function (m) {
     var c = String((m && (m.content || m.text)) || '').slice(0, 1200).trim();
     if (c) lines.push((m.role === 'user' ? 'User: ' : 'NeoTech AI: ') + c);
@@ -2451,7 +2528,9 @@ function routeAnswer(input, ctx, fetchFn) {
   var retryDelayMs = ctx.retryDelayMs != null ? ctx.retryDelayMs : 900;
   function attempt() {
     var ctrl = null, timer = null;
-    var opts = { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(hasImage ? { messages: msgs, image: ctx.image } : { messages: msgs }) };
+    var payload = { messages: msgs, now: nowContext() };
+    if (hasImage) payload.image = ctx.image;
+    var opts = { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) };
     if (typeof AbortController !== 'undefined') { ctrl = new AbortController(); opts.signal = ctrl.signal; }
     if (ctx.signal) {
       if (ctx.signal.aborted) return Promise.reject(new Error('aborted'));
@@ -2529,7 +2608,7 @@ function troubleshoot(q, lang, apps) {
       'Internet နှေးရင် 📶\n၁။ Router Restart လုပ်ကြည့်ပါ (၃၀ စက္ကန့် ပိတ်ပြီး ပြန်ဖွင့်)\n၂။ ဖုန်းနဲ့ အဲဒီ Wi-Fi စမ်းပါ — ဖုန်းလည်းနှေးရင် လိုင်းဘက်ကပါ\n၃။ Download/Update ကြီးတွေ ဆွဲနေလား စစ်ပါ\n၄။ Router နဲ့ နီးနီး (သို့) ကြိုးနဲ့ စမ်းကြည့်ပါ\nမရရင် ဆိုင်မှာ Wi-Fi/Network Setup စစ်ပေးပါတယ် — စတင်ဈေး 15,000 ကျပ်ပါနော်။',
       'Slow internet 📶\n1. Restart the router (off 30 seconds)\n2. Test the same Wi-Fi on your phone — if also slow, it is the line\n3. Check for big downloads/updates running\n4. Move closer to the router or test with a cable\nWe offer Wi-Fi/network setup from 15,000 Ks.',
       apps, null);
-  if (has(q, ['zoom အသံ', 'meeting အသံ', 'teams အသံ', 'mic မရ', 'microphone မရ', 'အသံမကြားရ', 'mic အသံ', 'microphone အသံ', 'အသံမဝင်', 'mic မဝင်']))
+  if (has(q, ['zoom အသံ', 'meeting အသံ', 'teams အသံ', 'mic မရ', 'microphone မရ', 'အသံမကြားရ', 'mic အသံ', 'microphone အသံ', 'အသံမဝင်', 'mic မဝင်', 'headphone အသံ', 'အသံမကြား']))
     return troubleReply(lang,
       'Zoom/Meeting အသံမကြားရရင် 🎙️\n၁။ Zoom Settings > Audio မှာ Speaker/Mic မှန်လား စစ်ပြီး Test လုပ်ပါ\n၂။ Headphone တပ်ထားရင် အဲဒီ Headphone ကို ရွေးထားလား စစ်ပါ\n၃။ Windows Privacy မှာ Microphone ခွင့်ပြုထားလား စစ်ပါ\n၄။ Zoom ကို Update လုပ်ပြီး ပြန်ဝင်ကြည့်ပါ\nမရရင် ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
       'No audio in Zoom/meetings 🎙️\n1. In Zoom Settings > Audio, check speaker/mic and test\n2. If using headphones, make sure they are selected\n3. Allow microphone in Windows Privacy settings\n4. Update Zoom and rejoin\nBring it in if it persists.',
@@ -2539,7 +2618,7 @@ function troubleshoot(q, lang, apps) {
       'Hard Disk အသံမြည်နေရင် အရေးကြီးပါတယ် ⚠️\n၁။ အရေးကြီး File တွေ ချက်ချင်း Backup လုပ်ပါ — Disk ပျက်ခါနီး လက္ခဏာ ဖြစ်နိုင်ပါတယ်\n၂။ စက်ကို အတင်း ဆက်မသုံးပါနဲ့\n၃။ SSD လဲလိုက်ရင် မြန်လည်းမြန်၊ စိတ်ချရပါတယ် (တပ်ဆင်ခ စတင်ဈေး 10,000 ကျပ်၊ ပစ္စည်းဖိုး မပါ)\nData အရေးကြီးရင် ဆိုင်ယူလာပါနော်။',
       'A clicking hard disk is serious ⚠️\n1. Back up important files immediately — it may be failing\n2. Avoid heavy use\n3. An SSD upgrade is faster and safer (fitting from 10,000 Ks, parts extra)\nBring it in if your data matters.',
       apps, null);
-  if (has(q, ['နှေးနေ', 'နှေးတယ်', 'နှေး', 'slow', 'လေးနေ', 'hang', 'ဟမ်း', 'စောင့်နေရ', 'speed up', 'မြန်အောင် လုပ်', 'မြန်ချင်']))
+  if (has(q, ['နှေးနေ', 'နှေးတယ်', 'နှေး', 'slow', 'စက်လေး', 'computer လေး', 'laptop လေး', 'hang', 'ဟမ်း', 'စောင့်နေရ', 'speed up', 'မြန်အောင် လုပ်', 'မြန်ချင်']))
     return troubleReply(lang,
       'PC နှေးရင် ဒီအဆင့်လေးတွေ စစ်ကြည့်ပါနော် 🐢\n၁။ Restart တစ်ခါ လုပ်ကြည့်ပါ\n၂။ Task Manager (Ctrl+Shift+Esc) မှာ CPU/Memory အများဆုံးသုံးနေတဲ့ Program ကို ပိတ်ပါ\n၃။ C: Drive နေရာလွတ် 15% အထက် ရှိပါစေ\n၄။ Startup Program တွေ လျှော့ပါ\n၅။ HDD သုံးနေရင် SSD လဲလိုက်ရင် အများကြီး မြန်လာပါမယ် (တပ်ဆင်ခ စတင်ဈေး 10,000 ကျပ်)\nမရရင် ဆိုင်မှာ စစ်ဆေးပေးပါတယ်နော်။',
       'If your PC is slow, try these steps 🐢\n1. Restart once\n2. In Task Manager (Ctrl+Shift+Esc), close the heaviest program\n3. Keep at least 15% free space on C:\n4. Reduce startup programs\n5. Upgrading HDD to SSD makes a huge difference (fitting from 10,000 Ks)\nStill slow? Bring it in and we will check it.',
@@ -2952,7 +3031,8 @@ var NeoTechAI = { CONFIG: CONFIG, answer: answer, routeAnswer: routeAnswer, sear
   OFFLINE_MODEL: OFFLINE_MODEL, OFFLINE_MODELS: OFFLINE_MODELS,
   recommendOfflineModel: recommendOfflineModel, autoOfflinePlan: autoOfflinePlan,
   offlineSystemPrompt: offlineSystemPrompt,
-  buildOfflinePrompt: buildOfflinePrompt, shouldUseOffline: shouldUseOffline };
+  buildOfflinePrompt: buildOfflinePrompt, shouldUseOffline: shouldUseOffline,
+  nowContext: nowContext };
 if (typeof module !== 'undefined' && module.exports) module.exports = NeoTechAI;
 if (typeof window !== 'undefined') window.NeoTechAI = NeoTechAI;
 
@@ -2974,15 +3054,15 @@ var CSS = [
 '.ntai-fab:hover{filter:brightness(1.12)}',
 '.ntai-fab.nt-hide{display:none}',
 '.ntai-logo{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:19px;font-weight:900;font-style:italic;color:#fff;background:radial-gradient(circle at 32% 28%,#7dd3fc,#1d6fe0 55%,#082a5c);box-shadow:inset 0 1px 2px rgba(255,255,255,.7),0 4px 12px rgba(0,20,60,.5)}',
-'.ntai-logo-img{width:36px;height:36px;border-radius:10px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 8px rgba(0,20,60,.55))}',
-'.ntai-logo-img.sm{width:26px;height:26px;border-radius:7px;vertical-align:-5px;margin-right:6px}',
+'.ntai-logo-img{width:40px;height:40px;border-radius:10px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 8px rgba(0,20,60,.55))}',
+'.ntai-logo-img.sm{width:32px;height:32px;border-radius:7px;vertical-align:-5px;margin-right:6px}',
 '.ntai-logo-img.lg{width:88px;height:88px;border-radius:22px;display:block;margin-bottom:14px}',
 '.ntai-doll{border-radius:50%;object-fit:cover;flex:none;border:2px solid rgba(125,211,252,.75);box-shadow:0 6px 18px rgba(0,16,48,.55)}',
-'.ntai-doll.top{width:52px;height:52px}',
-'.ntai-doll.lg{width:112px;height:112px;display:block}',
+'.ntai-doll.top{width:56px;height:56px}',
+'.ntai-doll.lg{width:128px;height:128px;display:block;margin:0 auto}',
 '.ntai-headcenter{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}',
 '.ntai-headcenter .nm{font-size:13px;font-weight:700;color:#fff;background:rgba(2,8,26,.55);padding:1px 12px;border-radius:999px;line-height:1.5}',
-'.ntai-welcome .nm{display:inline-block;margin:8px 0 14px;font-size:14px;font-weight:700;color:#fff;background:rgba(2,8,26,.55);padding:2px 14px;border-radius:999px}',
+'.ntai-welcome .nm{display:inline-block;margin:10px auto 14px;font-size:14px;font-weight:700;color:#fff;background:rgba(2,8,26,.55);padding:2px 14px;border-radius:999px}',
 '.ntai-navlink{color:#7dd3fc!important}',
 /* user 2026-12-24: hide floating TikTok/Facebook/Telegram promo circles + popup cards site-wide (in-page .pos-promo sections untouched) */
 '.promo-dock,.promo-card{display:none!important;visibility:hidden!important;pointer-events:none!important}',
@@ -3034,10 +3114,10 @@ var CSS = [
 '.ntai-iconbtn:hover{background:rgba(59,130,246,.25)}',
 '.ntai-scroll{flex:1;overflow:auto;scroll-behavior:smooth}',
 '.ntai-col{max-width:820px;margin:0 auto;padding:14px 22px 18px;display:flex;flex-direction:column;gap:22px}',
-'.ntai-welcome{padding:9vh 2px 6px;text-align:left}',
+'.ntai-welcome{padding:5vh 2px 6px;text-align:center}',
 '.ntai-welcome h1{margin:0;font-size:clamp(28px,5vw,40px);font-weight:600;line-height:1.45;color:#fff}',
 '.ntai-welcome p{margin:10px 0 0;color:#dbeafe;font-size:16px}',
-'.ntai-suggest{display:flex;flex-direction:column;margin-top:30px}',
+'.ntai-suggest{display:flex;flex-direction:column;margin-top:30px;text-align:left}',
 '.ntai-srow2{display:flex;align-items:center;gap:16px;width:100%;text-align:left;cursor:pointer;color:#f2f2f2;background:none;border:0;border-radius:14px;padding:11px 8px;min-height:52px;font:400 17.5px/1.5 ' + FONT + '}',
 '.ntai-srow2:hover{background:rgba(59,130,246,.18)}',
 '.ntai-srow2 .ic{flex:none;width:30px;text-align:center;font-size:22px}',
