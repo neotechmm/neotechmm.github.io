@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🎮 NeoTech Games — Website ထဲဆော့ရန် နှင့် အခမဲ့ PC Game Download | NeoTech Computer</title>
-<meta name="description" content="NeoTech Games — mini-game များ website ထဲမှာ တန်းဆော့ရန်၊ အခမဲ့ PC game ၂၂ ခု တိုက်ရိုက် download လုပ်ပြီး install တင်ဆော့ရန်။ NeoTech Computer 09692887691">
+<meta name="description" content="NeoTech Games — mini-game ၅၀ ခု website ထဲမှာ တန်းဆော့ရန်၊ အခမဲ့ PC game ၂၂ ခု တိုက်ရိုက် download လုပ်ပြီး install တင်ဆော့ရန်။ NeoTech Computer 09692887691">
 <link rel="manifest" href="games.webmanifest">
 <meta name="theme-color" content="#08264f">
 <link rel="icon" type="image/png" href="icons/games-icon-192.png">
@@ -374,6 +374,851 @@ function blocks(){
 })();
 </script>
 
+
+<!-- NeoTech Games 50: 45 additional original mini-games -->
+<style>
+.nt-games2{--ntg-bg:#0b1530;--ntg-card:#111f45;--ntg-line:#24407c;--ntg-txt:#eaf2ff;--ntg-mut:#9db8e8;--ntg-acc:#22d3ee}
+.nt-games2 *{box-sizing:border-box}
+.ntg2-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+.ntg2-search{flex:1;min-width:180px;padding:12px 14px;border-radius:12px;border:1px solid var(--ntg-line);background:#0b1e47;color:#fff;font:inherit}
+.ntg2-chip{border:1px solid var(--ntg-line);background:var(--ntg-card);color:var(--ntg-txt);border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
+.ntg2-chip.on{background:linear-gradient(90deg,#0891b2,#4f46e5);color:#fff;border-color:transparent}
+.ntg2-count{color:var(--ntg-mut);font-size:14px;margin:8px 0 0}
+.ntg2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:14px 0 8px}
+.ntg2-card{background:linear-gradient(160deg,var(--ntg-card),#0d1938);border:1px solid var(--ntg-line);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;color:var(--ntg-txt);font:inherit;transition:transform .15s,border-color .15s}
+.ntg2-card:hover{transform:translateY(-3px);border-color:var(--ntg-acc)}
+.ntg2-card .emo{font-size:42px;line-height:1.1;display:block}
+.ntg2-card b{display:block;margin-top:8px;font-size:16px}
+.ntg2-card span{color:var(--ntg-mut);font-size:13px}
+.ntg2-stage{margin-top:18px;background:linear-gradient(170deg,#0d1a3d,#081026);border:1px solid var(--ntg-line);border-radius:20px;padding:18px;color:var(--ntg-txt)}
+.ntg2-stage[hidden]{display:none}
+.ntg2-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ntg2-head h3{margin:0;font-size:22px}
+.ntg2-score{font-weight:800;color:var(--ntg-acc);font-size:18px}
+.ntg2-btn{background:linear-gradient(90deg,#0891b2,#4f46e5);color:#fff;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;margin:4px}
+.ntg2-btn.ghost{background:transparent;border:1px solid var(--ntg-line);color:var(--ntg-txt)}
+.ntg2-btn:disabled{opacity:.45;cursor:default}
+.ntg2-msg{text-align:center;font-weight:800;font-size:18px;min-height:26px;color:#fbbf24}
+.ntg2-help{color:var(--ntg-mut);text-align:center;font-size:14px;margin:8px 0 0;line-height:1.7}
+.ntg2-cwrap{display:flex;justify-content:center;margin:12px 0}
+.ntg2-cwrap canvas{background:#071026;border:1px solid var(--ntg-line);border-radius:14px;max-width:100%;touch-action:none}
+.ntg2-board{display:grid;gap:6px;justify-content:center;margin:14px auto}
+.ntg2-cell{border:1px solid var(--ntg-line);background:#16265a;color:#fff;border-radius:10px;font:inherit;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.ntg2-cell:disabled{cursor:default;opacity:1}
+.ntg2-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0;text-align:center}
+.ntg2-big{font-size:clamp(28px,7vw,44px);font-weight:900;text-align:center;margin:12px 0;letter-spacing:2px}
+.ntg2-input{padding:12px 14px;border-radius:12px;border:1px solid var(--ntg-line);background:#0b1e47;color:#fff;font:inherit;font-size:18px;text-align:center;max-width:90%}
+.ntg2-pad{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ntg2-pad button{width:56px;height:56px;border-radius:14px;border:1px solid var(--ntg-line);background:var(--ntg-card);color:var(--ntg-txt);font-size:22px;cursor:pointer}
+</style>
+<div class="nt-games2" id="ntGames2">
+<div class="ntg2-tools">
+<input class="ntg2-search" id="ntg2Search" type="search" placeholder="🔍 Game ရှာရန် (ဥပမာ minesweeper, sudoku, ပင်ပေါင်)">
+</div>
+<div class="ntg2-tools" id="ntg2Chips"></div>
+<p class="ntg2-count" id="ntg2Count"></p>
+<div class="ntg2-grid" id="ntg2Grid" role="list"></div>
+<div class="ntg2-stage" id="ntg2Stage" hidden>
+<div class="ntg2-head"><h3 id="ntg2Title">Game</h3><span class="ntg2-score" id="ntg2Score"></span>
+<span><button type="button" class="ntg2-btn" id="ntg2Restart">↻ ပြန်စရန်</button>
+<button type="button" class="ntg2-btn ghost" id="ntg2Close">✕ ပိတ်ရန်</button></span></div>
+<p class="ntg2-msg" id="ntg2Msg"></p>
+<div id="ntg2Body"></div>
+<p class="ntg2-help" id="ntg2Help"></p>
+</div>
+</div>
+<script>
+(function(){
+"use strict";
+var stage=document.getElementById("ntg2Stage"),body=document.getElementById("ntg2Body"),
+title=document.getElementById("ntg2Title"),scoreEl=document.getElementById("ntg2Score"),
+msgEl=document.getElementById("ntg2Msg"),helpEl=document.getElementById("ntg2Help"),
+grid=document.getElementById("ntg2Grid"),searchEl=document.getElementById("ntg2Search"),
+chipsEl=document.getElementById("ntg2Chips"),countEl=document.getElementById("ntg2Count");
+var current=null,cleanups=[],cat="all";
+function onClean(f){cleanups.push(f);}
+function stop(){cleanups.forEach(function(f){try{f();}catch(e){}});cleanups=[];}
+function setScore(s){scoreEl.textContent=s||"";}
+function setMsg(s){msgEl.textContent=s||"";}
+function rnd(n){return (Math.random()*n)|0;}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
+function btn(label,fn,ghost){var b=document.createElement("button");b.type="button";b.className="ntg2-btn"+(ghost?" ghost":"");b.textContent=label;b.addEventListener("click",fn);return b;}
+function row(){var r=document.createElement("div");r.className="ntg2-row";for(var i=0;i<arguments.length;i++)r.appendChild(arguments[i]);return r;}
+function board(cols,cell){var b=document.createElement("div");b.className="ntg2-board";b.style.gridTemplateColumns="repeat("+cols+","+cell+"px)";return b;}
+function cellBtn(size){var b=document.createElement("button");b.type="button";b.className="ntg2-cell";b.style.width=size+"px";b.style.height=size+"px";b.style.fontSize=Math.max(14,size*0.45)+"px";return b;}
+function canvas(w,h){var wrap=document.createElement("div");wrap.className="ntg2-cwrap";var cv=document.createElement("canvas");cv.width=w;cv.height=h;wrap.appendChild(cv);body.appendChild(wrap);return cv;}
+function loop(fn){var raf,last=performance.now(),dead=false;function f(t){if(dead)return;var dt=Math.min(50,t-last);last=t;fn(dt,t);raf=requestAnimationFrame(f);}raf=requestAnimationFrame(f);onClean(function(){dead=true;cancelAnimationFrame(raf);});}
+function every(ms,fn){var id=setInterval(fn,ms);onClean(function(){clearInterval(id);});return id;}
+function later(ms,fn){var id=setTimeout(fn,ms);onClean(function(){clearTimeout(id);});return id;}
+function keys(fn){function h(e){if(stage.hidden)return;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(e.key)>-1)e.preventDefault();fn(e.key,e);}document.addEventListener("keydown",h);onClean(function(){document.removeEventListener("keydown",h);});}
+function pad(fn){var p=document.createElement("div");p.className="ntg2-pad";[["⬅","left"],["⬆","up"],["⬇","down"],["➡","right"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[0];b.setAttribute("aria-label",x[1]);b.addEventListener("click",function(){fn(x[1]);});p.appendChild(b);});body.appendChild(p);return p;}
+function pointer(cv,fn){function pos(e){var r=cv.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*cv.width/r.width,y:(t.clientY-r.top)*cv.height/r.height};}
+ function down(e){fn("down",pos(e),e);}function move(e){fn("move",pos(e),e);}function up(e){fn("up",pos(e),e);}
+ cv.addEventListener("mousedown",down);cv.addEventListener("mousemove",move);window.addEventListener("mouseup",up);
+ cv.addEventListener("touchstart",down,{passive:true});cv.addEventListener("touchmove",move,{passive:true});cv.addEventListener("touchend",up);
+ onClean(function(){cv.removeEventListener("mousedown",down);cv.removeEventListener("mousemove",move);window.removeEventListener("mouseup",up);cv.removeEventListener("touchstart",down);cv.removeEventListener("touchmove",move);cv.removeEventListener("touchend",up);});}
+var CATS={all:"အားလုံး",brain:"🧠 ဉာဏ်စမ်း",fast:"⚡ အမြန်",sport:"🏆 အားကစား",card:"🃏 ကတ်/ကံ",word:"🔤 စာလုံး/ဂဏန်း"};
+var G={};
+function def(id,emo,name,my,cat,help,fn){G[id]={emo:emo,name:name,my:my,cat:cat,help:help,fn:fn};}
+/* ===== Brain / board ===== */
+def("mines","💣","Minesweeper","မိုင်းရှာဂိမ်း","brain","အကွက်နှိပ်ဖွင့်ပါ။ ဂဏန်းက အနီးအနား မိုင်းအရေအတွက်ပါ။ မိုင်းမဟုတ်တဲ့ အကွက်အကုန် ဖွင့်ရင် နိုင်ပါတယ်။ 🚩 mode နဲ့ အလံထိုးနိုင်ပါတယ်။",function(){
+ var N=9,M=10,mines={},open={},flag={},over=false,flagMode=false,opened=0;
+ while(Object.keys(mines).length<M)mines[rnd(N*N)]=1;
+ var b=board(N,38);body.appendChild(b);var cells=[];
+ var fb=btn("🚩 အလံ mode: ပိတ်",function(){flagMode=!flagMode;fb.textContent="🚩 အလံ mode: "+(flagMode?"ဖွင့်":"ပိတ်");},true);
+ body.appendChild(row(fb));
+ function near(i){var x=i%N,y=(i/N)|0,c=0;for(var dy=-1;dy<2;dy++)for(var dx=-1;dx<2;dx++){var nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<N&&ny<N&&mines[ny*N+nx])c++;}return c;}
+ function show(i){var c=cells[i];if(open[i]){c.textContent=near(i)||"";c.style.background="#0e3a4d";}else c.textContent=flag[i]?"🚩":"";}
+ function reveal(i){if(open[i]||flag[i])return;open[i]=1;opened++;show(i);if(near(i)===0){var x=i%N,y=(i/N)|0;for(var dy=-1;dy<2;dy++)for(var dx=-1;dx<2;dx++){var nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<N&&ny<N)reveal(ny*N+nx);}}}
+ for(var i=0;i<N*N;i++)(function(i){var c=cellBtn(38);cells.push(c);b.appendChild(c);c.addEventListener("click",function(){if(over)return;
+  if(flagMode){flag[i]=!flag[i];show(i);return;}
+  if(mines[i]){over=true;Object.keys(mines).forEach(function(m){cells[m].textContent="💣";cells[m].style.background="#7f1d1d";});setMsg("💥 မိုင်းပေါက်ပြီ! ပြန်စရန် နှိပ်ပါ");return;}
+  reveal(i);setScore("ဖွင့်ပြီး: "+opened+" / "+(N*N-M));
+  if(opened===N*N-M){over=true;setMsg("🎉 နိုင်ပြီ! မိုင်းအကုန် ရှောင်နိုင်ခဲ့တယ်");}
+ });})(i);
+ setScore("ဖွင့်ပြီး: 0 / "+(N*N-M));
+});
+def("sudoku","🧩","Sudoku","ဆူဒိုကု","brain","အကွက်ရွေးပြီး အောက်က ဂဏန်းနှိပ်ပါ။ တန်း/ကော်လံ/၃×၃ ကွက်ထဲမှာ ၁–၉ တစ်ခါစီပဲ ပါရပါမယ်။",function(){
+ var base=[[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],[8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],[0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]];
+ var sol=[[5,3,4,6,7,8,9,1,2],[6,7,2,1,9,5,3,4,8],[1,9,8,3,4,2,5,6,7],[8,5,9,7,6,1,4,2,3],[4,2,6,8,5,3,7,9,1],[7,1,3,9,2,4,8,5,6],[9,6,1,5,3,7,2,8,4],[2,8,7,4,1,9,6,3,5],[3,4,5,2,8,6,1,7,9]];
+ var a=base.map(function(r){return r.slice();}),sel=-1,mist=0;
+ var b=board(9,38);body.appendChild(b);var cells=[];
+ function draw(){cells.forEach(function(c,i){var x=i%9,y=(i/9)|0;c.textContent=a[y][x]||"";c.style.background=i===sel?"#155e75":(base[y][x]?"#1e3a8a":"#16265a");c.style.color=base[y][x]?"#fbbf24":"#fff";});}
+ for(var i=0;i<81;i++)(function(i){var c=cellBtn(38);cells.push(c);b.appendChild(c);c.addEventListener("click",function(){sel=i;draw();});})(i);
+ var nums=row();for(var n=1;n<=9;n++)(function(n){nums.appendChild(btn(String(n),function(){if(sel<0)return;var x=sel%9,y=(sel/9)|0;if(base[y][x])return;a[y][x]=n;
+   if(n!==sol[y][x]){mist++;setMsg("❌ မှားတယ် ("+mist+" ကြိမ်)");}else setMsg("");
+   draw();setScore("အမှား: "+mist);
+   if(a.every(function(r,y2){return r.every(function(v,x2){return v===sol[y2][x2];});}))setMsg("🎉 Sudoku ပြီးပြီ! အမှား "+mist+" ကြိမ်");
+ }));})(n);
+ nums.appendChild(btn("⌫",function(){if(sel<0)return;var x=sel%9,y=(sel/9)|0;if(!base[y][x]){a[y][x]=0;draw();}},true));
+ body.appendChild(nums);draw();setScore("အမှား: 0");
+});
+def("ttt","❌","Tic-Tac-Toe","သုံးကွက်တန်းဂိမ်း","brain","❌ က ❤️ကိုကို့❤️၊ ⭕ က AI ပါ။ သုံးကွက်တန်း အရင်ရသူ နိုင်ပါတယ်။",function(){
+ var a=Array(9).fill(""),over=false;var b=board(3,84);body.appendChild(b);var cells=[];
+ var lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ function win(p){return lines.some(function(l){return l.every(function(i){return a[i]===p;});});}
+ function draw(){cells.forEach(function(c,i){c.textContent=a[i]==="X"?"❌":a[i]==="O"?"⭕":"";});}
+ function best(p){for(var i=0;i<9;i++)if(!a[i]){a[i]=p;var w=win(p);a[i]="";if(w)return i;}return -1;}
+ function ai(){var i=best("O");if(i<0)i=best("X");if(i<0&&!a[4])i=4;if(i<0){var e=a.map(function(v,j){return v?-1:j;}).filter(function(j){return j>=0;});i=e[rnd(e.length)];}
+  a[i]="O";draw();if(win("O")){over=true;setMsg("😅 AI နိုင်သွားပြီ။ ပြန်စမ်းပါ");}else if(a.every(Boolean)){over=true;setMsg("🤝 သရေကျတယ်");}}
+ for(var i=0;i<9;i++)(function(i){var c=cellBtn(84);cells.push(c);b.appendChild(c);c.addEventListener("click",function(){if(over||a[i])return;a[i]="X";draw();
+  if(win("X")){over=true;setMsg("🎉 နိုင်ပြီ!");return;}if(a.every(Boolean)){over=true;setMsg("🤝 သရေကျတယ်");return;}later(350,ai);});})(i);
+ setScore("❌ vs ⭕ AI");
+});
+def("connect4","🔴","Connect 4","လေးလုံးတန်းဂိမ်း","brain","ကော်လံနှိပ်ရင် အလုံးကျလာမယ်။ 🔴 လေးလုံးတန်း အရင်ရအောင် လုပ်ပါ။ AI က 🟡 ပါ။",function(){
+ var W=7,H=6,a=Array(W*H).fill(0),over=false;var b=board(W,48);body.appendChild(b);var cells=[];
+ function draw(){cells.forEach(function(c,i){c.textContent=a[i]===1?"🔴":a[i]===2?"🟡":"⚪";c.style.background="#123064";});}
+ function drop(x,p){for(var y=H-1;y>=0;y--)if(!a[y*W+x]){a[y*W+x]=p;return y;}return -1;}
+ function win(p){var dirs=[[1,0],[0,1],[1,1],[1,-1]];for(var y=0;y<H;y++)for(var x=0;x<W;x++)for(var d=0;d<4;d++){var ok=true;for(var k=0;k<4;k++){var nx=x+dirs[d][0]*k,ny=y+dirs[d][1]*k;if(nx<0||ny<0||nx>=W||ny>=H||a[ny*W+nx]!==p){ok=false;break;}}if(ok)return true;}return false;}
+ function tryCol(p){for(var x=0;x<W;x++){var y=drop(x,p);if(y<0)continue;var w=win(p);a[y*W+x]=0;if(w)return x;}return -1;}
+ function ai(){var x=tryCol(2);if(x<0)x=tryCol(1);if(x<0){var opts=[3,2,4,1,5,0,6].filter(function(c){return !a[c];});x=opts[rnd(Math.min(3,opts.length))];}
+  drop(x,2);draw();if(win(2)){over=true;setMsg("😅 AI နိုင်သွားပြီ");}else if(a.every(Boolean)){over=true;setMsg("🤝 သရေကျတယ်");}}
+ for(var i=0;i<W*H;i++)(function(i){var c=cellBtn(48);cells.push(c);b.appendChild(c);c.addEventListener("click",function(){if(over)return;var x=i%W;if(drop(x,1)<0)return;draw();
+  if(win(1)){over=true;setMsg("🎉 လေးလုံးတန်း! နိုင်ပြီ");return;}later(350,ai);});})(i);
+ draw();setScore("🔴 vs 🟡 AI");
+});
+def("reversi","⚫","Reversi","အနက်အဖြူလှန်ဂိမ်း","brain","⚫ နှိပ်ထားတဲ့ အကွက်တွေက လှန်လို့ရတဲ့ နေရာတွေပါ။ နောက်ဆုံး အနက်များသူ နိုင်ပါတယ်။",function(){
+ var N=8,a=Array(64).fill(0);a[27]=2;a[28]=1;a[35]=1;a[36]=2;var over=false;
+ var b=board(N,44);body.appendChild(b);var cells=[];
+ function flips(i,p){if(a[i])return[];var x=i%N,y=(i/N)|0,out=[],dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  dirs.forEach(function(d){var line=[],nx=x+d[0],ny=y+d[1];while(nx>=0&&ny>=0&&nx<N&&ny<N&&a[ny*N+nx]===3-p){line.push(ny*N+nx);nx+=d[0];ny+=d[1];}
+   if(line.length&&nx>=0&&ny>=0&&nx<N&&ny<N&&a[ny*N+nx]===p)out=out.concat(line);});return out;}
+ function moves(p){var m=[];for(var i=0;i<64;i++)if(flips(i,p).length)m.push(i);return m;}
+ function draw(){var mv=moves(1);cells.forEach(function(c,i){c.textContent=a[i]===1?"⚫":a[i]===2?"⚪":(mv.indexOf(i)>-1?"·":"");c.style.background="#14532d";});
+  var bl=a.filter(function(v){return v===1;}).length,wh=a.filter(function(v){return v===2;}).length;setScore("⚫ "+bl+" : ⚪ "+wh);}
+ function end(){over=true;var bl=a.filter(function(v){return v===1;}).length,wh=a.filter(function(v){return v===2;}).length;
+  setMsg(bl>wh?"🎉 နိုင်ပြီ! ⚫ "+bl+" : ⚪ "+wh:bl<wh?"😅 AI နိုင်တယ် ⚫ "+bl+" : ⚪ "+wh:"🤝 သရေကျတယ်");}
+ function ai(){var m=moves(2);if(!m.length){if(!moves(1).length)end();else setMsg("AI ရွှေ့စရာမရှိဘူး — ဆက်ဆော့ပါ");draw();return;}
+  m.sort(function(x,y){return flips(y,2).length-flips(x,2).length;});var i=m[0];flips(i,2).forEach(function(j){a[j]=2;});a[i]=2;draw();
+  if(!moves(1).length&&!moves(2).length)end();else if(!moves(1).length){setMsg("ရွှေ့စရာမရှိဘူး — AI ဆက်ရွှေ့မယ်");later(600,ai);}}
+ for(var i=0;i<64;i++)(function(i){var c=cellBtn(44);cells.push(c);b.appendChild(c);c.addEventListener("click",function(){if(over)return;var f=flips(i,1);if(!f.length)return;
+  f.forEach(function(j){a[j]=1;});a[i]=1;setMsg("");draw();later(400,ai);});})(i);
+ draw();
+});
+def("gomoku","⚪","Gomoku","ငါးလုံးတန်းဂိမ်း","brain","⚫ က ❤️ကိုကို့❤️၊ ⚪ က AI။ ငါးလုံးတန်း အရင်ရသူ နိုင်ပါတယ်။",function(){
+ var N=11,a=Array(N*N).fill(0),over=false;var b=board(N,34);body.appendChild(b);var cells=[];
+ function winAt(i,p){var x=i%N,y=(i/N)|0,dirs=[[1,0],[0,1],[1,1],[1,-1]];
+  return dirs.some(function(d){var c=1;[1,-1].forEach(function(s){var nx=x+d[0]*s,ny=y+d[1]*s;while(nx>=0&&ny>=0&&nx<N&&ny<N&&a[ny*N+nx]===p){c++;nx+=d[0]*s;ny+=d[1]*s;}});return c>=5;});}
+ function scoreAt(i,p){if(a[i])return -1;a[i]=p;var s=winAt(i,p)?100000:0;a[i]=0;var x=i%N,y=(i/N)|0;
+  for(var dy=-1;dy<2;dy++)for(var dx=-1;dx<2;dx++){var nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<N&&ny<N&&a[ny*N+nx])s+=a[ny*N+nx]===p?3:2;}
+  s+=Math.max(0,5-Math.abs(x-5)-Math.abs(y-5));return s;}
+ function draw(){cells.forEach(function(c,i){c.textContent=a[i]===1?"⚫":a[i]===2?"⚪":"";c.style.background="#b45309";});}
+ function ai(){var best=-1,bs=-1;for(var i=0;i<N*N;i++){var s=Math.max(scoreAt(i,2),scoreAt(i,1)*0.9);if(s>bs){bs=s;best=i;}}
+  a[best]=2;draw();if(winAt(best,2)){over=true;setMsg("😅 AI ငါးလုံးတန်း ရသွားပြီ");}}
+ for(var i=0;i<N*N;i++)(function(i){var c=cellBtn(34);cells.push(c);b.appendChild(c);c.addEventListener("click",function(){if(over||a[i])return;a[i]=1;draw();
+  if(winAt(i,1)){over=true;setMsg("🎉 ငါးလုံးတန်း! နိုင်ပြီ");return;}later(300,ai);});})(i);
+ draw();setScore("⚫ vs ⚪ AI");
+});
+def("checkers","🏁","Checkers","ကျားဂိမ်း","brain","🔴 အလုံးရွေးပြီး ရွှေ့မယ့်နေရာ နှိပ်ပါ။ ထောင့်ဖြတ်ခုန်ပြီး ⚫ ကို စားနိုင်ပါတယ်။ အကုန်စားရင် နိုင်ပါတယ်။ (ရိုးရှင်းပုံစံ)",function(){
+ var N=8,a=Array(64).fill(0),sel=-1,over=false;
+ for(var y=0;y<3;y++)for(var x=0;x<N;x++)if((x+y)%2)a[y*N+x]=2;
+ for(var y2=5;y2<N;y2++)for(var x2=0;x2<N;x2++)if((x2+y2)%2)a[y2*N+x2]=1;
+ var b=board(N,44);body.appendChild(b);var cells=[];
+ function movesFor(i,p){var x=i%N,y=(i/N)|0,out=[],dir=p===1?-1:1;
+  [[-1,dir],[1,dir]].forEach(function(d){var nx=x+d[0],ny=y+d[1];if(nx>=0&&ny>=0&&nx<N&&ny<N&&!a[ny*N+nx])out.push({to:ny*N+nx});});
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(d){var mx=x+d[0],my=y+d[1],nx=x+2*d[0],ny=y+2*d[1];
+   if(nx>=0&&ny>=0&&nx<N&&ny<N&&a[my*N+mx]===3-p&&!a[ny*N+nx])out.push({to:ny*N+nx,eat:my*N+mx});});
+  return out;}
+ function draw(){cells.forEach(function(c,i){var x=i%N,y=(i/N)|0;c.textContent=a[i]===1?"🔴":a[i]===2?"⚫":"";
+  c.style.background=i===sel?"#155e75":((x+y)%2?"#7c2d12":"#fde68a");});
+  setScore("🔴 "+a.filter(function(v){return v===1;}).length+" : ⚫ "+a.filter(function(v){return v===2;}).length);}
+ function checkEnd(){var r=a.filter(function(v){return v===1;}).length,k=a.filter(function(v){return v===2;}).length;
+  if(!k){over=true;setMsg("🎉 အကုန်စားပြီ! နိုင်ပြီ");return true;}if(!r){over=true;setMsg("😅 AI နိုင်သွားပြီ");return true;}return false;}
+ function ai(){if(checkEnd())return;var all=[];for(var i=0;i<64;i++)if(a[i]===2)movesFor(i,2).forEach(function(m){all.push({from:i,m:m});});
+  if(!all.length){over=true;setMsg("🎉 AI ရွှေ့စရာမရှိ — နိုင်ပြီ");return;}
+  var eats=all.filter(function(x){return x.m.eat!==undefined;});var pick=(eats.length?eats:all)[rnd((eats.length?eats:all).length)];
+  a[pick.m.to]=2;a[pick.from]=0;if(pick.m.eat!==undefined)a[pick.m.eat]=0;draw();checkEnd();}
+ for(var i=0;i<64;i++)(function(i){var c=cellBtn(44);cells.push(c);b.appendChild(c);c.addEventListener("click",function(){if(over)return;
+  if(a[i]===1){sel=i;draw();return;}
+  if(sel>=0){var m=movesFor(sel,1).filter(function(x){return x.to===i;})[0];if(m){a[i]=1;a[sel]=0;if(m.eat!==undefined)a[m.eat]=0;sel=-1;draw();if(!checkEnd())later(400,ai);}}
+ });})(i);
+ draw();
+});
+def("battleship","🚢","Battleship","သင်္ဘောပစ်ဂိမ်း","brain","ရန်သူ့သင်္ဘော ၅ စင်း (အကွက် ၃ ခုစီ) ပုန်းနေပါတယ်။ အကွက်နှိပ်ပစ်ပါ — 💥 ထိ၊ 💧 လွဲ။ ပစ်ချက် နည်းနည်းနဲ့ အကုန်မြုပ်အောင် လုပ်ပါ။",function(){
+ var N=8,ships=[],hit={},shots=0,sunk=0;
+ while(ships.length<5){var horiz=Math.random()<0.5,x=rnd(horiz?N-2:N),y=rnd(horiz?N:N-2),cells=[];
+  for(var k=0;k<3;k++)cells.push(horiz?y*N+x+k:(y+k)*N+x);
+  if(cells.some(function(c){return ships.some(function(s){return s.indexOf(c)>-1;});}))continue;ships.push(cells);}
+ var b=board(N,44);body.appendChild(b);
+ for(var i=0;i<N*N;i++)(function(i){var c=cellBtn(44);c.textContent="🌊";b.appendChild(c);c.addEventListener("click",function(){if(hit[i]!==undefined)return;shots++;
+  var ship=ships.filter(function(s){return s.indexOf(i)>-1;})[0];hit[i]=!!ship;
+  if(ship){c.textContent="💥";c.style.background="#7f1d1d";if(ship.every(function(x){return hit[x];})){sunk++;setMsg("🚢 သင်္ဘောတစ်စင်း မြုပ်ပြီ! ("+sunk+"/5)");}}
+  else{c.textContent="💧";c.style.background="#0e3a4d";}
+  setScore("ပစ်ချက်: "+shots+" · မြုပ်: "+sunk+"/5");
+  if(sunk===5)setMsg("🎉 သင်္ဘောအကုန် မြုပ်ပြီ! ပစ်ချက် "+shots+" ချက်");
+ });})(i);
+ setScore("ပစ်ချက်: 0 · မြုပ်: 0/5");
+});
+def("sliding","🧩","Sliding Puzzle","အကွက်ရွှေ့ပဟေဠိ","brain","လွတ်နေတဲ့နေရာဘေးက ဂဏန်းနှိပ်ရွှေ့ပါ။ ၁ ကနေ ၁၅ အစဉ်လိုက် စီရင် နိုင်ပါတယ်။",function(){
+ var a=[];for(var i=1;i<16;i++)a.push(i);a.push(0);
+ for(var s=0;s<120;s++){var z=a.indexOf(0),x=z%4,y=(z/4)|0,opts=[];[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=x+d[0],ny=y+d[1];if(nx>=0&&ny>=0&&nx<4&&ny<4)opts.push(ny*4+nx);});
+  var t=opts[rnd(opts.length)];a[z]=a[t];a[t]=0;}
+ var moves=0,b=board(4,72);body.appendChild(b);var cells=[];
+ function draw(){cells.forEach(function(c,i){c.textContent=a[i]||"";c.style.background=a[i]?"#1d4ed8":"#081026";});setScore("ရွှေ့ချက်: "+moves);}
+ for(var i=0;i<16;i++)(function(i){var c=cellBtn(72);cells.push(c);b.appendChild(c);c.addEventListener("click",function(){var z=a.indexOf(0);
+  if(Math.abs(i%4-z%4)+Math.abs(((i/4)|0)-((z/4)|0))===1){a[z]=a[i];a[i]=0;moves++;draw();
+   if(a.every(function(v,j){return v===(j+1)%16;}))setMsg("🎉 ပြီးပြီ! ရွှေ့ချက် "+moves+" ချက်");}});})(i);
+ draw();
+});
+def("lights","💡","Lights Out","မီးပိတ်ဂိမ်း","brain","အကွက်နှိပ်ရင် အဲဒီကွက်နဲ့ ဘေးကွက်တွေ လှန်သွားမယ်။ မီးအကုန် ပိတ်ရင် နိုင်ပါတယ်။",function(){
+ var N=5,a=Array(N*N).fill(0),moves=0;
+ function toggle(i){var x=i%N,y=(i/N)|0;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=x+d[0],ny=y+d[1];if(nx>=0&&ny>=0&&nx<N&&ny<N)a[ny*N+nx]^=1;});}
+ for(var s=0;s<8;s++)toggle(rnd(N*N));
+ var b=board(N,60);body.appendChild(b);var cells=[];
+ function draw(){cells.forEach(function(c,i){c.textContent=a[i]?"💡":"";c.style.background=a[i]?"#ca8a04":"#16265a";});
+  setScore("မီးလင်းနေ: "+a.reduce(function(x,y){return x+y;},0)+" · နှိပ်ချက်: "+moves);}
+ for(var i=0;i<N*N;i++)(function(i){var c=cellBtn(60);cells.push(c);b.appendChild(c);c.addEventListener("click",function(){toggle(i);moves++;draw();
+  if(!a.some(Boolean))setMsg("🎉 မီးအကုန် ပိတ်ပြီ! နှိပ်ချက် "+moves+" ချက်");});})(i);
+ draw();
+});
+def("hanoi","🗼","Tower of Hanoi","တာဝါရွှေ့ဂိမ်း","brain","တိုင်နှိပ်ပြီး အပေါ်ဆုံးအချပ်ကို ရွေးပါ၊ နောက်တိုင်နှိပ်ချပါ။ ကြီးတဲ့အချပ်ပေါ် သေးတာပဲ တင်လို့ရပါတယ်။ အချပ် ၄ ချပ်လုံး ညာဘက်တိုင်ကို ရွှေ့ပါ။",function(){
+ var pegs=[[4,3,2,1],[],[]],sel=-1,moves=0;
+ var wrap=el('<div class="ntg2-row" style="align-items:flex-end;min-height:190px"></div>');body.appendChild(wrap);
+ var cols=["#dc2626","#ea580c","#ca8a04","#059669"];
+ function draw(){wrap.innerHTML="";pegs.forEach(function(p,pi){var col=el('<button type="button" style="background:transparent;border:0;cursor:pointer;width:110px;padding:0"></button>');
+   var stack=el('<div style="display:flex;flex-direction:column-reverse;align-items:center;gap:4px;min-height:150px;justify-content:flex-start"></div>');
+   p.forEach(function(d){var disc=el('<div style="height:26px;border-radius:8px;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center"></div>');
+    disc.style.width=(34+d*16)+"px";disc.style.background=cols[d-1];disc.textContent=d;stack.appendChild(disc);});
+   col.appendChild(stack);
+   var base=el('<div style="height:10px;background:#475569;border-radius:5px;margin-top:4px"></div>');col.appendChild(base);
+   var lab=el('<div style="color:#eaf2ff;font-weight:800;margin-top:6px"></div>');lab.textContent=(sel===pi?"👆 ":"")+"တိုင် "+(pi+1);col.appendChild(lab);
+   col.addEventListener("click",function(){clickPeg(pi);});wrap.appendChild(col);});
+  setScore("ရွှေ့ချက်: "+moves+" (အကောင်းဆုံး ၁၅)");}
+ function clickPeg(pi){if(sel<0){if(pegs[pi].length){sel=pi;draw();}return;}
+  if(sel===pi){sel=-1;draw();return;}
+  var disc=pegs[sel][pegs[sel].length-1],top=pegs[pi][pegs[pi].length-1];
+  if(top&&top<disc){setMsg("❌ ကြီးတဲ့အချပ်ကို သေးတဲ့အချပ်ပေါ် တင်လို့မရဘူး");sel=-1;draw();return;}
+  pegs[pi].push(pegs[sel].pop());sel=-1;moves++;setMsg("");draw();
+  if(pegs[2].length===4)setMsg("🎉 ပြီးပြီ! ရွှေ့ချက် "+moves+" ချက်");}
+ draw();
+});
+def("flood","🎨","Color Flood","အရောင်ဖြည့်ဂိမ်း","brain","ဘယ်အပေါ်ထောင့်ကနေ စပြီး အရောင်ရွေးနှိပ်ပါ။ အကွက်အကုန် တစ်ရောင်တည်း ဖြစ်အောင် ၂၅ ချက်အတွင်း လုပ်ပါ။",function(){
+ var N=10,cols=["#dc2626","#2563eb","#059669","#ca8a04","#9333ea","#db2777"],a=[],steps=0;
+ for(var i=0;i<N*N;i++)a.push(rnd(6));
+ var b=board(N,34);body.appendChild(b);var cells=[];
+ function draw(){cells.forEach(function(c,i){c.style.background=cols[a[i]];c.textContent="";});setScore("ချက်: "+steps+" / 25");}
+ for(var i2=0;i2<N*N;i2++){var c=cellBtn(34);c.disabled=true;cells.push(c);b.appendChild(c);}
+ var r=row();cols.forEach(function(col,ci){var bb=btn("⬛",function(){if(steps>=25)return;var from=a[0];if(from===ci)return;steps++;
+   var stack=[0],seen={0:1};while(stack.length){var i=stack.pop();a[i]=ci;var x=i%N,y=(i/N)|0;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=x+d[0],ny=y+d[1],j=ny*N+nx;
+     if(nx>=0&&ny>=0&&nx<N&&ny<N&&!seen[j]&&a[j]===from){seen[j]=1;stack.push(j);}});}
+   draw();if(a.every(function(v){return v===ci;}))setMsg("🎉 တစ်ရောင်တည်း ဖြစ်ပြီ! "+steps+" ချက်");
+   else if(steps>=25)setMsg("😅 ၂၅ ချက်ပြည့်ပြီ။ ပြန်စမ်းပါ");
+  });bb.style.background=col;bb.style.color=col;r.appendChild(bb);});
+ body.appendChild(r);draw();
+});
+def("knight","♞","Knight Tour","မြင်းခုန်ဂိမ်း","brain","♞ မြင်းကို စစ်တုရင်မြင်းခုန်ပုံစံ ရွှေ့ပြီး အကွက်အကုန် တစ်ခါစီ နင်းပါ။ အစိမ်းကွက်တွေက ရွှေ့လို့ရတဲ့နေရာပါ။",function(){
+ var N=6,pos=-1,seen={},count=0;var b=board(N,52);body.appendChild(b);var cells=[];
+ function movesFrom(i){var x=i%N,y=(i/N)|0,out=[];[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(function(d){
+   var nx=x+d[0],ny=y+d[1];if(nx>=0&&ny>=0&&nx<N&&ny<N&&!seen[ny*N+nx])out.push(ny*N+nx);});return out;}
+ function draw(){var mv=pos<0?[]:movesFrom(pos);cells.forEach(function(c,i){c.textContent=i===pos?"♞":seen[i]?"·":"";
+   c.style.background=i===pos?"#ca8a04":mv.indexOf(i)>-1?"#14532d":seen[i]?"#1e3a8a":"#16265a";});
+  setScore("နင်းပြီး: "+count+" / 36");}
+ for(var i=0;i<N*N;i++)(function(i){var c=cellBtn(52);cells.push(c);b.appendChild(c);c.addEventListener("click",function(){
+  if(pos<0||movesFrom(pos).indexOf(i)>-1){pos=i;seen[i]=1;count++;draw();
+   if(count===36)setMsg("🎉 အကွက်အကုန် နင်းပြီ! အံ့သြစရာပဲ");
+   else if(!movesFrom(pos).length)setMsg("😅 ရွှေ့စရာကုန်ပြီ — "+count+" ကွက် ရခဲ့တယ်");}
+ });})(i);
+ draw();setMsg("စတင်မယ့်အကွက် ရွေးပါ");
+});
+def("simon","🔔","Simon Memory","အသံအရောင်မှတ်ဂိမ်း","brain","လင်းသွားတဲ့ အရောင်အစဉ်ကို မှတ်ပြီး အဲဒီအတိုင်း ပြန်နှိပ်ပါ။ အဆင့်တက်လေ ရှည်လေပါ။",function(){
+ var cols=["#dc2626","#2563eb","#059669","#ca8a04"],seq=[],idx=0,playing=false;
+ var b=board(2,120);body.appendChild(b);var cells=[];
+ cols.forEach(function(col,i){var c=cellBtn(120);c.style.background=col;c.style.opacity=".45";cells.push(c);b.appendChild(c);
+  c.addEventListener("click",function(){if(playing||!seq.length)return;flash(i);
+   if(i===seq[idx]){idx++;if(idx===seq.length){setMsg("✅ မှန်တယ်! နောက်အဆင့်");later(700,next);}}
+   else{setMsg("❌ မှားပြီ! အဆင့် "+seq.length+" ထိ ရောက်ခဲ့တယ်");seq=[];setScore("အဆင့်: 0");}});});
+ function flash(i){cells[i].style.opacity="1";later(320,function(){cells[i].style.opacity=".45";});}
+ function play(){playing=true;idx=0;seq.forEach(function(v,k){later(500+k*550,function(){flash(v);if(k===seq.length-1)later(450,function(){playing=false;});});});}
+ function next(){seq.push(rnd(4));setScore("အဆင့်: "+seq.length);setMsg("ကြည့်မှတ်ပါ…");play();}
+ body.appendChild(row(btn("▶ စတင်ရန်",function(){seq=[];next();})));
+ setScore("အဆင့်: 0");
+});
+def("mastermind","🕵️","Code Breaker","လျှို့ဝှက်ကုဒ်ဂိမ်း","brain","အရောင် ၄ ခု ကုဒ်ကို ၁၀ ကြိမ်အတွင်း ခန့်မှန်းပါ။ ⚫ = နေရာမှန်၊ ⚪ = အရောင်မှန် နေရာလွဲ။",function(){
+ var cols=["🔴","🔵","🟢","🟡","🟣","🟠"],code=[rnd(6),rnd(6),rnd(6),rnd(6)],guess=[],tries=0,over=false;
+ var hist=el('<div style="text-align:center;line-height:2;font-size:20px"></div>');body.appendChild(hist);
+ var cur=el('<div class="ntg2-big">_ _ _ _</div>');body.appendChild(cur);
+ function drawCur(){var s=[];for(var i=0;i<4;i++)s.push(guess[i]!==undefined?cols[guess[i]]:"_");cur.textContent=s.join(" ");}
+ var r=row();cols.forEach(function(c,i){r.appendChild(btn(c,function(){if(over||guess.length>=4)return;guess.push(i);drawCur();}));});
+ r.appendChild(btn("⌫",function(){guess.pop();drawCur();},true));
+ r.appendChild(btn("✔ စစ်ရန်",function(){if(over||guess.length<4)return;tries++;
+  var black=0,white=0,cc=code.slice(),gg=guess.slice();
+  for(var i=0;i<4;i++)if(gg[i]===cc[i]){black++;cc[i]=-1;gg[i]=-2;}
+  for(var j=0;j<4;j++)if(gg[j]>=0){var k=cc.indexOf(gg[j]);if(k>-1){white++;cc[k]=-1;}}
+  hist.innerHTML+=guess.map(function(g){return cols[g];}).join("")+" → "+"⚫".repeat(black)+"⚪".repeat(white)+"<br>";
+  guess=[];drawCur();setScore("ကြိုးစားချက်: "+tries+" / 10");
+  if(black===4){over=true;setMsg("🎉 ကုဒ်ဖော်ပြီ! "+tries+" ကြိမ်");}
+  else if(tries>=10){over=true;setMsg("😅 ကုန်ပြီ။ ကုဒ်က "+code.map(function(c){return cols[c];}).join(""));}
+ }));
+ body.appendChild(r);drawCur();setScore("ကြိုးစားချက်: 0 / 10");
+});
+/* ===== Fast / canvas ===== */
+def("breakout","🏓","Breakout","အုတ်ခဲဖြိုဂိမ်း","fast","မောက်/လက်နဲ့ အောက်တန်းကို ရွှေ့ပြီး ဘောလုံးနဲ့ အုတ်ခဲအကုန် ဖြိုပါ။",function(){
+ var cv=canvas(420,460),ctx=cv.getContext("2d"),px=170,bx=210,by=380,vx=2.6,vy=-3.4,score=0,lives=3,bricks=[];
+ for(var r=0;r<5;r++)for(var c=0;c<8;c++)bricks.push({x:12+c*50,y:40+r*24,on:1,col:["#dc2626","#ea580c","#ca8a04","#059669","#2563eb"][r]});
+ pointer(cv,function(t,p){px=Math.max(0,Math.min(340,p.x-40));});
+ keys(function(k){if(k==="ArrowLeft")px=Math.max(0,px-24);if(k==="ArrowRight")px=Math.min(340,px+24);});
+ pad(function(d){if(d==="left")px=Math.max(0,px-30);if(d==="right")px=Math.min(340,px+30);});
+ setScore("အမှတ်: 0 · အသက်: 3");
+ loop(function(dt){var s=dt/16.7;bx+=vx*s;by+=vy*s;
+  if(bx<8||bx>412)vx*=-1;if(by<8)vy=Math.abs(vy);
+  if(by>428&&by<448&&bx>px&&bx<px+80){vy=-Math.abs(vy);vx=((bx-px-40)/40)*4;}
+  bricks.forEach(function(br){if(br.on&&bx>br.x&&bx<br.x+44&&by>br.y&&by<br.y+18){br.on=0;vy*=-1;score+=10;setScore("အမှတ်: "+score+" · အသက်: "+lives);
+   if(bricks.every(function(x){return !x.on;}))setMsg("🎉 အုတ်ခဲအကုန် ဖြိုပြီ! အမှတ် "+score);}});
+  if(by>470){lives--;setScore("အမှတ်: "+score+" · အသက်: "+lives);
+   if(lives<=0){setMsg("😅 ပြီးပြီ။ အမှတ် "+score);bx=210;by=380;vx=0;vy=0;}else{bx=210;by=380;vy=-3.4;}}
+  ctx.fillStyle="#071026";ctx.fillRect(0,0,420,460);
+  bricks.forEach(function(br){if(br.on){ctx.fillStyle=br.col;ctx.fillRect(br.x,br.y,44,18);}});
+  ctx.fillStyle="#22d3ee";ctx.fillRect(px,436,80,12);
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(bx,by,8,0,7);ctx.fill();});
+});
+def("pong","🏓","Pong","ပင်ပေါင်ဂိမ်း","sport","ဘယ်ဘက်တန်းကို မောက်/လက်/⬆⬇ နဲ့ ရွှေ့ပါ။ ၅ မှတ် အရင်ရသူ နိုင်ပါတယ်။",function(){
+ var cv=canvas(440,340),ctx=cv.getContext("2d"),py=140,ay=140,bx=220,by=170,vx=3.4,vy=2,ps=0,as=0,over=false;
+ pointer(cv,function(t,p){py=Math.max(0,Math.min(270,p.y-35));});
+ keys(function(k){if(k==="ArrowUp")py=Math.max(0,py-26);if(k==="ArrowDown")py=Math.min(270,py+26);});
+ pad(function(d){if(d==="up")py=Math.max(0,py-30);if(d==="down")py=Math.min(270,py+30);});
+ function score(){setScore("❤️ကိုကို့❤️ "+ps+" : "+as+" AI");}
+ score();
+ loop(function(dt){var s=dt/16.7;if(!over){bx+=vx*s;by+=vy*s;
+   ay+=Math.max(-3.1*s,Math.min(3.1*s,(by-35-ay)*0.09));ay=Math.max(0,Math.min(270,ay));
+   if(by<8||by>332)vy*=-1;
+   if(bx<26&&by>py&&by<py+70){vx=Math.abs(vx)*1.04;vy=((by-py-35)/35)*4;}
+   if(bx>414&&by>ay&&by<ay+70){vx=-Math.abs(vx)*1.04;vy=((by-ay-35)/35)*4;}
+   if(bx<-10){as++;bx=220;by=170;vx=3.4;score();if(as>=5){over=true;setMsg("😅 AI နိုင်သွားပြီ");}}
+   if(bx>450){ps++;bx=220;by=170;vx=-3.4;score();if(ps>=5){over=true;setMsg("🎉 နိုင်ပြီ!");}}}
+  ctx.fillStyle="#071026";ctx.fillRect(0,0,440,340);
+  ctx.strokeStyle="#24407c";ctx.setLineDash([6,8]);ctx.beginPath();ctx.moveTo(220,0);ctx.lineTo(220,340);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#22d3ee";ctx.fillRect(12,py,12,70);ctx.fillStyle="#f472b6";ctx.fillRect(416,ay,12,70);
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(bx,by,8,0,7);ctx.fill();});
+});
+def("shooter","🚀","Space Shooter","အာကာသပစ်ဂိမ်း","fast","လေယာဉ်ကို မောက်/လက်/မြှားနဲ့ ရွှေ့ပါ၊ ပစ်တာက အလိုအလျောက်ပါ။ ရန်သူ့လေယာဉ် ပစ်ချရင် အမှတ်ရပါတယ်။",function(){
+ var cv=canvas(420,480),ctx=cv.getContext("2d"),px=210,bullets=[],foes=[],score=0,lives=3,frame=0,over=false;
+ pointer(cv,function(t,p){px=Math.max(20,Math.min(400,p.x));});
+ keys(function(k){if(k==="ArrowLeft")px=Math.max(20,px-24);if(k==="ArrowRight")px=Math.min(400,px+24);});
+ pad(function(d){if(d==="left")px=Math.max(20,px-30);if(d==="right")px=Math.min(400,px+30);});
+ setScore("အမှတ်: 0 · အသက်: 3");
+ loop(function(dt){var s=dt/16.7;frame++;
+  if(!over){if(frame%14===0)bullets.push({x:px,y:430});
+   if(frame%46===0)foes.push({x:30+rnd(360),y:-20,v:1.6+Math.random()*1.6});
+   bullets.forEach(function(b){b.y-=8*s;});foes.forEach(function(f){f.y+=f.v*s;});
+   bullets=bullets.filter(function(b){return b.y>-10;});
+   foes=foes.filter(function(f){var hit=bullets.some(function(b){return Math.abs(b.x-f.x)<22&&Math.abs(b.y-f.y)<24;});
+    if(hit){score+=10;setScore("အမှတ်: "+score+" · အသက်: "+lives);return false;}
+    if(f.y>490){lives--;setScore("အမှတ်: "+score+" · အသက်: "+lives);if(lives<=0){over=true;setMsg("😅 ပြီးပြီ။ အမှတ် "+score);}return false;}
+    if(Math.abs(f.x-px)<30&&f.y>420){lives--;setScore("အမှတ်: "+score+" · အသက်: "+lives);if(lives<=0){over=true;setMsg("💥 ထိပြီ! အမှတ် "+score);}return false;}
+    return true;});}
+  ctx.fillStyle="#050b1e";ctx.fillRect(0,0,420,480);
+  ctx.fillStyle="#fff";for(var i=0;i<40;i++)ctx.fillRect((i*97)%420,(i*61+frame*2)%480,2,2);
+  ctx.font="38px serif";ctx.textAlign="center";ctx.fillText("🚀",px,462);
+  foes.forEach(function(f){ctx.fillText("🛸",f.x,f.y);});
+  ctx.fillStyle="#fbbf24";bullets.forEach(function(b){ctx.fillRect(b.x-2,b.y-10,4,12);});});
+});
+def("asteroids","☄️","Asteroids","ကျောက်တုံးပစ်ဂိမ်း","fast","မောက်/လက်နဲ့ လေယာဉ်ရွှေ့ပါ၊ နှိပ်ရင် ပစ်ပါတယ်။ ကျောက်တုံးကြီး ပစ်ရင် သေးသေးလေးတွေ ကွဲထွက်လာမယ်။",function(){
+ var cv=canvas(440,440),ctx=cv.getContext("2d"),px=220,py=380,bullets=[],rocks=[],score=0,lives=3,over=false;
+ function spawn(n){for(var i=0;i<n;i++)rocks.push({x:rnd(440),y:rnd(180),vx:(Math.random()-.5)*2.4,vy:0.6+Math.random()*1.4,r:26});}
+ spawn(5);
+ pointer(cv,function(t,p){px=p.x;py=Math.max(240,Math.min(420,p.y));if(t==="down")bullets.push({x:px,y:py-24});});
+ keys(function(k){if(k==="ArrowLeft")px-=24;if(k==="ArrowRight")px+=24;if(k==="ArrowUp")py-=24;if(k==="ArrowDown")py+=24;if(k===" ")bullets.push({x:px,y:py-24});});
+ body.appendChild(row(btn("🔫 ပစ်ရန်",function(){bullets.push({x:px,y:py-24});})));
+ setScore("အမှတ်: 0 · အသက်: 3");
+ loop(function(dt){var s=dt/16.7;
+  if(!over){bullets.forEach(function(b){b.y-=8*s;});bullets=bullets.filter(function(b){return b.y>-10;});
+   var add=[];rocks=rocks.filter(function(r){r.x+=r.vx*s;r.y+=r.vy*s;if(r.x<0)r.x=440;if(r.x>440)r.x=0;if(r.y>460)r.y=-30;
+    var hit=bullets.some(function(b){return Math.hypot(b.x-r.x,b.y-r.y)<r.r;});
+    if(hit){score+=r.r>18?10:20;setScore("အမှတ်: "+score+" · အသက်: "+lives);
+     if(r.r>18){add.push({x:r.x,y:r.y,vx:-1.6,vy:1.4,r:14},{x:r.x,y:r.y,vx:1.6,vy:1.4,r:14});}
+     if(!rocks.length&&!add.length)spawn(6);return false;}
+    if(Math.hypot(px-r.x,py-r.y)<r.r+14){lives--;setScore("အမှတ်: "+score+" · အသက်: "+lives);
+     if(lives<=0){over=true;setMsg("💥 ပြီးပြီ။ အမှတ် "+score);}return false;}
+    return true;});rocks=rocks.concat(add);
+   if(!rocks.length)spawn(6);}
+  ctx.fillStyle="#050b1e";ctx.fillRect(0,0,440,440);
+  ctx.font="34px serif";ctx.textAlign="center";ctx.fillText("🚀",px,py);
+  rocks.forEach(function(r){ctx.font=(r.r*1.7)+"px serif";ctx.fillText("🪨",r.x,r.y);});
+  ctx.fillStyle="#fbbf24";bullets.forEach(function(b){ctx.fillRect(b.x-2,b.y-10,4,12);});});
+});
+def("maze","🟡","Maze Muncher","ဝင်္ကပါစားဂိမ်း","fast","🟡 ကို မြှား/ပွတ်ဆွဲ/ခလုတ်နဲ့ ရွှေ့ပြီး အစက်အကုန် စားပါ။ 👻 ထိရင် အသက်လျော့မယ်။",function(){
+ var map=["###########","#....#....#","#.##.#.##.#","#....#....#","#.##...##.#","#..#.#.#..#","#.##.#.##.#","#....#....#","###########"];
+ var W=11,H=9,S=40,cv=canvas(W*S,H*S),ctx=cv.getContext("2d");
+ var px=1,py=1,dir=[1,0],want=[1,0],dots={},score=0,lives=3,ghosts=[{x:9,y:1},{x:9,y:7}],frame=0,over=false,total=0;
+ map.forEach(function(r,y){r.split("").forEach(function(ch,x){if(ch==="."){dots[x+","+y]=1;total++;}});});
+ function wall(x,y){return map[y]&&map[y][x]==="#";}
+ function setDir(d){want=d==="left"?[-1,0]:d==="right"?[1,0]:d==="up"?[0,-1]:[0,1];}
+ keys(function(k){setDir(k.replace("Arrow","").toLowerCase());});
+ pad(setDir);
+ var sx=0,sy=0;pointer(cv,function(t,p){if(t==="down"){sx=p.x;sy=p.y;}if(t==="up"){var dx=p.x-sx,dy=p.y-sy;setDir(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));}});
+ setScore("အမှတ်: 0 · အသက်: 3");
+ loop(function(){frame++;
+  if(!over&&frame%11===0){if(!wall(px+want[0],py+want[1]))dir=want;
+   if(!wall(px+dir[0],py+dir[1])){px+=dir[0];py+=dir[1];}
+   if(dots[px+","+py]){delete dots[px+","+py];score+=10;setScore("အမှတ်: "+score+" · အသက်: "+lives);
+    if(!Object.keys(dots).length){over=true;setMsg("🎉 အစက်အကုန် စားပြီ! အမှတ် "+score);}}
+   ghosts.forEach(function(g){var opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(function(d){return !wall(g.x+d[0],g.y+d[1]);});
+    opts.sort(function(a,b){return (Math.abs(g.x+a[0]-px)+Math.abs(g.y+a[1]-py))-(Math.abs(g.x+b[0]-px)+Math.abs(g.y+b[1]-py));});
+    var d=Math.random()<0.75?opts[0]:opts[rnd(opts.length)];g.x+=d[0];g.y+=d[1];
+    if(g.x===px&&g.y===py){lives--;setScore("အမှတ်: "+score+" · အသက်: "+lives);px=1;py=1;
+     if(lives<=0){over=true;setMsg("👻 ဖမ်းမိပြီ! အမှတ် "+score);}}});}
+  ctx.fillStyle="#050b1e";ctx.fillRect(0,0,W*S,H*S);
+  map.forEach(function(r,y){r.split("").forEach(function(ch,x){if(ch==="#"){ctx.fillStyle="#1d4ed8";ctx.fillRect(x*S+2,y*S+2,S-4,S-4);}});});
+  ctx.fillStyle="#fde68a";Object.keys(dots).forEach(function(k){var p=k.split(",");ctx.beginPath();ctx.arc(p[0]*S+20,p[1]*S+20,4,0,7);ctx.fill();});
+  ctx.font="30px serif";ctx.textAlign="center";ctx.fillText("🟡",px*S+20,py*S+30);
+  ghosts.forEach(function(g){ctx.fillText("👻",g.x*S+20,g.y*S+30);});});
+});
+def("frogger","🐸","Frogger","ဖားခုန်ဂိမ်း","fast","🐸 ကို မြှား/ခလုတ်နဲ့ ရွှေ့ပြီး ကားတွေရှောင်ကာ အပေါ်ဆုံး မြစ်ကမ်းကို ရောက်အောင် သွားပါ။",function(){
+ var cv=canvas(440,440),ctx=cv.getContext("2d"),fx=220,fy=410,score=0,lives=3,cars=[],frame=0,over=false;
+ for(var lane=0;lane<5;lane++)for(var i=0;i<3;i++)cars.push({x:rnd(440),y:70+lane*62,v:(lane%2?-1:1)*(1.8+lane*0.35),emo:["🚗","🚙","🚌","🚕"][rnd(4)]});
+ function move(d){if(d==="left")fx=Math.max(20,fx-44);if(d==="right")fx=Math.min(420,fx+44);if(d==="up")fy-=44;if(d==="down")fy=Math.min(410,fy+44);
+  if(fy<40){score+=100;setScore("အမှတ်: "+score+" · အသက်: "+lives);setMsg("🎉 ကမ်းရောက်ပြီ! +100");fy=410;}}
+ keys(function(k){move(k.replace("Arrow","").toLowerCase());});pad(move);
+ setScore("အမှတ်: 0 · အသက်: 3");
+ loop(function(dt){var s=dt/16.7;frame++;
+  if(!over)cars.forEach(function(c){c.x+=c.v*s;if(c.x>480)c.x=-40;if(c.x<-40)c.x=480;
+   if(Math.abs(c.x-fx)<38&&Math.abs(c.y-fy)<30){lives--;setScore("အမှတ်: "+score+" · အသက်: "+lives);fx=220;fy=410;
+    if(lives<=0){over=true;setMsg("💥 ကားတိုက်ပြီ! အမှတ် "+score);}}});
+  ctx.fillStyle="#14532d";ctx.fillRect(0,0,440,52);ctx.fillStyle="#334155";ctx.fillRect(0,52,440,336);ctx.fillStyle="#14532d";ctx.fillRect(0,388,440,52);
+  ctx.strokeStyle="#f8fafc";ctx.setLineDash([14,14]);for(var lane=1;lane<5;lane++){ctx.beginPath();ctx.moveTo(0,52+lane*62);ctx.lineTo(440,52+lane*62);ctx.stroke();}ctx.setLineDash([]);
+  ctx.font="34px serif";ctx.textAlign="center";cars.forEach(function(c){ctx.fillText(c.emo,c.x,c.y+12);});
+  ctx.fillText("🐸",fx,fy+12);ctx.font="20px serif";ctx.fillText("🏁 ကမ်း 🏁",220,32);});
+});
+def("whack","🔨","Whack-a-Mole","ကြွက်ရိုက်ဂိမ်း","fast","ပေါ်လာတဲ့ 🐹 ကို ၃၀ စက္ကန့်အတွင်း အမြန်နှိပ်ရိုက်ပါ။",function(){
+ var score=0,time=30,active=-1,b=board(3,104);body.appendChild(b);var cells=[];
+ for(var i=0;i<9;i++)(function(i){var c=cellBtn(104);c.textContent="🕳️";c.style.background="#14532d";cells.push(c);b.appendChild(c);
+  c.addEventListener("click",function(){if(i===active){score++;active=-1;c.textContent="💫";setScore("အမှတ်: "+score+" · အချိန်: "+time);}});})(i);
+ function pop(){cells.forEach(function(c){c.textContent="🕳️";});active=rnd(9);cells[active].textContent="🐹";}
+ pop();var popId=every(750,pop);
+ every(1000,function(){time--;setScore("အမှတ်: "+score+" · အချိန်: "+time);if(time<=0){clearInterval(popId);active=-1;setMsg("⏰ ပြီးပြီ! အမှတ် "+score);}});
+ setScore("အမှတ်: 0 · အချိန်: 30");
+});
+def("reaction","⚡","Reaction Test","တုံ့ပြန်မြန်နှုန်း","fast","အစိမ်းဖြစ်သွားတာနဲ့ အမြန်နှိပ်ပါ။ စောနှိပ်ရင် ပြန်စရပါမယ်။ ၅ ကြိမ် ပျမ်းမျှတွက်ပေးမယ်။",function(){
+ var state="wait",t0=0,times=[],timer=null;
+ var box=el('<button type="button" style="width:100%;max-width:440px;height:240px;border-radius:20px;border:0;font:inherit;font-size:26px;font-weight:900;color:#fff;background:#b45309;cursor:pointer;display:block;margin:12px auto">နှိပ်ပြီး စတင်ပါ</button>');
+ body.appendChild(box);
+ function arm(){state="wait";box.style.background="#b91c1c";box.textContent="အစိမ်းဖြစ်တဲ့အထိ စောင့်ပါ…";
+  timer=later(1200+rnd(2600),function(){state="go";t0=performance.now();box.style.background="#059669";box.textContent="အခု နှိပ်!";});}
+ box.addEventListener("click",function(){
+  if(state==="idle"){arm();return;}
+  if(state==="wait"){clearTimeout(timer);box.style.background="#b45309";box.textContent="စောလွန်းတယ်! နှိပ်ပြီး ပြန်စပါ";state="idle";return;}
+  if(state==="go"){var ms=Math.round(performance.now()-t0);times.push(ms);state="idle";
+   var avg=Math.round(times.reduce(function(a,b){return a+b;},0)/times.length);
+   setScore(times.length+" ကြိမ် · ပျမ်းမျှ "+avg+" ms");
+   box.style.background="#1d4ed8";box.textContent=ms+" ms! "+(times.length>=5?"ပျမ်းမျှ "+avg+" ms 🎉":"နောက်တစ်ကြိမ် နှိပ်ပါ");
+   if(times.length>=5){setMsg("⚡ ပျမ်းမျှ တုံ့ပြန်ချိန် "+avg+" ms");times=[];}}});
+ state="idle";setScore("၅ ကြိမ် စမ်းပါ");
+});
+def("aim","🎯","Aim Trainer","ပစ်မှတ်လေ့ကျင့်ဂိမ်း","fast","ပေါ်လာတဲ့ 🎯 ကို ၃၀ စက္ကန့်အတွင်း အများဆုံး နှိပ်ပါ။",function(){
+ var cv=canvas(440,380),ctx=cv.getContext("2d"),tx=220,ty=190,score=0,time=30,over=false;
+ pointer(cv,function(t,p){if(t!=="down"||over)return;if(Math.hypot(p.x-tx,p.y-ty)<34){score++;tx=40+rnd(360);ty=40+rnd(300);setScore("ထိ: "+score+" · အချိန်: "+time);}});
+ every(1000,function(){if(over)return;time--;setScore("ထိ: "+score+" · အချိန်: "+time);if(time<=0){over=true;setMsg("⏰ ပြီးပြီ! 🎯 "+score+" ချက် ထိတယ်");}});
+ setScore("ထိ: 0 · အချိန်: 30");
+ loop(function(){ctx.fillStyle="#071026";ctx.fillRect(0,0,440,380);ctx.font="56px serif";ctx.textAlign="center";ctx.fillText("🎯",tx,ty+20);});
+});
+def("catch","🧺","Catch Falling","အသီးဖမ်းဂိမ်း","fast","🧺 ကို မောက်/လက်/မြှားနဲ့ ရွှေ့ပြီး 🍎🍌🍇 ဖမ်းပါ။ 💣 ဖမ်းမိရင် အသက်လျော့မယ်။",function(){
+ var cv=canvas(440,460),ctx=cv.getContext("2d"),px=220,items=[],score=0,lives=3,frame=0,over=false;
+ pointer(cv,function(t,p){px=Math.max(30,Math.min(410,p.x));});
+ keys(function(k){if(k==="ArrowLeft")px=Math.max(30,px-28);if(k==="ArrowRight")px=Math.min(410,px+28);});
+ pad(function(d){if(d==="left")px=Math.max(30,px-34);if(d==="right")px=Math.min(410,px+34);});
+ setScore("အမှတ်: 0 · အသက်: 3");
+ loop(function(dt){var s=dt/16.7;frame++;
+  if(!over){if(frame%38===0)items.push({x:30+rnd(380),y:-20,v:2.2+Math.random()*2,emo:Math.random()<0.18?"💣":["🍎","🍌","🍇","🍓","🍊"][rnd(5)]});
+   items=items.filter(function(it){it.y+=it.v*s;
+    if(it.y>420&&Math.abs(it.x-px)<44){if(it.emo==="💣"){lives--;if(lives<=0){over=true;setMsg("💥 ပြီးပြီ! အမှတ် "+score);}}
+     else score+=10;setScore("အမှတ်: "+score+" · အသက်: "+lives);return false;}
+    return it.y<480;});}
+  ctx.fillStyle="#0a1a3f";ctx.fillRect(0,0,440,460);ctx.font="36px serif";ctx.textAlign="center";
+  items.forEach(function(it){ctx.fillText(it.emo,it.x,it.y);});ctx.font="52px serif";ctx.fillText("🧺",px,452);});
+});
+def("racing","🏎️","Racing Dodge","ကားရှောင်ဂိမ်း","fast","🏎️ ကို မြှား/ခလုတ်/ပွတ်ဆွဲပြီး ကားတွေရှောင်ပါ။ ကြာကြာခံလေ အမှတ်များလေပါ။",function(){
+ var cv=canvas(360,480),ctx=cv.getContext("2d"),lane=1,cars=[],score=0,frame=0,over=false,off=0;
+ function move(d){if(d==="left")lane=Math.max(0,lane-1);if(d==="right")lane=Math.min(2,lane+1);}
+ keys(function(k){move(k.replace("Arrow","").toLowerCase());});pad(move);
+ var sx=0;pointer(cv,function(t,p){if(t==="down")sx=p.x;if(t==="up")move(p.x>sx?"right":"left");});
+ setScore("အမှတ်: 0");
+ loop(function(dt){var s=dt/16.7;frame++;off=(off+6*s)%60;
+  if(!over){score+=Math.round(s);if(frame%10===0)setScore("အမှတ်: "+score);
+   if(frame%52===0)cars.push({lane:rnd(3),y:-60,v:4.4+Math.random()*2});
+   cars=cars.filter(function(c){c.y+=c.v*s;
+    if(c.lane===lane&&c.y>380&&c.y<460){over=true;setMsg("💥 တိုက်ပြီ! အမှတ် "+score);return false;}
+    return c.y<540;});}
+  ctx.fillStyle="#1f2937";ctx.fillRect(0,0,360,480);
+  ctx.fillStyle="#f8fafc";[120,240].forEach(function(x){for(var y=-60;y<480;y+=60)ctx.fillRect(x-3,y+off,6,34);});
+  ctx.font="52px serif";ctx.textAlign="center";
+  cars.forEach(function(c){ctx.fillText("🚗",60+c.lane*120,c.y);});
+  ctx.fillText("🏎️",60+lane*120,448);});
+});
+def("jumper","🦘","Platform Jumper","ခုန်တက်ဂိမ်း","fast","မောက်/လက်/မြှားနဲ့ 🐰 ကို ရွှေ့ပြီး ပလက်ဖောင်းတွေပေါ် ခုန်တက်ပါ။ ကျသွားရင် ပြီးပါတယ်။",function(){
+ var cv=canvas(400,480),ctx=cv.getContext("2d"),px=200,py=380,vy=-11,plats=[],score=0,over=false,best=380;
+ for(var i=0;i<8;i++)plats.push({x:rnd(320),y:i*62});
+ pointer(cv,function(t,p){px=Math.max(20,Math.min(380,p.x));});
+ keys(function(k){if(k==="ArrowLeft")px=Math.max(20,px-28);if(k==="ArrowRight")px=Math.min(380,px+28);});
+ pad(function(d){if(d==="left")px=Math.max(20,px-34);if(d==="right")px=Math.min(380,px+34);});
+ setScore("အမြင့်: 0");
+ loop(function(dt){var s=dt/16.7;
+  if(!over){vy+=0.42*s;py+=vy*s;
+   if(vy>0)plats.forEach(function(p){if(px>p.x-16&&px<p.x+96&&py>p.y-16&&py<p.y+14){vy=-11.5;}});
+   if(py<200){var shift=200-py;py=200;score+=Math.round(shift);setScore("အမြင့်: "+score);
+    plats.forEach(function(p){p.y+=shift;if(p.y>480){p.y=-10;p.x=rnd(320);}});}
+   if(py>500){over=true;setMsg("😅 ကျသွားပြီ! အမြင့် "+score);}}
+  ctx.fillStyle="#0a1a3f";ctx.fillRect(0,0,400,480);
+  ctx.fillStyle="#059669";plats.forEach(function(p){ctx.fillRect(p.x,p.y,80,12);});
+  ctx.font="40px serif";ctx.textAlign="center";ctx.fillText("🐰",px,py);});
+});
+def("bubble","🫧","Bubble Pop","ပူဖောင်းဖောက်ဂိမ်း","fast","တက်လာတဲ့ 🫧 တွေကို ၃၀ စက္ကန့်အတွင်း နှိပ်ဖောက်ပါ။",function(){
+ var cv=canvas(440,440),ctx=cv.getContext("2d"),bubbles=[],score=0,time=30,frame=0,over=false;
+ pointer(cv,function(t,p){if(t!=="down"||over)return;
+  for(var i=bubbles.length-1;i>=0;i--)if(Math.hypot(p.x-bubbles[i].x,p.y-bubbles[i].y)<bubbles[i].r+8){bubbles.splice(i,1);score++;setScore("ဖောက်: "+score+" · အချိန်: "+time);break;}});
+ every(1000,function(){if(over)return;time--;setScore("ဖောက်: "+score+" · အချိန်: "+time);if(time<=0){over=true;setMsg("⏰ ပြီးပြီ! 🫧 "+score+" လုံး ဖောက်ခဲ့တယ်");}});
+ setScore("ဖောက်: 0 · အချိန်: 30");
+ loop(function(dt){var s=dt/16.7;frame++;
+  if(!over&&frame%26===0)bubbles.push({x:40+rnd(360),y:470,r:22+rnd(20),v:1.6+Math.random()*1.8});
+  bubbles=bubbles.filter(function(b){b.y-=b.v*s;return b.y>-50;});
+  ctx.fillStyle="#082f49";ctx.fillRect(0,0,440,440);
+  bubbles.forEach(function(b){ctx.font=(b.r*1.8)+"px serif";ctx.textAlign="center";ctx.fillText("🫧",b.x,b.y);});});
+});
+def("fruit","🍉","Fruit Slice","အသီးလှီးဂိမ်း","fast","ပျံတက်လာတဲ့ အသီးတွေကို မောက်/လက်နဲ့ နှိပ်လှီးပါ။ 💣 လှီးမိရင် အသက်လျော့မယ်။",function(){
+ var cv=canvas(440,460),ctx=cv.getContext("2d"),items=[],score=0,lives=3,frame=0,over=false;
+ pointer(cv,function(t,p){if(t!=="down"&&t!=="move")return;if(over)return;
+  items=items.filter(function(it){if(Math.hypot(p.x-it.x,p.y-it.y)<40){
+   if(it.emo==="💣"){lives--;setScore("အမှတ်: "+score+" · အသက်: "+lives);if(lives<=0){over=true;setMsg("💥 ပြီးပြီ! အမှတ် "+score);}}
+   else{score+=10;setScore("အမှတ်: "+score+" · အသက်: "+lives);}return false;}return true;});});
+ setScore("အမှတ်: 0 · အသက်: 3");
+ loop(function(dt){var s=dt/16.7;frame++;
+  if(!over&&frame%44===0)items.push({x:50+rnd(340),y:480,vx:(Math.random()-.5)*3,vy:-(10+Math.random()*3),emo:Math.random()<0.16?"💣":["🍉","🍎","🍊","🍋","🥝"][rnd(5)]});
+  items=items.filter(function(it){it.x+=it.vx*s;it.y+=it.vy*s;it.vy+=0.32*s;return it.y<520;});
+  ctx.fillStyle="#1c1917";ctx.fillRect(0,0,440,460);ctx.font="46px serif";ctx.textAlign="center";
+  items.forEach(function(it){ctx.fillText(it.emo,it.x,it.y);});});
+});
+def("stack","🏗️","Tower Stack","တာဝါထပ်ဂိမ်း","fast","ရွေ့နေတဲ့ အတုံးကို နှိပ်ချပြီး တာဝါမြင့်အောင် ထပ်ပါ။ လွဲတဲ့နေရာ ပြတ်ကျသွားမယ်။",function(){
+ var cv=canvas(400,480),ctx=cv.getContext("2d"),blocks=[{x:110,w:180}],cur={x:0,w:180,dir:1},score=0,over=false;
+ function drop(){if(over)return;var top=blocks[blocks.length-1];
+  var left=Math.max(cur.x,top.x),right=Math.min(cur.x+cur.w,top.x+top.w),w=right-left;
+  if(w<=4){over=true;setMsg("😅 လွဲသွားပြီ! အထပ် "+score);return;}
+  blocks.push({x:left,w:w});score++;setScore("အထပ်: "+score);
+  cur={x:0,w:w,dir:1};if(score>=15)setMsg("🎉 အထပ် ၁၅ ထပ်! ဆက်ထပ်နိုင်ပါတယ်");}
+ pointer(cv,function(t){if(t==="down")drop();});
+ keys(function(k){if(k===" ")drop();});
+ body.appendChild(row(btn("⬇ ချရန်",drop)));
+ setScore("အထပ်: 0");
+ loop(function(dt){var s=dt/16.7;if(!over){cur.x+=cur.dir*(2.6+score*0.14)*s;if(cur.x<0||cur.x+cur.w>400)cur.dir*=-1;}
+  ctx.fillStyle="#0a1a3f";ctx.fillRect(0,0,400,480);
+  var baseY=440,shown=blocks.slice(-12);
+  shown.forEach(function(b,i){ctx.fillStyle=["#2563eb","#0891b2","#059669","#ca8a04","#dc2626"][i%5];
+   ctx.fillRect(b.x,baseY-(i+1)*30,b.w,28);});
+  if(!over){ctx.fillStyle="#f472b6";ctx.fillRect(cur.x,baseY-(shown.length+1)*30,cur.w,28);}});
+});
+/* ===== Sport ===== */
+def("penalty","⚽","Penalty Kick","ပင်နယ်တီဂိမ်း","sport","ဂိုးထောင့် ရွေးကန်ပါ။ ဂိုးသမား ဖမ်းမိရင် လွဲမယ်။ ၅ လုံးမှာ ဂိုးများများ သွင်းပါ။",function(){
+ var shots=0,goals=0,spots=["↖ ဘယ်အပေါ်","↗ ညာအပေါ်","⬅ ဘယ်","➡ ညာ","⬇ အလယ်"];
+ var scene=el('<div class="ntg2-big">🥅 🧤</div>');body.appendChild(scene);
+ var r=row();spots.forEach(function(s,i){r.appendChild(btn(s,function(){if(shots>=5)return;shots++;
+   var keeper=rnd(5);if(keeper===i){scene.textContent="🥅 🧤💥";setMsg("🧤 ဂိုးသမား ဖမ်းမိပြီ!");}
+   else{goals++;scene.textContent="⚽🥅🎉";setMsg("⚽ ဂိုးဝင်ပြီ!");}
+   setScore("ကန်: "+shots+"/5 · ဂိုး: "+goals);
+   if(shots===5)setMsg("🏁 ပြီးပြီ! ၅ လုံးမှာ "+goals+" ဂိုး သွင်းခဲ့တယ်");}));});
+ body.appendChild(r);setScore("ကန်: 0/5 · ဂိုး: 0");
+});
+def("basketball","🏀","Basketball Shoot","ဘတ်စကက်ဘောဂိမ်း","sport","အင်အားဘား အစိမ်းနေရာရောက်ချိန် ပစ်ခလုတ် နှိပ်ပါ။ ၁၀ လုံးမှာ များများဝင်အောင် ပစ်ပါ။",function(){
+ var shots=0,made=0,power=0,dir=1,scene=el('<div class="ntg2-big">🏀 ····· 🏀ခြင်းတောင်း</div>');body.appendChild(scene);
+ var bar=el('<div style="max-width:440px;height:26px;background:#1e293b;border-radius:13px;margin:12px auto;position:relative;overflow:hidden"><div style="position:absolute;left:42%;width:16%;top:0;bottom:0;background:#059669"></div><div id="ntg2Pow" style="position:absolute;left:0;top:0;bottom:0;width:8px;background:#fbbf24"></div></div>');
+ body.appendChild(bar);var needle=bar.querySelector("#ntg2Pow");
+ loop(function(dt){power+=dir*dt*0.09;if(power>100||power<0)dir*=-1;power=Math.max(0,Math.min(100,power));needle.style.left=power+"%";});
+ body.appendChild(row(btn("🏀 ပစ်ရန်",function(){if(shots>=10)return;shots++;
+  if(power>=42&&power<=58){made++;scene.textContent="🏀💨 🎉 ဝင်ပြီ!";setMsg("🎉 ဝင်ပြီ!");}
+  else{scene.textContent="🏀💨 😅 လွဲပြီ";setMsg(power<42?"အားနည်းတယ်":"အားများတယ်");}
+  setScore("ပစ်: "+shots+"/10 · ဝင်: "+made);
+  if(shots===10)setMsg("🏁 ပြီးပြီ! ၁၀ လုံးမှာ "+made+" လုံး ဝင်ခဲ့တယ်");})));
+ setScore("ပစ်: 0/10 · ဝင်: 0");
+});
+def("archery","🏹","Archery","လေးပစ်ဂိမ်း","sport","ပစ်မှတ် ရွေ့နေပါတယ်။ အလယ်ရောက်ချိန် ပစ်ပါ — အလယ်နီးလေ အမှတ်များလေပါ။ ၁၀ မြား ပစ်ပါ။",function(){
+ var cv=canvas(440,300),ctx=cv.getContext("2d"),tx=60,dir=1,shots=0,score=0,arrow=null;
+ function shoot(){if(shots>=10||arrow)return;shots++;arrow={x:220,y:280};}
+ pointer(cv,function(t){if(t==="down")shoot();});keys(function(k){if(k===" ")shoot();});
+ body.appendChild(row(btn("🏹 ပစ်ရန်",shoot)));
+ setScore("မြား: 0/10 · အမှတ်: 0");
+ loop(function(dt){var s=dt/16.7;tx+=dir*3.2*s;if(tx<50||tx>390)dir*=-1;
+  if(arrow){arrow.y-=11*s;if(arrow.y<=120){var d=Math.abs(arrow.x-tx),pts=d<14?10:d<34?7:d<58?4:d<84?2:0;score+=pts;
+    setMsg(pts===10?"🎯 အလယ်တည့်တည့်! +10":"+"+pts+" မှတ်");arrow=null;
+    setScore("မြား: "+shots+"/10 · အမှတ်: "+score);
+    if(shots===10)setMsg("🏁 ပြီးပြီ! စုစုပေါင်း "+score+" မှတ်");}}
+  ctx.fillStyle="#0a1a3f";ctx.fillRect(0,0,440,300);
+  [["#f8fafc",84],["#2563eb",62],["#dc2626",40],["#fbbf24",18]].forEach(function(r){ctx.fillStyle=r[0];ctx.beginPath();ctx.arc(tx,120,r[1],0,7);ctx.fill();});
+  ctx.font="36px serif";ctx.textAlign="center";ctx.fillText("🏹",220,292);
+  if(arrow)ctx.fillText("➹",arrow.x,arrow.y);});
+});
+def("fishing","🎣","Fishing","ငါးမျှားဂိမ်း","sport","ငါး ချိတ်နားရောက်ချိန် ဆွဲခလုတ် နှိပ်ပါ။ ငါးကြီးလေ အမှတ်များလေပါ။ ၆၀ စက္ကန့် မျှားပါ။",function(){
+ var cv=canvas(440,380),ctx=cv.getContext("2d"),fish=[],score=0,time=60,over=false,frame=0;
+ function pull(){if(over)return;var best=null,bd=1e9;fish.forEach(function(f){var d=Math.hypot(f.x-220,f.y-190);if(d<bd){bd=d;best=f;}});
+  if(best&&bd<56){score+=best.pts;setMsg("🐟 မိပြီ! +"+best.pts);fish.splice(fish.indexOf(best),1);}
+  else setMsg("😅 လွတ်သွားပြီ");setScore("အမှတ်: "+score+" · အချိန်: "+time);}
+ pointer(cv,function(t){if(t==="down")pull();});keys(function(k){if(k===" ")pull();});
+ body.appendChild(row(btn("🎣 ဆွဲရန်",pull)));
+ every(1000,function(){if(over)return;time--;setScore("အမှတ်: "+score+" · အချိန်: "+time);if(time<=0){over=true;setMsg("⏰ ပြီးပြီ! အမှတ် "+score);}});
+ setScore("အမှတ်: 0 · အချိန်: 60");
+ loop(function(dt){var s=dt/16.7;frame++;
+  if(!over&&frame%70===0&&fish.length<5){var big=Math.random()<0.25;
+   fish.push({x:Math.random()<0.5?-30:470,y:120+rnd(220),v:(1.4+Math.random()*1.6)*(Math.random()<0.5?1:-1),emo:big?"🐠":"🐟",pts:big?30:10});}
+  fish=fish.filter(function(f){f.x+=f.v*s;return f.x>-60&&f.x<500;});
+  ctx.fillStyle="#082f49";ctx.fillRect(0,0,440,380);ctx.fillStyle="#0ea5e9";ctx.fillRect(0,0,440,54);
+  ctx.strokeStyle="#e2e8f0";ctx.beginPath();ctx.moveTo(220,20);ctx.lineTo(220,190);ctx.stroke();
+  ctx.font="30px serif";ctx.textAlign="center";ctx.fillText("🪝",220,196);ctx.fillText("🎣",196,34);
+  fish.forEach(function(f){ctx.font=(f.pts>10?"48px":"36px")+" serif";ctx.fillText(f.emo,f.x,f.y);});});
+});
+/* ===== Word / number ===== */
+def("typing","⌨️","Typing Speed","စာရိုက်မြန်နှုန်း","word","ပေါ်လာတဲ့ English စာလုံးကို ရိုက်ပြီး Enter နှိပ်ပါ။ ၆၀ စက္ကန့်အတွင်း များများမှန်အောင် ရိုက်ပါ။",function(){
+ var words=["computer","keyboard","monitor","internet","software","laptop","printer","network","battery","screen","mouse","window","games","happy","water","school","family","friend","market","village"];
+ var cur="",score=0,time=60,over=false;
+ var show=el('<div class="ntg2-big"></div>');body.appendChild(show);
+ var inp=el('<input class="ntg2-input" type="text" autocomplete="off" placeholder="ဒီမှာ ရိုက်ပါ">');
+ body.appendChild(row(inp));
+ function next(){cur=words[rnd(words.length)];show.textContent=cur;inp.value="";inp.focus();}
+ inp.addEventListener("keydown",function(e){if(e.key!=="Enter"||over)return;
+  if(inp.value.trim().toLowerCase()===cur){score++;setMsg("✅ မှန်တယ်!");}else setMsg("❌ မှားတယ် — "+cur);
+  setScore("မှန်: "+score+" · အချိန်: "+time);next();});
+ every(1000,function(){if(over)return;time--;setScore("မှန်: "+score+" · အချိန်: "+time);
+  if(time<=0){over=true;inp.disabled=true;setMsg("⏰ ပြီးပြီ! စာလုံး "+score+" လုံး မှန်ခဲ့တယ်");}});
+ next();setScore("မှန်: 0 · အချိန်: 60");
+});
+def("mathquiz","➗","Math Quiz","သင်္ချာဂိမ်း","word","အဖြေမှန်ကို ရွေးပါ။ ၁၀ ပုဒ် ဖြေရပါမယ်။",function(){
+ var q=0,score=0,ans=0;
+ var show=el('<div class="ntg2-big"></div>');body.appendChild(show);
+ var opts=row();body.appendChild(opts);
+ function next(){if(q>=10){show.textContent="🏁";opts.innerHTML="";setMsg("ပြီးပြီ! ၁၀ ပုဒ်မှာ "+score+" ပုဒ် မှန်ခဲ့တယ်");return;}
+  q++;var a=2+rnd(40),b=2+rnd(30),op=["+","−","×"][rnd(3)];
+  ans=op==="+"?a+b:op==="−"?a-b:a*b;if(op==="×"){a=2+rnd(11);b=2+rnd(11);ans=a*b;}
+  show.textContent=a+" "+op+" "+b+" = ?";
+  var choices=shuffle([ans,ans+1+rnd(5),ans-1-rnd(5),ans+10]);opts.innerHTML="";
+  choices.forEach(function(c){opts.appendChild(btn(String(c),function(){
+   if(c===ans){score++;setMsg("✅ မှန်တယ်!");}else setMsg("❌ မှားတယ် — အဖြေ "+ans);
+   setScore("ပုဒ်: "+q+"/10 · မှန်: "+score);later(650,next);}));});
+  setScore("ပုဒ်: "+q+"/10 · မှန်: "+score);}
+ next();
+});
+def("wordguess","🔤","Word Guess","စာလုံးခန့်မှန်းဂိမ်း","word","အင်္ဂလိပ် စာလုံး ၅ လုံးပါတဲ့ စကားလုံးကို ၆ ကြိမ် ခန့်မှန်းပါ။ 🟩 နေရာမှန်၊ 🟨 စာလုံးပါ နေရာလွဲ၊ ⬛ မပါ။",function(){
+ var words=["APPLE","HOUSE","WATER","HAPPY","COMPUTER".slice(0,5),"MOUSE","PHONE","LIGHT","GREEN","BREAD","CHAIR","TABLE","MUSIC","RIVER","OCEAN"];
+ var target=words[rnd(words.length)],tries=0,over=false;
+ var hist=el('<div style="text-align:center;line-height:2.1;font-size:24px;font-weight:900;letter-spacing:4px"></div>');body.appendChild(hist);
+ var inp=el('<input class="ntg2-input" type="text" maxlength="5" placeholder="စာလုံး ၅ လုံး" style="text-transform:uppercase">');
+ var go=btn("✔ ခန့်မှန်းရန်",function(){if(over)return;var g=inp.value.trim().toUpperCase();
+  if(g.length!==5){setMsg("စာလုံး ၅ လုံး ရိုက်ပါ");return;}tries++;
+  var out="",tc=target.split("");
+  for(var i=0;i<5;i++){if(g[i]===target[i]){out+="🟩";tc[i]="";}else out+="⬛";}
+  var res=out.split("");for(var j=0;j<5;j++){if(res[j]==="⬛"&&tc.indexOf(g[j])>-1){res[j]="🟨";tc[tc.indexOf(g[j])]="";}}
+  hist.innerHTML+=g+" "+res.join("")+"<br>";inp.value="";
+  setScore("ကြိုးစားချက်: "+tries+" / 6");
+  if(g===target){over=true;setMsg("🎉 မှန်ပြီ! "+target);}
+  else if(tries>=6){over=true;setMsg("😅 ကုန်ပြီ။ စကားလုံးက "+target);}});
+ body.appendChild(row(inp,go));
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")go.click();});
+ setScore("ကြိုးစားချက်: 0 / 6");
+});
+def("hangman","🪢","Hangman","စကားလုံးမှန်းဂိမ်း","word","စာလုံးရွေးပြီး လျှို့ဝှက်စကားလုံးကို ဖော်ပါ။ ၆ ကြိမ် မှားရင် ရှုံးပါတယ်။",function(){
+ var words=["COMPUTER","KEYBOARD","INTERNET","SOFTWARE","PRINTER","MONITOR","LAPTOP","NETWORK","BATTERY","MYANMAR"];
+ var target=words[rnd(words.length)],guessed={},wrong=0,over=false;
+ var show=el('<div class="ntg2-big"></div>');body.appendChild(show);
+ var man=el('<div class="ntg2-big">😀</div>');body.appendChild(man);
+ function draw(){show.textContent=target.split("").map(function(c){return guessed[c]?c:"_";}).join(" ");
+  man.textContent=["😀","😐","😟","😨","😱","🥵","💀"][wrong];
+  setScore("မှား: "+wrong+" / 6");
+  if(target.split("").every(function(c){return guessed[c];})){over=true;setMsg("🎉 ဖော်ပြီ! "+target);}}
+ var r=row(); "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(c){
+  var b=btn(c,function(){if(over||guessed[c])return;guessed[c]=1;b.disabled=true;
+   if(target.indexOf(c)<0){wrong++;if(wrong>=6){over=true;setMsg("💀 ရှုံးပြီ။ စကားလုံးက "+target);}}
+   draw();},true);b.style.padding="8px 10px";r.appendChild(b);});
+ body.appendChild(r);draw();
+});
+def("colormatch","🌈","Color Match","အရောင်စမ်းဂိမ်း","word","စာလုံးရဲ့ အဓိပ္ပာယ်မဟုတ်ဘဲ စာလုံးရဲ့ အရောင်ကို ရွေးပါ။ ၃၀ စက္ကန့်အတွင်း များများမှန်အောင် လုပ်ပါ။",function(){
+ var cols=[["အနီ","#dc2626"],["အပြာ","#2563eb"],["အစိမ်း","#059669"],["အဝါ","#ca8a04"],["ခရမ်း","#9333ea"],["လိမ္မော်","#ea580c"]];
+ var cur=0,ink=0,score=0,time=30,over=false;
+ var show=el('<div class="ntg2-big"></div>');body.appendChild(show);
+ function next(){cur=rnd(6);do{ink=rnd(6);}while(ink===cur);show.textContent=cols[cur][0];show.style.color=cols[ink][1];}
+ var r=row();cols.forEach(function(c,i){var b=btn(c[0],function(){if(over)return;
+   if(i===ink){score++;setMsg("✅ မှန်တယ်!");}else setMsg("❌ မှားတယ်");
+   setScore("မှန်: "+score+" · အချိန်: "+time);next();});b.style.background=c[1];r.appendChild(b);});
+ body.appendChild(r);
+ every(1000,function(){if(over)return;time--;setScore("မှန်: "+score+" · အချိန်: "+time);
+  if(time<=0){over=true;setMsg("⏰ ပြီးပြီ! "+score+" ခု မှန်ခဲ့တယ်");}});
+ next();setScore("မှန်: 0 · အချိန်: 30");
+});
+def("cooking","🍳","Cooking Memory","ဟင်းချက်မှတ်ဂိမ်း","word","အော်ဒါကို မှတ်ထားပြီး အစဉ်လိုက် ပြန်နှိပ်ချက်ပါ။ အဆင့်တက်လေ ရှည်လေပါ။",function(){
+ var foods=["🍚","🍜","🍗","🥗","🍰","☕"],order=[],idx=0,level=0,showing=false;
+ var show=el('<div class="ntg2-big">👨‍🍳</div>');body.appendChild(show);
+ function next(){level++;order=[];for(var i=0;i<level+2;i++)order.push(rnd(6));idx=0;showing=true;
+  setScore("အဆင့်: "+level);setMsg("အော်ဒါ မှတ်ပါ…");show.textContent="👀";
+  order.forEach(function(f,k){later(600+k*650,function(){show.textContent=foods[f];
+   if(k===order.length-1)later(650,function(){show.textContent="🍳 ချက်ပါ!";showing=false;});});});}
+ var r=row();foods.forEach(function(f,i){var b=btn(f,function(){if(showing||!order.length)return;
+   if(i===order[idx]){idx++;show.textContent=f;if(idx===order.length){setMsg("✅ အော်ဒါမှန်ပြီ!");later(800,next);}}
+   else{setMsg("❌ မှားပြီ! အဆင့် "+level+" ထိ ရောက်ခဲ့တယ်");order=[];level=0;setScore("အဆင့်: 0");}});
+  b.style.fontSize="30px";r.appendChild(b);});
+ body.appendChild(r);
+ body.appendChild(row(btn("▶ အော်ဒါစတင်ရန်",function(){level=0;next();})));
+ setScore("အဆင့်: 0");
+});
+/* ===== Card / chance ===== */
+def("match3","💎","Match 3","သုံးလုံးတန်းဂိမ်း","card","ကပ်လျက် ကျောက်နှစ်လုံး လဲပြီး သုံးလုံးတန်း ဖြစ်အောင် လုပ်ပါ။ တန်းဖြစ်ရင် ပျောက်ပြီး အမှတ်ရပါတယ်။ ရွှေ့ချက် ၂၀ ရပါတယ်။",function(){
+ var N=7,gems=["🔴","🔵","🟢","🟡","🟣"],a=[],sel=-1,score=0,moves=20;
+ for(var i=0;i<N*N;i++)a.push(rnd(5));
+ var b=board(N,48);body.appendChild(b);var cells=[];
+ function matches(){var out={};
+  for(var y=0;y<N;y++)for(var x=0;x<N-2;x++)if(a[y*N+x]===a[y*N+x+1]&&a[y*N+x]===a[y*N+x+2]){out[y*N+x]=out[y*N+x+1]=out[y*N+x+2]=1;}
+  for(var y2=0;y2<N-2;y2++)for(var x2=0;x2<N;x2++)if(a[y2*N+x2]===a[(y2+1)*N+x2]&&a[y2*N+x2]===a[(y2+2)*N+x2]){out[y2*N+x2]=out[(y2+1)*N+x2]=out[(y2+2)*N+x2]=1;}
+  return Object.keys(out);}
+ function resolve(){var m=matches();if(!m.length)return;score+=m.length*10;
+  m.forEach(function(i){a[i]=-1;});
+  for(var x=0;x<N;x++){var col=[];for(var y=N-1;y>=0;y--)if(a[y*N+x]>=0)col.push(a[y*N+x]);
+   while(col.length<N)col.push(rnd(5));
+   for(var y2=N-1,k=0;y2>=0;y2--,k++)a[y2*N+x]=col[k];}
+  draw();later(250,resolve);}
+ function draw(){cells.forEach(function(c,i){c.textContent=gems[a[i]];c.style.background=i===sel?"#155e75":"#16265a";});
+  setScore("အမှတ်: "+score+" · ရွှေ့ချက်: "+moves);}
+ for(var i2=0;i2<N*N;i2++)(function(i){var c=cellBtn(48);cells.push(c);b.appendChild(c);
+  c.addEventListener("click",function(){if(moves<=0)return;
+   if(sel<0){sel=i;draw();return;}
+   var adj=Math.abs(i%N-sel%N)+Math.abs(((i/N)|0)-((sel/N)|0))===1;
+   if(!adj){sel=i;draw();return;}
+   var prev=sel,t=a[i];a[i]=a[prev];a[prev]=t;sel=-1;
+   if(matches().length){moves--;draw();resolve();if(moves<=0)later(600,function(){setMsg("🏁 ပြီးပြီ! အမှတ် "+score);});}
+   else{var t2=a[i];a[i]=a[prev];a[prev]=t2;draw();setMsg("တန်းမဖြစ်ဘူး — ပြန်လဲလိုက်ပြီ");}
+  });})(i2);
+ draw();
+});
+def("dice","🎲","Dice Roll","အန်စာဂိမ်း","card","အန်စာ ၅ လုံး လှိမ့်ပါ။ ကြိုက်တဲ့ အန်စာကို သိမ်းထားပြီး ၃ ကြိမ်အတွင်း တူညီတာများများ ရအောင် လုပ်ပါ။",function(){
+ var dice=[1,1,1,1,1],keep=[0,0,0,0,0],rolls=0;
+ var show=row();body.appendChild(show);var cells=[];
+ for(var i=0;i<5;i++)(function(i){var c=cellBtn(72);cells.push(c);show.appendChild(c);
+  c.addEventListener("click",function(){if(rolls>0&&rolls<3){keep[i]^=1;draw();}});})(i);
+ function draw(){cells.forEach(function(c,i){c.textContent=["","⚀","⚁","⚂","⚃","⚄","⚅"][dice[i]];
+   c.style.background=keep[i]?"#14532d":"#f8fafc";c.style.color="#111";});
+  setScore("လှိမ့်: "+rolls+" / 3");}
+ body.appendChild(row(btn("🎲 လှိမ့်ရန်",function(){if(rolls>=3)return;rolls++;
+  dice=dice.map(function(d,i){return keep[i]?d:1+rnd(6);});draw();
+  if(rolls===3){var counts={};dice.forEach(function(d){counts[d]=(counts[d]||0)+1;});
+   var best=Math.max.apply(null,Object.values(counts)),sum=dice.reduce(function(a,b){return a+b;},0);
+   setMsg(best===5?"🎉 ငါးလုံးလုံး တူပြီ!":best===4?"🎉 လေးလုံးတူ!":best===3?"✅ သုံးလုံးတူ":"စုစုပေါင်း "+sum);}})));
+ draw();
+});
+def("blackjack","🃏","Blackjack","၂၁ ဂိမ်း","card","ကတ်ထပ်ဆွဲပြီး ၂၁ နဲ့ နီးအောင် လုပ်ပါ။ ၂၁ ကျော်ရင် ရှုံးပါတယ်။ AI ထက် များရင် နိုင်ပါတယ်။",function(){
+ var deck=[],player=[],dealer=[],over=false;
+ function newDeck(){deck=[];for(var s=0;s<4;s++)for(var v=1;v<=13;v++)deck.push(v);shuffle(deck);}
+ function val(hand){var t=0,aces=0;hand.forEach(function(v){t+=Math.min(v,10);if(v===1)aces++;});
+  while(t<=11&&aces>0){t+=10;aces--;}return t;}
+ function face(v){return v===1?"A":v===11?"J":v===12?"Q":v===13?"K":String(v);}
+ var show=el('<div style="text-align:center;font-size:26px;line-height:2"></div>');body.appendChild(show);
+ function draw(hide){show.innerHTML="🤖 AI: "+dealer.map(function(v,i){return hide&&i===1?"🂠":"🃏"+face(v);}).join(" ")+(hide?"":" ("+val(dealer)+")")+
+   "<br>❤️ကိုကို့❤️: "+player.map(function(v){return "🃏"+face(v);}).join(" ")+" ("+val(player)+")";}
+ function finish(){over=true;while(val(dealer)<17)dealer.push(deck.pop());draw(false);
+  var p=val(player),d=val(dealer);
+  setMsg(p>21?"💥 ၂၁ ကျော်ပြီ — ရှုံးတယ်":d>21||p>d?"🎉 နိုင်ပြီ!":p<d?"😅 AI နိုင်တယ်":"🤝 သရေကျတယ်");}
+ newDeck();player=[deck.pop(),deck.pop()];dealer=[deck.pop(),deck.pop()];draw(true);
+ if(val(player)===21)finish();
+ body.appendChild(row(btn("🃏 ကတ်ဆွဲရန်",function(){if(over)return;player.push(deck.pop());draw(true);
+   if(val(player)>=21)finish();}),
+  btn("✋ ရပ်ရန်",function(){if(!over)finish();},true)));
+ setScore("၂၁ နဲ့ နီးအောင် လုပ်ပါ");
+});
+def("slots","🎰","Slot Machine","စလော့ဂိမ်း","card","အမှတ် ၁၀၀ နဲ့ စပါတယ်။ လှိမ့်တိုင်း ၁၀ ကုန်ပြီး သုံးလုံးတူရင် ဆုကြီးရပါတယ်။",function(){
+ var icons=["🍒","🍋","🔔","⭐","💎","7️⃣"],coins=100,spinning=false;
+ var show=el('<div class="ntg2-big">🍒 🍋 🔔</div>');body.appendChild(show);
+ body.appendChild(row(btn("🎰 လှိမ့်ရန် (၁၀)",function(){if(spinning)return;
+  if(coins<10){setMsg("😅 အမှတ်ကုန်ပြီ။ ပြန်စရန် နှိပ်ပါ");return;}
+  coins-=10;spinning=true;setScore("အမှတ်: "+coins);setMsg("");
+  var n=0,id=every(90,function(){show.textContent=icons[rnd(6)]+" "+icons[rnd(6)]+" "+icons[rnd(6)];n++;
+   if(n>=12){clearInterval(id);spinning=false;var a=[rnd(6),rnd(6),rnd(6)];
+    show.textContent=a.map(function(i){return icons[i];}).join(" ");
+    var prize=a[0]===a[1]&&a[1]===a[2]?(a[0]===5?500:a[0]===4?200:100):(a[0]===a[1]||a[1]===a[2]||a[0]===a[2]?20:0);
+    coins+=prize;setScore("အမှတ်: "+coins);
+    setMsg(prize?"🎉 +"+prize+" မှတ် ရပြီ!":"😅 မတူဘူး");}});}) ));
+ setScore("အမှတ်: 100");
+});
+def("solitaire","🂡","Card Pairs","ကတ်စုံတွဲဂိမ်း","card","ကတ်နှစ်ချပ် ရွေးပါ — ပေါင်းလဒ် ၁၃ ဖြစ်ရင် ပျောက်သွားမယ်။ ကတ်အကုန် ရှင်းနိုင်ရင် နိုင်ပါတယ်။",function(){
+ var vals=[];for(var v=1;v<=12;v++){vals.push(v);vals.push(13-v);}shuffle(vals);
+ var alive=vals.map(function(){return 1;}),sel=-1,pairs=0;
+ var b=board(6,62);body.appendChild(b);var cells=[];
+ function face(v){return v===1?"A":v===11?"J":v===12?"Q":String(v);}
+ function draw(){cells.forEach(function(c,i){c.textContent=alive[i]?"🃏"+face(vals[i]):"";
+   c.style.background=!alive[i]?"transparent":i===sel?"#155e75":"#f8fafc";c.style.color="#111";});
+  setScore("စုံတွဲ: "+pairs+" / 12");}
+ for(var i=0;i<24;i++)(function(i){var c=cellBtn(62);cells.push(c);b.appendChild(c);
+  c.addEventListener("click",function(){if(!alive[i])return;
+   if(sel<0){sel=i;draw();return;}
+   if(sel===i){sel=-1;draw();return;}
+   if(vals[sel]+vals[i]===13){alive[sel]=alive[i]=0;pairs++;setMsg("✅ စုံတွဲမိပြီ!");
+    if(pairs===12)setMsg("🎉 ကတ်အကုန် ရှင်းပြီ!");}
+   else setMsg("❌ ပေါင်းလဒ် ၁၃ မဖြစ်ဘူး");
+   sel=-1;draw();});})(i);
+ draw();
+});
+/* ===== Shell: cards, search, categories ===== */
+Object.keys(CATS).forEach(function(k){var b=document.createElement("button");b.type="button";
+ b.className="ntg2-chip"+(k==="all"?" on":"");b.textContent=CATS[k];b.setAttribute("data-cat",k);
+ b.addEventListener("click",function(){cat=k;chipsEl.querySelectorAll(".ntg2-chip").forEach(function(x){x.classList.toggle("on",x===b);});render();});
+ chipsEl.appendChild(b);});
+function render(){var q=(searchEl.value||"").trim().toLowerCase();grid.innerHTML="";var shown=0;
+ Object.keys(G).forEach(function(id){var g=G[id];
+  if(cat!=="all"&&g.cat!==cat)return;
+  if(q&&(g.name+" "+g.my+" "+id).toLowerCase().indexOf(q)<0)return;
+  shown++;var c=document.createElement("button");c.type="button";c.className="ntg2-card";
+  c.setAttribute("data-play2",id);
+  c.innerHTML='<span class="emo"></span><b></b><span></span>';
+  c.querySelector(".emo").textContent=g.emo;c.querySelector("b").textContent=g.name;
+  c.querySelectorAll("span")[1].textContent=g.my;
+  c.addEventListener("click",function(){openGame(id);});
+  grid.appendChild(c);});
+ countEl.textContent="🕹️ တန်းဆော့ရန် Game စုစုပေါင်း ၅၀ ခု (အပေါ်မှာ ၅ ခု + ဒီမှာ ၄၅ ခု)"+(shown<45?" · ပြထားတာ "+shown+" ခု":"");
+ /* also filter the original 5 cards above */
+ document.querySelectorAll(".ntg-card[data-play]").forEach(function(c){
+  var show=!q||c.textContent.toLowerCase().indexOf(q)>-1;
+  c.style.display=show?"":"none";});}
+searchEl.addEventListener("input",render);
+function openGame(id){stop();current=id;var g=G[id];stage.hidden=false;setMsg("");setScore("");
+ title.textContent=g.emo+" "+g.name+" — "+g.my;helpEl.textContent=g.help;body.innerHTML="";
+ g.fn();stage.scrollIntoView({behavior:"smooth",block:"start"});}
+document.getElementById("ntg2Close").addEventListener("click",function(){stop();stage.hidden=true;current=null;});
+document.getElementById("ntg2Restart").addEventListener("click",function(){if(current)openGame(current);});
+render();
+window.__ntGames50={count:Object.keys(G).length+5,ids:Object.keys(G),open:openGame};
+})();
+</script>
 
 <h2>💻 PC မှာ Install တင်ဆော့ရန်</h2>
 <p style="color:#c7dbff;line-height:1.7">အခမဲ့ တရားဝင် PC game ၂၂ ခု။ <b>Download</b> နှိပ်လိုက်တာနဲ့ file တိုက်ရိုက် ကျလာမယ် — official website page ကို မရောက်ပါ။</p>
