@@ -842,7 +842,7 @@ function videoReply(raw, ctx) {
 
 function parseSiteCommand(raw, ctx) {
   ctx = ctx || {};
-  var apps = ctx.apps || [], cats = ctx.categories || [];
+  var apps = (ctx.apps && ctx.apps.length) ? ctx.apps : catalogApps(), cats = (ctx.categories && ctx.categories.length) ? ctx.categories : catalogCategories();
   var q = expandRoman(norm(raw)).replace(/[?？!]+$/g, '').trim();
   var lang = isMy(q) ? 'my' : 'en';
   if (!q) return null;
@@ -1158,7 +1158,7 @@ function parseSiteCommand(raw, ctx) {
 
 function answer(input, ctx) {
   ctx = ctx || {};
-  var apps = ctx.apps || [], cats = ctx.categories || [];
+  var apps = (ctx.apps && ctx.apps.length) ? ctx.apps : catalogApps(), cats = (ctx.categories && ctx.categories.length) ? ctx.categories : catalogCategories();
   var raw = String(input || '').trim(), q = expandRoman(norm(raw));
   /* train300k: polite greeting/thanks around a real question must not
      hijack it ('မင်္ဂလာပါ VLC ရှာပေး', 'VLC ရှာပေး ကျေးဇူးပါ') */
@@ -1239,13 +1239,19 @@ function answer(input, ctx) {
 
   /* Date/day/time from device clock (Myanmar time) — never "don't know".
      User screenshot 2026-12-25: 'ဒီနေ့ဘာနေ့လဲ' / 'မင်းမသိဘူးလား' must answer. */
-  var dateTimeAsk = !has(q, ['ဆိုင်', 'ဖွင့်ချိန်', 'ပိတ်ချိန်', 'opening', 'closing']) && (
+  var dateTimeAsk = !has(q, ['ဆိုင်', 'ဖွင့်ချိန်', 'ပိတ်ချိန်', 'ဖွင့်လား', 'opening', 'closing', 'open now', 'shop', 'pos']) && (
     has(q, ['ဒီနေ့ ဘာနေ့', 'ဒီနေ့ဘာနေ့', 'ဘာနေ့လဲ', 'ဘာနေ့ လဲ', 'ဒီနေ့ ရက်စွဲ', 'ရက်စွဲ ဘယ်လောက်',
       'ဒီနေ့ ဘယ်နှစ်ရက်', 'ဘယ်နှစ်ရက်နေ့', 'ရက်စွဲ ပြော', 'ဒီနေ့ ဘယ်လ', 'ဘယ်လ ဘယ်နှစ်',
       'အခု အချိန်', 'အခု ဘယ်နှစ်နာရီ', 'ဘယ်နှစ်နာရီ ထိုးပြီ', 'အချိန် ပြောပေး', 'နာရီ ပြောပေး',
       'မင်းမသိဘူးလား', 'မသိဘူးလား', 'di nay bar nay', 'bar nay lal', 'yat swe',
       'what day is', 'what is the date', 'what date is', 'current date', 'today date',
-      'date today', 'what time is', 'current time', 'time now']) ||
+      'date today', 'what time is', 'current time', 'time now', "today's date", 'todays date',
+      "what's the date", "what's the time", 'whats the date', 'whats the time', 'tell me the date',
+      'tell me the time', 'date please', 'time please', 'day today', 'date and time',
+      'di nay bal nay', 'bal nay lal', 'a khu bal a chain', 'a chain bal lout',
+      'bal nar yi htoe', 'nar yi bal lout', 'အခု ဘယ်အချိန်', 'ဒီနေ့ ရက်စွဲ ဘယ်လောက်',
+      'ဘယ်အချိန်လဲ', 'ဘယ်အချိန် လဲ', 'အချိန် ဘယ်လောက်', 'a chain bal lout', 'a khu a chain',
+      'ဘယ်အချိန် lal', 'a khu ဘယ်အချိန်', 'အချိန် bal lout', 'a chain ဘယ်လောက်']) ||
     /^(ဒီနေ့|today)(\s+(please|နော်|ပါ|ကျေးဇူးပါ|ရှင့်|လေး|နော်ရှင့်|ပါရှင့်|ပေးပါနော်|ပေးပါရှင့်|လေးနော်|ပါနော်))?[\s?？]*$/.test(q));
   if (dateTimeAsk) {
     var nowParts = {};
@@ -1345,6 +1351,26 @@ function answer(input, ctx) {
       'If the software you need is not listed, you can request it 🙏\nSend the software name and what you need it for on Telegram @kohtike1367 — if it is free and legitimate, we will find and add it.\nThere is also a request area on the Tools page.'),
       { buttons: [btnTg(), btnRoute('Tools စာမျက်နှာ', '#/tools')], chips: CHIPS });
 
+  /* audit 2026-12-25: common asks that fell to fallback/wrong intent */
+  if (has(q, ['website link', 'website လိပ်စာ', 'site link', 'neotech website', 'website ပေးပါ', 'website ဘာလဲ', 'web link']))
+    return reply('website', pick(lang,
+      'NeoTech Computer Website က https://neotechmm.github.io/ ပါနော် 🌐 Software အခမဲ့ Download၊ Products၊ POS Software၊ Tech News၊ Video နဲ့ Second Computer အကုန် အဲဒီမှာ ရှိပါတယ်။',
+      'The NeoTech Computer website is https://neotechmm.github.io/ 🌐 Free software downloads, products, POS Software, Tech News, videos and Second Computer are all there.'),
+      { buttons: [btnRoute('Website ဖွင့်ရန်', 'https://neotechmm.github.io/')].concat(contactButtons()), chips: CHIPS });
+  if (/^(neotech\s+)?(app|apk)\s+(download|ဒေါင်း)/.test(q) || has(q, ['app download ဘယ်လိုလဲ', 'apk download ဘယ်လိုလဲ', 'app ဘယ်လိုဒေါင်း', 'apk ဘယ်လိုဒေါင်း', 'neotech app download', 'neotech apk']) &&
+      !exactAppMatch(q, apps) && !has(q, ['ai app', 'neotech ai', 'software', 'vpn', 'browser', 'office', 'media', 'chat', 'developer', 'design', 'utilities', 'web apps']))
+    return reply('app', pick(lang,
+      'NeoTech Android App (APK) ကို Website ပင်မစာမျက်နှာက NeoTech App ကတ်ထဲက "Android APK Download" ခလုတ် နှိပ်ပြီး ဒေါင်းနိုင်ပါတယ်နော် 📱 တန်းဒေါင်းချင်ရင် https://neotechmm.github.io/NeoTech.apk ပါ။ App ထဲမှာ Software ရှာ/Download အကုန် ရပါတယ်။',
+      'Download the NeoTech Android app (APK) from the "Android APK Download" button in the NeoTech App card on the home page 📱 Direct link: https://neotechmm.github.io/NeoTech.apk'),
+      { buttons: [btnRoute('APK Download', 'NeoTech.apk')].concat(contactButtons()), chips: CHIPS });
+  if (has(q, ['second computer', 'computer second']) &&
+      (q.replace(/second computer|computer second/g, '').trim().length <= 2 ||
+       has(q, ['ဝယ်ချင်', 'လိုချင်', 'ကြည့်ချင်', 'ဝယ်မယ်'])) &&
+      !has(q, ['ရောင်း', 'sell', 'စစ်', 'ရှာ', 'ဖွင့်', 'စီ', 'checklist']))
+    return reply('second', pick(lang,
+      'Second Computer (တစ်ပတ်ရစ် စက်) တွေကို Website ရဲ့ Second Computer စာမျက်နှာမှာ ကြည့်နိုင်ပါတယ်နော် 💻 NeoTech က စစ်ဆေးပြီး ဈေးသတ်မှတ်ထားတဲ့ စက်တွေပါ။ ဝယ်သူက ရောင်းသူကို တိုက်ရိုက် ဆက်သွယ်ရပြီး ကိုယ်တိုင် စစ်ဆေးပြီးမှ ဝယ်ပါနော် — ငွေကြိုမလွှဲပါနဲ့။',
+      'See second-hand computers on the Second Computer page 💻 NeoTech reviews and prices each listing. Buyers contact sellers directly — inspect before paying, never pay in advance.'),
+      { buttons: [btnRoute('Second Computer ကြည့်ရန်', '#/second')].concat(contactButtons()), chips: CHIPS });
   /* website control commands (navigate/search/filter/theme/...) */
   if (has(q, ['တခြားနည်းလမ်း', 'နောက်တစ်နည်း', 'another way', 'other way']))
     return reply('clarify', pick(lang, 'ရပါတယ်နော် 🙏 ဘယ်အကြောင်းအရာအတွက် တခြားနည်းလမ်း လိုချင်တာလဲ ပြောပေးပါနော် — Software၊ POS၊ ဒါမှမဟုတ် Computer ပြဿနာလား?', 'Sure 🙏 For which topic do you want another way — software, POS, or a computer problem?'), { chips: CHIPS });
@@ -2568,7 +2594,8 @@ function routeAnswer(input, ctx, fetchFn) {
       if (e && e.status === 429)
         return reply('remote-busy', remoteErrorText(429, isMy(norm(input)) ? 'my' : 'en'),
           { buttons: contactButtons(), chips: CHIPS, retryText: String(input || '') });
-      return local;
+      return reply('remote-error', remoteErrorText(e && e.status ? e.status : 0, isMy(norm(input)) ? 'my' : 'en'),
+        { buttons: contactButtons(), chips: CHIPS, retryText: String(input || '') });
     });
   }
 }
@@ -3855,11 +3882,13 @@ function init() {
   var pendingAttach = null;
   var pendingAbort = null;
   function send(text, opts) {
+    if (send._busy) return;
     var viaVoice = !!(opts && opts.voice);
     text = String(text || '').trim();
     if (!text && !pendingAttach) return;
     if (!text) text = pendingAttach && pendingAttach.kind === 'image'
       ? 'ဒီပုံကို ကြည့်ပြီး ရှင်းပြပေးပါ' : 'ဒီဖိုင်ကို ဖတ်ပြီး ရှင်းပြပေးပါ';
+    send._busy = true;
     stopSpeaking();
     var attach = pendingAttach; pendingAttach = null; renderAttachPreview();
     pushMsg({ role: 'user', text: text + (attach ? '\n📎 ' + attach.name : '') });
@@ -3895,7 +3924,7 @@ function init() {
       if (pendingAbort) pendingAbort.abort();
       var nb = nativeBridge(); if (nb && nb.offlineCancelChat) try { nb.offlineCancelChat(); } catch (e) {}
     });
-    function done(r) { pendingAbort = null; clearInterval(workTimer); page.classList.remove('working'); typing.remove(); applyReply(r, viaVoice); collectTraining(text, r); }
+    function done(r) { send._busy = false; pendingAbort = null; clearInterval(workTimer); page.classList.remove('working'); typing.remove(); applyReply(r, viaVoice); collectTraining(text, r); }
     var history = session.messages.map(function (m) { return { role: m.role, content: m.text }; });
     var persMap = { short: 'Reply very briefly and clearly.',
       detail: 'Reply with full detailed explanation and examples.',
@@ -3923,7 +3952,7 @@ function init() {
     }).then(function (r) {
       var wait = Math.max(0, 450 - (Date.now() - started));
       setTimeout(function () { done(r); }, wait);
-    }).catch(function () { done(localAnswer(text)); });
+    }).catch(function () { done({ intent:'remote-error', text: remoteErrorText(0, isMy(norm(text)) ? 'my' : 'en'), buttons: contactButtons(), chips: CHIPS, retryText: text }); });
   }
   function autoGrow() {
     input.style.height = 'auto';
