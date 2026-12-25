@@ -1142,6 +1142,26 @@ function answer(input, ctx) {
       { cards: cardsOf(alt, lang), buttons: [btnRoute('Software အားလုံး ကြည့်ရန်', '#/software')], chips: CHIPS });
   }
 
+  /* Offline AI / Gemma / NeoTech AI itself — MUST win over catalog search:
+     'ai'/'offline' substrings match LINE/LocalSend in searchApps, and the
+     answerV2 copy sits after exactApp/category triggers, so spacing/hyphen/
+     word-order variants ('offline-ai', 'ai offline', 'neotech ai ရှိလား')
+     fell through to software-search cards on live v14. POS offline keeps
+     its own intent. */
+  var offlineAiAsk = !/(^|[^a-z])pos([^a-z]|$)/.test(q) && (
+    /gemma/.test(q) ||
+    /neotech\s?ai/.test(q) ||
+    (/(offline|off[-\s]?line)/.test(q) && (/(^|[^a-z])ai([^a-z]|$)/.test(q) || has(q, ['သုံး', 'ရှိ'])) && !has(q, ['game', 'ဂိမ်း', 'software', 'ဆော့ဖ်ဝဲ'])) ||
+    (/(internet|လိုင်း)\s?မရှိ/.test(q) && (/(^|[^a-z])ai([^a-z]|$)/.test(q) || has(q, ['သုံးလို့ရ']))) ||
+    (/(^|[^a-z])ai([^a-z]|$)/.test(q) && has(q, ['ရှိလား', 'ဘယ်လိုသုံး', 'ဘယ်လို သုံး', 'သုံးလို့ရ', 'ai app', 'ဒေါင်း', 'download']) &&
+      !has(q, ['software', 'ဆော့ဖ်ဝဲ', 'ရှာ']))
+  );
+  if (offlineAiAsk)
+    return reply('offline-ai', pick(lang,
+      'NeoTech AI ကို Website မှာ Guest အနေနဲ့ တန်းသုံးလို့ရပါတယ်နော် 🤖 Google Login ဝင်ရင် စကားပြော History Sync ရပါတယ်။\nဖုန်း Android App မှာတော့ Offline AI (Gemma-4) ပါပြီး App ဖွင့်တာနဲ့ Model ကို အလိုလို ဒေါင်းပေးပါတယ် (Wi-Fi ဆိုရင် တန်း၊ Mobile Data ဆိုရင် တစ်ချက်နှိပ်မှ) — ဒေါင်းနေတုန်းလည်း AI ကို သုံးလို့ရပြီး၊ ပြီးရင် Internet မရှိလည်း ဖြေပေးနိုင်ပါတယ်နော်။',
+      'NeoTech AI works right away on the website as a guest 🤖 Sign in with Google to sync chat history.\nThe Android app includes Offline AI (Gemma-4): the model auto-downloads on first launch (immediately on Wi-Fi, one tap on mobile data), chat stays usable while downloading, and afterwards it answers with no internet.'),
+      { chips: CHIPS });
+
   /* website control commands (navigate/search/filter/theme/...) */
   var lenR = lengthReply(raw, ctx); if (lenR) return lenR;
   var siteCmd = parseSiteCommand(raw, ctx);
