@@ -2187,10 +2187,66 @@ data-my="အမျိုးအစားကို ရွေးပါ၊ ဒါမ
 <input type="search" id="softwareSearchInput" data-en-ph="Search software &amp; games — e.g. VLC, osu!, OpenTTD…" data-my-ph="Software / Game ရှာရန် — ဥပမာ VLC, osu!, OpenTTD…" placeholder="Software / Game ရှာရန် — ဥပမာ VLC, osu!, OpenTTD…" aria-label="Search software and games" />
 </form>
 <p class="search-count" id="softwareSearchCount" role="status"></p>
+
+
+<style>
+/* NeoTech Games desktop-first (2026-12-25): computer is primary */
+@media(min-width:900px){
+ .ntg-stage,.ntg2-stage{padding:28px 32px;border-radius:24px}
+ .ntg-head h3,.ntg2-head h3{font-size:28px}
+ .ntg-score,.ntg2-score{font-size:22px}
+ .ntg-help,.ntg2-help{font-size:16px}
+ .ntg-canvas-wrap canvas,.ntg2-cwrap canvas{width:min(780px,94%);height:auto}
+ .ntg2-board{zoom:1.35}
+ .ntg-2048{max-width:540px}
+ .ntg-mem{max-width:580px}
+ .ntg-grid,.ntg2-grid{grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}
+ .ntg-card .emo,.ntg2-card .emo{font-size:52px}
+ .ntg-card b,.ntg2-card b{font-size:18px}
+ .ntg2-big{font-size:56px}
+ .ntg-pad button,.ntg2-pad button{width:64px;height:64px}
+}
+.ntg-stage:focus,.ntg2-stage:focus{outline:2px solid #22d3ee;outline-offset:2px}
+</style>
+
+<style>
+/* NeoTech Games fullscreen */
+.ntg-stage:fullscreen,.ntg2-stage:fullscreen{overflow:auto;background:linear-gradient(170deg,#0d1a3d,#081026);padding:20px 28px}
+.ntg-stage:fullscreen .ntg-canvas-wrap canvas,.ntg2-stage:fullscreen .ntg2-cwrap canvas{width:min(96vw,1100px);max-height:calc(100vh - 190px);height:auto;object-fit:contain}
+.ntg-stage:fullscreen .ntg-2048{max-width:min(70vh,640px)}
+.ntg-stage:fullscreen .ntg-mem{max-width:min(75vh,680px)}
+.ntg2-stage:fullscreen .ntg2-board{zoom:1.7}
+</style>
+<!-- NeoTech: 3 clear groups inside Software & Games (2026-12-25) -->
+<style>
+.nt-sg-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 6px}
+.nt-sg-card{text-align:left;cursor:pointer;font:inherit;color:#eaf2ff;background:linear-gradient(160deg,#111f45,#0d1938);border:2px solid #24407c;border-radius:18px;padding:18px 16px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.nt-sg-card:hover{transform:translateY(-3px);border-color:#22d3ee}
+.nt-sg-card.on{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.25);background:linear-gradient(160deg,#12315e,#0d2148)}
+.nt-sg-card .emo{font-size:38px;line-height:1.1;display:block}
+.nt-sg-card b{display:block;font-size:19px;margin:8px 0 4px}
+.nt-sg-card span{color:#9db8e8;font-size:14px;display:block}
+.nt-sg-card .cnt{display:inline-block;margin-top:10px;background:rgba(34,211,238,.16);color:#67e8f9;font-weight:800;border-radius:999px;padding:4px 12px;font-size:14px}
+.nt-sg-subcats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.nt-sg-chip{border:1px solid #24407c;background:#111f45;color:#eaf2ff;border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;font-size:14px}
+.nt-sg-chip.on{background:linear-gradient(90deg,#0891b2,#4f46e5);color:#fff;border-color:transparent}
+@media(max-width:640px){.nt-sg-groups{grid-template-columns:1fr}.nt-sg-card{display:flex;align-items:center;gap:14px;padding:14px}.nt-sg-card .emo{font-size:32px}.nt-sg-card b{margin:0 0 2px;font-size:17px}.nt-sg-card .cnt{margin-top:6px}}
+</style>
+<div class="nt-sg-groups" id="ntSgGroups" role="tablist" aria-label="Software and Games groups">
+<button type="button" class="nt-sg-card" data-ntgroup="game" role="tab" aria-selected="false"><span class="emo">🎮</span><span><b>Game</b><span data-en="PC games — download, install &amp; play" data-my="PC Game များ — Download ချပြီး Install တင်ဆော့ရန်">PC Game များ — Download ချပြီး Install တင်ဆော့ရန်</span><span class="cnt" data-ntcount="game">၂၂ ခု</span></span></button>
+<button type="button" class="nt-sg-card" data-ntgroup="playable" role="tab" aria-selected="false"><span class="emo">🕹️</span><span><b data-en="Play in Website" data-my="Website တွင်ဆော့ရန် Game">Website တွင်ဆော့ရန် Game</b><span data-en="Play right here — no download" data-my="Download မလိုဘဲ ဒီမှာတင် တန်းဆော့ရန်">Download မလိုဘဲ ဒီမှာတင် တန်းဆော့ရန်</span><span class="cnt" data-ntcount="playable">၅၀ ခု</span></span></button>
+<button type="button" class="nt-sg-card" data-ntgroup="software" role="tab" aria-selected="false"><span class="emo">💻</span><span><b>Software</b><span data-en="Free software by category" data-my="အမျိုးအစားအလိုက် အခမဲ့ Software များ">အမျိုးအစားအလိုက် အခမဲ့ Software များ</span><span class="cnt" data-ntcount="software">…</span></span></button>
+</div>
 </div>
 <div class="wrap" id="categoryBrowse">
 <div class="cat-grid" id="categoryGrid"></div>
 </div>
+
+<div class="wrap" id="ntSgSubcatWrap" hidden>
+<h2 style="margin:10px 0 0" data-en="💻 Software categories" data-my="💻 Software အမျိုးအစားများ">💻 Software အမျိုးအစားများ</h2>
+<div class="nt-sg-subcats" id="ntSgSubcats" aria-label="Software categories"></div>
+</div>
+
 
 <section id="playableGames" style="padding-top:8px">
 <div class="wrap">
@@ -2320,7 +2376,7 @@ function canvas(w,h){var wrap=document.createElement("div");wrap.className="ntg2
 function loop(fn){var raf,last=performance.now(),dead=false;function f(t){if(dead)return;var dt=Math.min(50,t-last);last=t;fn(dt,t);raf=requestAnimationFrame(f);}raf=requestAnimationFrame(f);onClean(function(){dead=true;cancelAnimationFrame(raf);});}
 function every(ms,fn){var id=setInterval(fn,ms);onClean(function(){clearInterval(id);});return id;}
 function later(ms,fn){var id=setTimeout(fn,ms);onClean(function(){clearTimeout(id);});return id;}
-function keys(fn){function h(e){if(stage.hidden)return;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(e.key)>-1)e.preventDefault();fn(e.key,e);}document.addEventListener("keydown",h);onClean(function(){document.removeEventListener("keydown",h);});}
+function keys(fn){function h(e){if(stage.hidden)return;var k={w:"ArrowUp",a:"ArrowLeft",s:"ArrowDown",d:"ArrowRight",W:"ArrowUp",A:"ArrowLeft",S:"ArrowDown",D:"ArrowRight"}[e.key]||e.key;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(k)>-1)e.preventDefault();fn(k,e);}document.addEventListener("keydown",h);onClean(function(){document.removeEventListener("keydown",h);});}
 function pad(fn){var p=document.createElement("div");p.className="ntg2-pad";[["⬅","left"],["⬆","up"],["⬇","down"],["➡","right"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[0];b.setAttribute("aria-label",x[1]);b.addEventListener("click",function(){fn(x[1]);});p.appendChild(b);});body.appendChild(p);return p;}
 function pointer(cv,fn){function pos(e){var r=cv.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*cv.width/r.width,y:(t.clientY-r.top)*cv.height/r.height};}
  function down(e){fn("down",pos(e),e);}function move(e){fn("move",pos(e),e);}function up(e){fn("up",pos(e),e);}
@@ -15618,7 +15674,7 @@ function pad(handlers){
 function keyHandler(fn){
  function h(e){
   if(stage.hidden)return;
-  var k=e.key;
+  var k={w:"ArrowUp",a:"ArrowLeft",s:"ArrowDown",d:"ArrowRight",W:"ArrowUp",A:"ArrowLeft",S:"ArrowDown",D:"ArrowRight"}[e.key]||e.key;
   if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(k)>-1)e.preventDefault();
   fn(k);
  }
@@ -15861,5 +15917,153 @@ function blocks(){
 }
 })();
 </script>
+
+<script>
+/* NeoTech Software & Games: 3 groups + Software sub-categories (2026-12-25) */
+(function(){
+var groupsEl=document.getElementById("ntSgGroups"); if(!groupsEl) return;
+var playable=document.getElementById("playableGames");
+var catBrowse=document.getElementById("categoryBrowse");
+var grouped=document.getElementById("groupedSoftware");
+var noRes=document.getElementById("softwareNoResults");
+var subWrap=document.getElementById("ntSgSubcatWrap");
+var subEl=document.getElementById("ntSgSubcats");
+var searchInput=document.getElementById("softwareSearchInput");
+var group="software", subcat="all";
+try{ var saved=localStorage.getItem("nt-sg-group"); if(saved) group=saved;
+     var ss=localStorage.getItem("nt-sg-subcat"); if(ss) subcat=ss; }catch(e){}
+if(location.hash==="#/games"||location.hash==="#/game") group="playable";
+
+function sections(){ return Array.prototype.slice.call(grouped.querySelectorAll(".cat-section")); }
+function secGroup(sec){ return sec.getAttribute("data-cat-section")==="games" ? "game" : "software"; }
+function visibleCards(sec){ var n=0; sec.querySelectorAll(".app-card").forEach(function(c){ if(!c.hidden) n++; }); return n; }
+function totalCards(sec){ return sec.querySelectorAll(".app-card").length; }
+
+function buildCountsAndChips(){
+  var gameN=0, softN=0;
+  sections().forEach(function(sec){ if(secGroup(sec)==="game") gameN+=totalCards(sec); else softN+=totalCards(sec); });
+  var set=function(k,v){ var el=groupsEl.querySelector('[data-ntcount="'+k+'"]'); if(el) el.textContent=v+" ခု"; };
+  set("game",gameN); set("playable",50); set("software",softN);
+  /* hide PC Games card from software category grid */
+  document.querySelectorAll("#categoryGrid .cat-card").forEach(function(c){
+    if((c.getAttribute("href")||"")==="#/software/games") c.style.display="none"; });
+  /* sub-category chips from rendered sections (software only) */
+  subEl.innerHTML="";
+  var mk=function(id,label,count){
+    var b=document.createElement("button"); b.type="button";
+    b.className="nt-sg-chip"+(subcat===id?" on":""); b.setAttribute("data-ntsubcat",id);
+    b.textContent=label+" ("+count+")";
+    b.addEventListener("click",function(){ subcat=id;
+      try{localStorage.setItem("nt-sg-subcat",id);}catch(e){}
+      subEl.querySelectorAll(".nt-sg-chip").forEach(function(x){x.classList.toggle("on",x===b);});
+      apply(); });
+    subEl.appendChild(b); };
+  mk("all","အားလုံး",softN);
+  sections().forEach(function(sec){
+    if(secGroup(sec)!=="software") return;
+    var h=sec.querySelector("h2"); var label=h?h.textContent.trim():sec.getAttribute("data-cat-section");
+    mk(sec.getAttribute("data-cat-section"),label,totalCards(sec)); });
+}
+
+function apply(){
+  var q=searchInput?searchInput.value.trim():"";
+  /* search auto-switch between download groups when current has no match */
+  if(q&&(group==="game"||group==="software")){
+    var cur=0,other=0,otherName=group==="game"?"software":"game";
+    sections().forEach(function(sec){ var n=visibleCards(sec);
+      if(secGroup(sec)===group)cur+=n; else if(secGroup(sec)===otherName)other+=n; });
+    if(cur===0&&other>0) group=otherName;
+  }
+  groupsEl.querySelectorAll(".nt-sg-card").forEach(function(c){
+    var on=c.getAttribute("data-ntgroup")===group;
+    c.classList.toggle("on",on); c.setAttribute("aria-selected",on?"true":"false"); });
+  try{localStorage.setItem("nt-sg-group",group);}catch(e){}
+  playable.hidden = group!=="playable";
+  grouped.hidden = group==="playable";
+  subWrap.hidden = group!=="software";
+  catBrowse.hidden = group!=="software" || !!q;
+  var shown=0;
+  sections().forEach(function(sec){
+    var inGroup = secGroup(sec)===group;
+    var inSub = !!q || group!=="software" || subcat==="all" || sec.getAttribute("data-cat-section")===subcat;
+    var has = visibleCards(sec)>0;
+    sec.hidden = !(inGroup&&inSub&&has);
+    if(!sec.hidden) shown+=visibleCards(sec); });
+  if(noRes) noRes.hidden = group==="playable" || shown>0;
+}
+groupsEl.querySelectorAll(".nt-sg-card").forEach(function(c){
+  c.addEventListener("click",function(){ group=c.getAttribute("data-ntgroup"); apply();
+    groupsEl.scrollIntoView({behavior:"smooth",block:"start"}); }); });
+if(searchInput) searchInput.addEventListener("input",function(){
+  if(group==="playable"){ var ps=document.getElementById("ntg2Search");
+    if(ps){ ps.value=searchInput.value; ps.dispatchEvent(new Event("input",{bubbles:true})); } }
+  setTimeout(apply,0); });
+window.addEventListener("hashchange",function(){
+  if(location.hash==="#/games"||location.hash==="#/game"){ group="playable"; }
+  setTimeout(function(){ buildCountsAndChips(); apply(); },80); });
+/* grouped sections render dynamically; rebuild when they change */
+var tries=0;
+(function init(){ if(sections().length){ buildCountsAndChips(); apply(); }
+  else if(tries++<40) setTimeout(init,150); })();
+new MutationObserver(function(){ buildCountsAndChips(); apply(); })
+  .observe(grouped,{childList:true});
+window.__ntSgGroups={get group(){return group;},set:function(g){group=g;apply();},
+  get subcat(){return subcat;}};
+})();
+</script>
+
+
+<script>
+/* NeoTech Games desktop: focus + control hint + no page scroll while playing */
+(function(){
+var HINT="⌨️ Computer: မြှားခလုတ် / WASD / Space · 🖱️ Mouse နဲ့လည်း ဆော့နိုင်ပါတယ်";
+function wire(stageId,helpId){
+ var stage=document.getElementById(stageId),help=document.getElementById(helpId);
+ if(!stage) return; stage.setAttribute("tabindex","-1");
+ new MutationObserver(function(){
+   if(stage.hidden) return;
+   setTimeout(function(){
+     if(help&&help.textContent.indexOf("WASD")<0)
+       help.textContent=(help.textContent?help.textContent+" ":"")+HINT;
+     try{stage.focus({preventScroll:true});}catch(e){}
+   },30);
+ }).observe(stage,{attributes:true,attributeFilter:["hidden"]});
+}
+wire("ntgStage","ntgHelp"); wire("ntg2Stage","ntg2Help");
+document.addEventListener("keydown",function(e){
+ var t=e.target,tag=t&&t.tagName;
+ if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT") return;
+ var open=["ntgStage","ntg2Stage"].some(function(id){
+   var s=document.getElementById(id); return s&&!s.hidden; });
+ if(open&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(e.key)>-1)
+   e.preventDefault();
+},true);
+})();
+</script>
+
+
+<script>
+/* NeoTech Games fullscreen toggle (Esc exits) */
+(function(){
+function addBtn(stageId,btnClass){
+ var stage=document.getElementById(stageId); if(!stage) return;
+ var head=stage.querySelector(".ntg-head,.ntg2-head"); if(!head) return;
+ var b=document.createElement("button"); b.type="button"; b.className=btnClass+" ghost";
+ b.textContent="⛶ အပြည့်ချဲ့ရန်"; b.setAttribute("data-nt-fullscreen","");
+ b.addEventListener("click",function(){
+   try{
+     if(document.fullscreenElement) document.exitFullscreen();
+     else if(stage.requestFullscreen) stage.requestFullscreen();
+   }catch(e){}
+ });
+ var span=head.querySelector("span:last-child")||head;
+ span.insertBefore(b,span.firstChild);
+ document.addEventListener("fullscreenchange",function(){
+   b.textContent=document.fullscreenElement?"⛶ ပြန်ချုံ့ရန် (Esc)":"⛶ အပြည့်ချဲ့ရန်"; });
+}
+addBtn("ntgStage","ntg-btn"); addBtn("ntg2Stage","ntg2-btn");
+})();
+</script>
+
 </body>
 </html>

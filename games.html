@@ -32,6 +32,35 @@ details ol{line-height:1.8;color:#c7dbff}
 footer{color:#9db8e8;text-align:center;margin-top:40px;line-height:1.8}
 footer a{color:#22d3ee}
 </style>
+
+<style>
+/* NeoTech Games desktop-first (2026-12-25): computer is primary */
+@media(min-width:900px){
+ .ntg-stage,.ntg2-stage{padding:28px 32px;border-radius:24px}
+ .ntg-head h3,.ntg2-head h3{font-size:28px}
+ .ntg-score,.ntg2-score{font-size:22px}
+ .ntg-help,.ntg2-help{font-size:16px}
+ .ntg-canvas-wrap canvas,.ntg2-cwrap canvas{width:min(780px,94%);height:auto}
+ .ntg2-board{zoom:1.35}
+ .ntg-2048{max-width:540px}
+ .ntg-mem{max-width:580px}
+ .ntg-grid,.ntg2-grid{grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}
+ .ntg-card .emo,.ntg2-card .emo{font-size:52px}
+ .ntg-card b,.ntg2-card b{font-size:18px}
+ .ntg2-big{font-size:56px}
+ .ntg-pad button,.ntg2-pad button{width:64px;height:64px}
+}
+.ntg-stage:focus,.ntg2-stage:focus{outline:2px solid #22d3ee;outline-offset:2px}
+</style>
+
+<style>
+/* NeoTech Games fullscreen */
+.ntg-stage:fullscreen,.ntg2-stage:fullscreen{overflow:auto;background:linear-gradient(170deg,#0d1a3d,#081026);padding:20px 28px}
+.ntg-stage:fullscreen .ntg-canvas-wrap canvas,.ntg2-stage:fullscreen .ntg2-cwrap canvas{width:min(96vw,1100px);max-height:calc(100vh - 190px);height:auto;object-fit:contain}
+.ntg-stage:fullscreen .ntg-2048{max-width:min(70vh,640px)}
+.ntg-stage:fullscreen .ntg-mem{max-width:min(75vh,680px)}
+.ntg2-stage:fullscreen .ntg2-board{zoom:1.7}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -130,7 +159,7 @@ function pad(handlers){
 function keyHandler(fn){
  function h(e){
   if(stage.hidden)return;
-  var k=e.key;
+  var k={w:"ArrowUp",a:"ArrowLeft",s:"ArrowDown",d:"ArrowRight",W:"ArrowUp",A:"ArrowLeft",S:"ArrowDown",D:"ArrowRight"}[e.key]||e.key;
   if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(k)>-1)e.preventDefault();
   fn(k);
  }
@@ -451,7 +480,7 @@ function canvas(w,h){var wrap=document.createElement("div");wrap.className="ntg2
 function loop(fn){var raf,last=performance.now(),dead=false;function f(t){if(dead)return;var dt=Math.min(50,t-last);last=t;fn(dt,t);raf=requestAnimationFrame(f);}raf=requestAnimationFrame(f);onClean(function(){dead=true;cancelAnimationFrame(raf);});}
 function every(ms,fn){var id=setInterval(fn,ms);onClean(function(){clearInterval(id);});return id;}
 function later(ms,fn){var id=setTimeout(fn,ms);onClean(function(){clearTimeout(id);});return id;}
-function keys(fn){function h(e){if(stage.hidden)return;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(e.key)>-1)e.preventDefault();fn(e.key,e);}document.addEventListener("keydown",h);onClean(function(){document.removeEventListener("keydown",h);});}
+function keys(fn){function h(e){if(stage.hidden)return;var k={w:"ArrowUp",a:"ArrowLeft",s:"ArrowDown",d:"ArrowRight",W:"ArrowUp",A:"ArrowLeft",S:"ArrowDown",D:"ArrowRight"}[e.key]||e.key;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(k)>-1)e.preventDefault();fn(k,e);}document.addEventListener("keydown",h);onClean(function(){document.removeEventListener("keydown",h);});}
 function pad(fn){var p=document.createElement("div");p.className="ntg2-pad";[["⬅","left"],["⬆","up"],["⬇","down"],["➡","right"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[0];b.setAttribute("aria-label",x[1]);b.addEventListener("click",function(){fn(x[1]);});p.appendChild(b);});body.appendChild(p);return p;}
 function pointer(cv,fn){function pos(e){var r=cv.getBoundingClientRect();var t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*cv.width/r.width,y:(t.clientY-r.top)*cv.height/r.height};}
  function down(e){fn("down",pos(e),e);}function move(e){fn("move",pos(e),e);}function up(e){fn("up",pos(e),e);}
@@ -1443,5 +1472,58 @@ input.addEventListener("input", function(){
 });
 })();
 </script>
+
+<script>
+/* NeoTech Games desktop: focus + control hint + no page scroll while playing */
+(function(){
+var HINT="⌨️ Computer: မြှားခလုတ် / WASD / Space · 🖱️ Mouse နဲ့လည်း ဆော့နိုင်ပါတယ်";
+function wire(stageId,helpId){
+ var stage=document.getElementById(stageId),help=document.getElementById(helpId);
+ if(!stage) return; stage.setAttribute("tabindex","-1");
+ new MutationObserver(function(){
+   if(stage.hidden) return;
+   setTimeout(function(){
+     if(help&&help.textContent.indexOf("WASD")<0)
+       help.textContent=(help.textContent?help.textContent+" ":"")+HINT;
+     try{stage.focus({preventScroll:true});}catch(e){}
+   },30);
+ }).observe(stage,{attributes:true,attributeFilter:["hidden"]});
+}
+wire("ntgStage","ntgHelp"); wire("ntg2Stage","ntg2Help");
+document.addEventListener("keydown",function(e){
+ var t=e.target,tag=t&&t.tagName;
+ if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT") return;
+ var open=["ntgStage","ntg2Stage"].some(function(id){
+   var s=document.getElementById(id); return s&&!s.hidden; });
+ if(open&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(e.key)>-1)
+   e.preventDefault();
+},true);
+})();
+</script>
+
+
+<script>
+/* NeoTech Games fullscreen toggle (Esc exits) */
+(function(){
+function addBtn(stageId,btnClass){
+ var stage=document.getElementById(stageId); if(!stage) return;
+ var head=stage.querySelector(".ntg-head,.ntg2-head"); if(!head) return;
+ var b=document.createElement("button"); b.type="button"; b.className=btnClass+" ghost";
+ b.textContent="⛶ အပြည့်ချဲ့ရန်"; b.setAttribute("data-nt-fullscreen","");
+ b.addEventListener("click",function(){
+   try{
+     if(document.fullscreenElement) document.exitFullscreen();
+     else if(stage.requestFullscreen) stage.requestFullscreen();
+   }catch(e){}
+ });
+ var span=head.querySelector("span:last-child")||head;
+ span.insertBefore(b,span.firstChild);
+ document.addEventListener("fullscreenchange",function(){
+   b.textContent=document.fullscreenElement?"⛶ ပြန်ချုံ့ရန် (Esc)":"⛶ အပြည့်ချဲ့ရန်"; });
+}
+addBtn("ntgStage","ntg-btn"); addBtn("ntg2Stage","ntg2-btn");
+})();
+</script>
+
 </body>
 </html>
