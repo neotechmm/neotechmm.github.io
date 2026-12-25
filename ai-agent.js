@@ -1233,8 +1233,8 @@ function answer(input, ctx) {
   );
   if (offlineAiAsk)
     return reply('offline-ai', pick(lang,
-      'NeoTech AI ကို Website မှာ Guest အနေနဲ့ တန်းသုံးလို့ရပါတယ်နော် 🤖 Google Login ဝင်ရင် စကားပြော History Sync ရပါတယ်။\nဖုန်း Android App မှာတော့ Offline AI (Gemma-4) ပါပြီး App ဖွင့်တာနဲ့ Model ကို အလိုလို ဒေါင်းပေးပါတယ် (Wi-Fi ဆိုရင် တန်း၊ Mobile Data ဆိုရင် တစ်ချက်နှိပ်မှ) — ဒေါင်းနေတုန်းလည်း AI ကို သုံးလို့ရပြီး၊ ပြီးရင် Internet မရှိလည်း ဖြေပေးနိုင်ပါတယ်နော်။',
-      'NeoTech AI works right away on the website as a guest 🤖 Sign in with Google to sync chat history.\nThe Android app includes Offline AI (Gemma-4): the model auto-downloads on first launch (immediately on Wi-Fi, one tap on mobile data), chat stays usable while downloading, and afterwards it answers with no internet.'),
+      'NeoTech AI ကို Website မှာ Guest အနေနဲ့ တန်းသုံးလို့ရပါတယ်နော် 🤖 Google Login ဝင်ရင် စကားပြော History Sync ရပါတယ်။\nဖုန်း Android App မှာတော့ NeoTech AI Offline ပါပြီး ဆက်တင် (⚙️) ထဲက Download နှိပ်မှ ဒေါင်းပါတယ် (အကြီး 3.7 GB / အသေး 2.6 GB) — ဒေါင်းပြီးရင် Internet မရှိလည်း ဖြေပေးနိုင်ပါတယ်နော်။',
+      'NeoTech AI works right away on the website as a guest 🤖 Sign in with Google to sync chat history.\nThe Android app includes NeoTech AI Offline: download it from Settings (⚙️) — Large 3.7 GB / Small 2.6 GB — and afterwards it answers with no internet.'),
       { chips: CHIPS });
 
   /* Date/day/time from device clock (Myanmar time) — never "don't know".
@@ -1866,8 +1866,8 @@ function answerV2(q, lang, ctx, apps, cats, raw) {
   /* NeoTech AI itself / offline Gemma */
   if (has(q, ['offline ai', 'gemma', 'internet မရှိလည်း ai', 'လိုင်းမရှိလည်း ai', 'neotech ai ဘယ်လို သုံး', 'ai ဘယ်လို သုံးရ', 'ai app', 'ai ဒေါင်း', 'offline သုံးလို့ရလား ai']))
     return reply('offline-ai', pick(lang,
-      'NeoTech AI ကို Website မှာ Guest အနေနဲ့ တန်းသုံးလို့ရပါတယ်နော် 🤖 Google Login ဝင်ရင် စကားပြော History Sync ရပါတယ်။\nဖုန်း Android App မှာတော့ Offline AI (Gemma-4) ပါပြီး App ဖွင့်တာနဲ့ Model ကို အလိုလို ဒေါင်းပေးပါတယ် (Wi-Fi ဆိုရင် တန်း၊ Mobile Data ဆိုရင် တစ်ချက်နှိပ်မှ) — ဒေါင်းနေတုန်းလည်း AI ကို သုံးလို့ရပြီး၊ ပြီးရင် Internet မရှိလည်း ဖြေပေးနိုင်ပါတယ်နော်။',
-      'NeoTech AI works right away on the website as a guest 🤖 Sign in with Google to sync chat history.\nThe Android app includes Offline AI (Gemma-4): the model auto-downloads on first launch (immediately on Wi-Fi, one tap on mobile data), chat stays usable while downloading, and afterwards it answers with no internet.'),
+      'NeoTech AI ကို Website မှာ Guest အနေနဲ့ တန်းသုံးလို့ရပါတယ်နော် 🤖 Google Login ဝင်ရင် စကားပြော History Sync ရပါတယ်။\nဖုန်း Android App မှာတော့ NeoTech AI Offline ပါပြီး ဆက်တင် (⚙️) ထဲက Download နှိပ်မှ ဒေါင်းပါတယ် (အကြီး 3.7 GB / အသေး 2.6 GB) — ဒေါင်းပြီးရင် Internet မရှိလည်း ဖြေပေးနိုင်ပါတယ်နော်။',
+      'NeoTech AI works right away on the website as a guest 🤖 Sign in with Google to sync chat history.\nThe Android app includes NeoTech AI Offline: download it from Settings (⚙️) — Large 3.7 GB / Small 2.6 GB — and afterwards it answers with no internet.'),
       { chips: ['POS ဈေးနှုန်း','Software ရှာရန်','ဆိုင်လိပ်စာ/ဖုန်း'] });
   /* small talk */
   if (has(q, ['နေကောင်းလား','how are you','နေကောင်းရဲ့လား']))
@@ -2404,9 +2404,9 @@ function generateImage(input, ctx, fetchFn) {
    Online Gemini stays default/better; offline model answers general
    questions when the user turns Offline mode on or has no internet. */
 var OFFLINE_MODELS = [
-  { id: 'e2b', name: 'Gemma-4 E2B', sizeGB: 2.6, minRamGB: 6, tag: 'Best overall — အကြံပြုထားပါတယ်',
+  { id: 'e2b', name: 'NeoTech AI Offline အသေး', sizeGB: 2.6, minRamGB: 6, tag: 'Best overall — အကြံပြုထားပါတယ်',
     url: 'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm' },
-  { id: 'e4b', name: 'Gemma-4 E4B', sizeGB: 3.7, minRamGB: 8, tag: 'အဖြေအရည်အသွေး ပိုကောင်းတယ် — RAM ပိုလိုတယ်',
+  { id: 'e4b', name: 'NeoTech AI Offline အကြီး', sizeGB: 3.7, minRamGB: 8, tag: 'အဖြေအရည်အသွေး ပိုကောင်းတယ် — RAM ပိုလိုတယ်',
     url: 'https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm' }
 ];
 var OFFLINE_MODEL = OFFLINE_MODELS[1]; // E4B primary (user choice 2026-12-24)
@@ -3309,14 +3309,14 @@ function init() {
   var fab = document.createElement('button');
   fab.className = 'ntai-fab'; fab.type = 'button';
   fab.setAttribute('aria-label', 'NeoTech AI Agent ဖွင့်ရန်');
-  fab.innerHTML = '<img class="ntai-logo-img" src="'+NEOTECH_AI_LOGO+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'"><span>NeoTech AI</span>';
+  fab.innerHTML = '<img class="ntai-logo-img" data-logo5="1" style="width:40px!important;height:40px!important;display:inline-block!important;object-fit:contain!important;border-radius:10px" src="'+NEOTECH_AI_LOGO+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'"><span>NeoTech AI</span>';
 
   var page = document.createElement('section');
   page.className = 'ntai-page'; page.setAttribute('aria-label', 'NeoTech AI Agent chat page');
   page.innerHTML =
     '<div class="ntai-backdrop" data-act="drawer-close"></div>' +
     '<aside class="ntai-side" aria-label="NeoTech AI menu">' +
-      '<div class="ntai-side-brand"><img class="ntai-logo-img sm" src="'+NEOTECH_AI_LOGO+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'"><b>NeoTech AI</b>' +
+      '<div class="ntai-side-brand"><img class="ntai-logo-img sm" data-logo5="1" style="width:32px!important;height:32px!important;display:inline-block!important;object-fit:contain!important;border-radius:8px;vertical-align:-8px;margin-right:7px" src="'+NEOTECH_AI_LOGO+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'"><b>NeoTech AI</b>' +
       '<button type="button" class="ntai-iconbtn" data-act="search" aria-label="Search chats">🔍</button>' +
       '<button type="button" class="ntai-iconbtn" data-act="drawer-close" aria-label="Close menu">✕</button></div>' +
       '<input class="ntai-search" type="search" placeholder="Chat ရှာရန်…" aria-label="Search chats" hidden>' +
@@ -3332,14 +3332,14 @@ function init() {
         '<button type="button" class="ntai-tts" data-act="tts" aria-label="Voice reply on/off">🔈 အသံနဲ့မေးရင် အသံနဲ့ဖြေမယ်</button>' +
         '<div class="ntai-offlineai">' +
         '<label class="ntai-train"><input type="checkbox" data-act="offline-toggle">' +
-        '<span>📴 Offline AI (Internet မရှိလည်း ဖြေမယ်)</span></label>' +
-        '<div class="ntai-privacy" data-act="offline-status">Offline AI က Android App မှာပဲ ရပါတယ်။ Model (Gemma-4 E4B, 3.7 GB — အကောင်းဆုံး) ကို တစ်ခါ Download လုပ်ထားရင် Internet မရှိလည်း ဖုန်းထဲမှာပဲ ဖြေပေးပါမယ်။ RAM 8 GB အထက် + နေရာလွတ် 4 GB အထက် လိုပါတယ်။</div>' +
+        '<span>📴 NeoTech AI Offline (Internet မရှိလည်း ဖြေမယ်)</span></label>' +
+        '<div class="ntai-privacy" data-act="offline-status">Offline AI က Android App မှာပဲ ရပါတယ်။ NeoTech AI Offline အကြီး (3.7 GB — အကောင်းဆုံး) ကို ဆက်တင် (⚙️) ထဲက တစ်ခါ Download လုပ်ထားရင် Internet မရှိလည်း ဖုန်းထဲမှာပဲ ဖြေပေးပါမယ်။ RAM 8 GB အထက် + နေရာလွတ် 4 GB အထက် လိုပါတယ်။</div>' +
         '<div class="ntai-offlinebar" hidden><i></i></div>' +
-        '<button type="button" data-act="offline-model-e2b" hidden>⭐ Gemma-4 E2B (2.6 GB) — Best overall</button>' +
-        '<button type="button" data-act="offline-model-e4b" hidden>🏆 Gemma-4 E4B (3.7 GB) — အကောင်းဆုံး၊ RAM 8GB+</button>' +
-        '<button type="button" data-act="offline-download" hidden>⬇️ Offline Model Download</button>' +
+        '<button type="button" data-act="offline-model-e2b" hidden>⭐ NeoTech AI Offline အသေး (2.6 GB) — နေရာနည်းနည်းပဲလို</button>' +
+        '<button type="button" data-act="offline-model-e4b" hidden>🏆 NeoTech AI Offline အကြီး (3.7 GB) — အကောင်းဆုံး၊ RAM 8GB+</button>' +
+        '<button type="button" data-act="offline-download" hidden>⬇️ NeoTech AI Offline Download</button>' +
         '<button type="button" data-act="offline-cancel" hidden>✕ Download ရပ်ရန်</button>' +
-        '<button type="button" data-act="offline-delete" hidden>🗑 Offline Model ဖျက်ရန်</button>' +
+        '<button type="button" data-act="offline-delete" hidden>🗑 NeoTech AI Offline ဖျက်ရန်</button>' +
         '</div>' +
         '<button type="button" data-act="export-chat">📤 Chat ထုတ်ယူရန် / Share</button>' +
         '<button type="button" data-act="font-down">A− စာသေးရန်</button>' +
@@ -3355,7 +3355,7 @@ function init() {
     '<div class="ntai-main">' +
       '<div class="ntai-topbar">' +
         '<button type="button" class="ntai-iconbtn" data-act="drawer" aria-label="Menu">☰</button>' +
-        '<div class="ntai-headcenter"><img class="ntai-doll top" src="'+NEOTECH_DOLL+'" alt="NeoTech"><span class="nm" aria-label="NeoTech"><span class="nl" style="--i:0">N</span><span class="nl" style="--i:1">e</span><span class="nl" style="--i:2">o</span><span class="nl" style="--i:3">T</span><span class="nl" style="--i:4">e</span><span class="nl" style="--i:5">c</span><span class="nl" style="--i:6">h</span></span></div>' +
+        '<div class="ntai-headcenter"><img class="ntai-doll top" data-doll="top" style="width:56px!important;height:56px!important;display:block!important;border-radius:50%;object-fit:cover" src="'+NEOTECH_DOLL+'" alt="NeoTech"><span class="nm" aria-label="NeoTech"><span class="nl" style="--i:0">N</span><span class="nl" style="--i:1">e</span><span class="nl" style="--i:2">o</span><span class="nl" style="--i:3">T</span><span class="nl" style="--i:4">e</span><span class="nl" style="--i:5">c</span><span class="nl" style="--i:6">h</span></span></div>' +
         '<button type="button" class="ntai-iconbtn" data-act="new" aria-label="New chat">✎</button>' +
       '</div>' +
       '<div class="ntai-offline" role="status">📶 Internet မရှိသေးပါ — NeoTech အချက်အလက်တွေ Offline မေးလို့ရပါတယ်</div>' +
@@ -3399,7 +3399,7 @@ function init() {
     if (!nav || nav.querySelector('.ntai-navlink')) return;
     var a = document.createElement('a');
     a.href = '#/ai'; a.className = 'ntai-navlink'; a.setAttribute('data-route', 'ai');
-    a.innerHTML = '<img class="ntai-logo-img sm" src="'+NEOTECH_AI_LOGO+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">NeoTech AI';
+    a.innerHTML = '<img class="ntai-logo-img sm" data-logo5="1" style="width:32px!important;height:32px!important;display:inline-block!important;object-fit:contain!important;border-radius:8px;vertical-align:-8px;margin-right:7px" src="'+NEOTECH_AI_LOGO+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">NeoTech AI';
     var anchor = nav.querySelector('.auth-menu-row');
     if (anchor) nav.insertBefore(a, anchor); else nav.appendChild(a);
     syncNav();
@@ -3529,7 +3529,7 @@ function init() {
   function renderWelcome() {
     var w = document.createElement('div');
     w.className = 'ntai-welcome';
-    w.innerHTML = '<img class="ntai-doll lg" src="'+NEOTECH_DOLL+'" alt="NeoTech"><span class="nm" aria-label="NeoTech"><span class="nl" style="--i:0">N</span><span class="nl" style="--i:1">e</span><span class="nl" style="--i:2">o</span><span class="nl" style="--i:3">T</span><span class="nl" style="--i:4">e</span><span class="nl" style="--i:5">c</span><span class="nl" style="--i:6">h</span></span><h1>မင်္ဂလာပါ' + (store.name ? ' ' + esc(store.name) : '') +
+    w.innerHTML = '<img class="ntai-doll lg" data-doll="welcome" style="width:128px!important;height:128px!important;display:block!important;margin:0 auto!important;border-radius:50%;object-fit:cover" src="'+NEOTECH_DOLL+'" alt="NeoTech"><span class="nm" aria-label="NeoTech"><span class="nl" style="--i:0">N</span><span class="nl" style="--i:1">e</span><span class="nl" style="--i:2">o</span><span class="nl" style="--i:3">T</span><span class="nl" style="--i:4">e</span><span class="nl" style="--i:5">c</span><span class="nl" style="--i:6">h</span></span><h1>မင်္ဂလာပါ' + (store.name ? ' ' + esc(store.name) : '') +
       '၊<br>ဘာကူညီပေးရမလဲ?</h1>' +
       '<p>NeoTech AI ပါနော် — ကြိုက်တာ မေးလို့ရပါတယ်။</p>' +
       '<div class="ntai-suggest"></div>';
@@ -3855,7 +3855,7 @@ function init() {
   });
   /* ---- Offline AI (Android app native bridge; website shows note only) ---- */
   var offlineMode = false, offlineModelId = 'e4b', offlinePending = {}, offlineSeq = 0;
-  var offlineAuto = true, offlineDataOk = false, offlineAutoStarted = false;
+  var offlineAuto = false, offlineDataOk = false, offlineAutoStarted = false; // Gemma download ONLY from Settings tap (user 2026-12-25)
   try {
     offlineMode = window.localStorage.getItem('neotech-ai-offline-mode') === '1';
     offlineModelId = window.localStorage.getItem('neotech-ai-offline-model') || 'e4b';
@@ -3923,6 +3923,7 @@ function init() {
   function syncModelBanner(st) {
     var banner = page.querySelector('.ntai-modelbanner');
     if (!banner) return;
+    banner.classList.remove('show'); return; // no forcing banner; Settings only
     if (!st) { banner.classList.remove('show'); return; }
     var model = OFFLINE_MODELS.filter(function (x) { return x.id === offlineModelId; })[0] || OFFLINE_MODEL;
     var plan = autoOfflinePlan(st, offlineModelId, { auto: offlineAuto, dataOk: offlineDataOk });
@@ -3958,16 +3959,7 @@ function init() {
       text.textContent = '⬇️ Offline AI (' + model.name + ') အဆင်သင့်ဖြစ်အောင် ပြင်နေပါတယ်…';
     if (go) go.textContent = plan === 'ask-data' ? '▶ Mobile Data နဲ့ ဆက်ဒေါင်းရန်' : '▶ ဆက်ဒေါင်းရန်';
   }
-  function maybeAutoDownload() {
-    var nb = nativeBridge(); if (!nb) return;
-    var st = offlineStatus(); if (!st) return;
-    var plan = autoOfflinePlan(st, offlineModelId, { auto: offlineAuto, dataOk: offlineDataOk });
-    if (plan === 'autodownload') {
-      offlineAutoStarted = true;
-      try { nb.offlineDownload(offlineModelId); } catch (e) {}
-    }
-    syncOfflineUi();
-  }
+  function maybeAutoDownload() { syncOfflineUi(); } // never auto-download; Settings tap only
   window.__ntaiOfflineProgress = function () { syncOfflineUi(); };
   window.__ntaiOfflineDone = function () { offlineAutoStarted = true; syncOfflineUi(); };
   window.__ntaiOfflineError = function (msg) {
@@ -4013,8 +4005,7 @@ function init() {
       if (b) b.addEventListener('click', function () {
         offlineModelId = id;
         try { window.localStorage.setItem('neotech-ai-offline-model', id); } catch (e) {}
-        offlineAuto = true; saveOfflinePrefs();
-        maybeAutoDownload();
+        syncOfflineUi(); // select only; download via Settings button
       });
     });
     var dlBtn = page.querySelector('[data-act="offline-download"]');
