@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🎮 NeoTech Games — Website ထဲဆော့ရန် နှင့် အခမဲ့ PC Game Download | NeoTech Computer</title>
-<meta name="description" content="NeoTech Games — mini-game ၅၀ ခု website ထဲမှာ တန်းဆော့ရန်၊ အခမဲ့ PC game ၂၂ ခု တိုက်ရိုက် download လုပ်ပြီး install တင်ဆော့ရန်။ NeoTech Computer 09692887691">
+<meta name="description" content="NeoTech Games — mini-game ၅၃ ခု website ထဲမှာ တန်းဆော့ရန်၊ အခမဲ့ PC game ၂၂ ခု တိုက်ရိုက် download လုပ်ပြီး install တင်ဆော့ရန်။ NeoTech Computer 09692887691">
 <link rel="manifest" href="games.webmanifest">
 <meta name="theme-color" content="#08264f">
 <link rel="icon" type="image/png" href="icons/games-icon-192.png">
@@ -487,7 +487,7 @@ function pointer(cv,fn){function pos(e){var r=cv.getBoundingClientRect();var t=e
  cv.addEventListener("mousedown",down);cv.addEventListener("mousemove",move);window.addEventListener("mouseup",up);
  cv.addEventListener("touchstart",down,{passive:true});cv.addEventListener("touchmove",move,{passive:true});cv.addEventListener("touchend",up);
  onClean(function(){cv.removeEventListener("mousedown",down);cv.removeEventListener("mousemove",move);window.removeEventListener("mouseup",up);cv.removeEventListener("touchstart",down);cv.removeEventListener("touchmove",move);cv.removeEventListener("touchend",up);});}
-var CATS={all:"အားလုံး",brain:"🧠 ဉာဏ်စမ်း",fast:"⚡ အမြန်",sport:"🏆 အားကစား",card:"🃏 ကတ်/ကံ",word:"🔤 စာလုံး/ဂဏန်း"};
+var CATS={all:"အားလုံး",brain:"🧠 ဉာဏ်စမ်း",fast:"⚡ အမြန်",sport:"🏆 အားကစား",card:"🃏 ကတ်/ကံ",word:"🔤 စာလုံး/ဂဏန်း",block:"🧱 Block World"};
 var G={};
 function def(id,emo,name,my,cat,help,fn){G[id]={emo:emo,name:name,my:my,cat:cat,help:help,fn:fn};}
 /* ===== Brain / board ===== */
@@ -1233,7 +1233,7 @@ function render(){var q=(searchEl.value||"").trim().toLowerCase();grid.innerHTML
   c.querySelectorAll("span")[1].textContent=g.my;
   c.addEventListener("click",function(){openGame(id);});
   grid.appendChild(c);});
- countEl.textContent="🕹️ တန်းဆော့ရန် Game စုစုပေါင်း ၅၀ ခု (အပေါ်မှာ ၅ ခု + ဒီမှာ ၄၅ ခု)"+(shown<45?" · ပြထားတာ "+shown+" ခု":"");
+ countEl.textContent="🕹️ တန်းဆော့ရန် Game စုစုပေါင်း ၅၃ ခု (အပေါ်မှာ ၅ ခု + ဒီမှာ ၄၈ ခု)"+(shown<48?" · ပြထားတာ "+shown+" ခု":"");
  /* also filter the original 5 cards above */
  document.querySelectorAll(".ntg-card[data-play]").forEach(function(c){
   var show=!q||c.textContent.toLowerCase().indexOf(q)>-1;
@@ -1244,8 +1244,247 @@ function openGame(id){stop();current=id;var g=G[id];stage.hidden=false;setMsg(""
  g.fn();stage.scrollIntoView({behavior:"smooth",block:"start"});}
 document.getElementById("ntg2Close").addEventListener("click",function(){stop();stage.hidden=true;current=null;});
 document.getElementById("ntg2Restart").addEventListener("click",function(){if(current)openGame(current);});
+/* ===== NeoTech Block World: 3 original blocky games (original) ===== */
+function bwKeys(state){
+ function dn(e){if(stage.hidden)return;var k=e.key.toLowerCase();
+  if(["arrowleft","arrowright","arrowup","arrowdown"," "].indexOf(k)>-1)e.preventDefault();
+  state[k]=1;if(k===" ")state.space=1;}
+ function up(e){var k=e.key.toLowerCase();state[k]=0;if(k===" ")state.space=0;}
+ document.addEventListener("keydown",dn);document.addEventListener("keyup",up);
+ onClean(function(){document.removeEventListener("keydown",dn);document.removeEventListener("keyup",up);});
+}
+function bwTouch(state){
+ var p=document.createElement("div");p.className="ntg2-pad";
+ [["⬅","a"],["⬆","w"],["⬇","s"],["➡","d"],["⤒ ခုန်","space"]].forEach(function(x){
+  var b=document.createElement("button");b.type="button";b.textContent=x[0];
+  if(x[1]==="space")b.style.width="96px";
+  function on(e){e.preventDefault();state[x[1]]=1;}
+  function off(){state[x[1]]=0;}
+  b.addEventListener("touchstart",on,{passive:false});b.addEventListener("touchend",off);
+  b.addEventListener("mousedown",on);b.addEventListener("mouseup",off);b.addEventListener("mouseleave",off);
+  p.appendChild(b);});
+ body.appendChild(p);return p;
+}
+function bwCube(ctx,x,y,s,h,top,left,right){
+ var hw=s/2,hh=s/4;
+ ctx.fillStyle=left;ctx.beginPath();ctx.moveTo(x-hw,y);ctx.lineTo(x,y+hh);ctx.lineTo(x,y+hh+h);ctx.lineTo(x-hw,y+h);ctx.closePath();ctx.fill();
+ ctx.fillStyle=right;ctx.beginPath();ctx.moveTo(x+hw,y);ctx.lineTo(x,y+hh);ctx.lineTo(x,y+hh+h);ctx.lineTo(x+hw,y+h);ctx.closePath();ctx.fill();
+ ctx.fillStyle=top;ctx.beginPath();ctx.moveTo(x,y-hh);ctx.lineTo(x+hw,y);ctx.lineTo(x,y+hh);ctx.lineTo(x-hw,y);ctx.closePath();ctx.fill();
+}
+function bwHero(ctx,x,y,s,jump){
+ var bob=Math.sin(performance.now()/180)*2;
+ y-=jump+bob;
+ bwCube(ctx,x,y-s*0.55,s*0.62,s*0.5,"#22d3ee","#0369a1","#0891b2"); /* body */
+ bwCube(ctx,x,y-s*1.25,s*0.55,s*0.42,"#fde68a","#d97706","#f59e0b"); /* head */
+ ctx.fillStyle="#0f172a";
+ ctx.fillRect(x-s*0.16,y-s*1.18,s*0.09,s*0.12);ctx.fillRect(x+s*0.08,y-s*1.18,s*0.09,s*0.12);
+ /* hexagon badge */
+ ctx.strokeStyle="#e0f2fe";ctx.lineWidth=2;ctx.beginPath();
+ for(var i=0;i<6;i++){var a=Math.PI/3*i+0.5,px=x+Math.cos(a)*s*0.13,py=y-s*0.62+Math.sin(a)*s*0.13;
+  if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+ ctx.closePath();ctx.stroke();
+}
+def("blockworld","🧱","NeoTech Block World","Block ကမ္ဘာ စွန့်စားခန်း","block",
+ "⌨️ Computer: WASD / မြှားခလုတ် ရွေ့ပါ · Space ခုန်ပါ · Mouse ဖိဆွဲရင် မြင်ကွင်း လှည့်ပါတယ်။ 💎 ကျောက်မျက် ၈ လုံး စုပါ၊ 🔥 ချော်ရည်နဲ့ 👾 ရန်သူကို ရှောင်ပါ။ ဖုန်းမှာ အောက်ကခလုတ်တွေ သုံးပါ။",function(){
+ var cv=canvas(760,520),ctx=cv.getContext("2d"),N=14;
+ var keys={},level=1,score=0,lives=3,gems=[],lava={},px,py,pz,vz,ground,ex,ey,edir,time,over,rot=0,dragX=null;
+ bwKeys(keys);
+ function gen(){
+  px=1.5;py=1.5;pz=0;vz=0;ex=11;ey=11;edir=1;time=0;over=false;gems=[];lava={};
+  var n=6+level*2;
+  while(Object.keys(lava).length<n){var i=rnd(N*N);if(i>30)lava[i]=1;}
+  while(gems.length<8){var gx=1+rnd(N-2),gy=1+rnd(N-2);
+   if(!lava[gy*N+gx]&&!gems.some(function(g){return g.x===gx&&g.y===gy;}))gems.push({x:gx+0.5,y:gy+0.5,got:0});}
+  setMsg("🏝️ Level "+level+" — 💎 ၈ လုံး စုပါ!");
+ }
+ function iso(x,y){var s=44,cx=380,cy=86;
+  var rx=x,ry=y;
+  if(rot===1){rx=N-y;ry=x;}else if(rot===2){rx=N-x;ry=N-y;}else if(rot===3){rx=y;ry=N-x;}
+  return{x:cx+(rx-ry)*s/2,y:cy+(rx+ry)*s/4,s:s};}
+ function draw(){
+  var g=ctx.createLinearGradient(0,0,0,520);g.addColorStop(0,"#38bdf8");g.addColorStop(0.55,"#bae6fd");g.addColorStop(1,"#0ea5e9");
+  ctx.fillStyle=g;ctx.fillRect(0,0,760,520);
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  [[90,60],[620,44],[420,80]].forEach(function(c){ctx.beginPath();ctx.ellipse(c[0],c[1],52,16,0,0,7);ctx.fill();});
+  var tiles=[];
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++){var p=iso(x+0.5,y+0.5);tiles.push({x:x,y:y,p:p,d:p.y});}
+  tiles.sort(function(a,b){return a.d-b.d;});
+  tiles.forEach(function(t){
+   var isLava=lava[t.y*N+t.x],h=14+((t.x*7+t.y*13)%3)*5;
+   if(isLava)bwCube(ctx,t.p.x,t.p.y,t.p.s,10,"#f97316","#c2410c","#ea580c");
+   else bwCube(ctx,t.p.x,t.p.y,t.p.s,h,(t.x+t.y)%2?"#4ade80":"#22c55e","#166534","#15803d");
+  });
+  var objs=[];
+  gems.forEach(function(gm){if(!gm.got)objs.push({y:iso(gm.x,gm.y).y,f:function(){
+   var p=iso(gm.x,gm.y),bob=Math.sin(performance.now()/240+gm.x)*4;
+   ctx.font="26px serif";ctx.textAlign="center";ctx.fillText("💎",p.x,p.y-16+bob);}});});
+  objs.push({y:iso(ex,ey).y,f:function(){var p=iso(ex,ey);
+   bwCube(ctx,p.x,p.y-8,34,26,"#a855f7","#6b21a8","#7e22ce");
+   ctx.font="20px serif";ctx.textAlign="center";ctx.fillText("👾",p.x,p.y-30);}});
+  objs.push({y:iso(px,py).y+1,f:function(){var p=iso(px,py);bwHero(ctx,p.x,p.y,40,pz*46);}});
+  objs.sort(function(a,b){return a.y-b.y;}).forEach(function(o){o.f();});
+  ctx.fillStyle="rgba(2,6,23,.55)";ctx.fillRect(12,12,300,34);
+  ctx.fillStyle="#fff";ctx.font="bold 17px sans-serif";ctx.textAlign="left";
+  ctx.fillText("❤️ "+lives+"   💎 "+gems.filter(function(g){return g.got;}).length+"/8   ⏱ "+time.toFixed(0)+"s   Level "+level,22,35);
+ }
+ function hurt(why){
+  lives--;setMsg(why+" ❤️ ကျန် "+lives);
+  if(lives<=0){over=true;setMsg("💀 Game Over! အမှတ် "+score+" — ↻ ပြန်စရန် နှိပ်ပါ");return;}
+  px=1.5;py=1.5;pz=0;vz=0;
+ }
+ gen();setScore("အမှတ်: 0");
+ pointer(cv,function(type,p){
+  if(type==="down")dragX=p.x;
+  else if(type==="move"&&dragX!==null&&Math.abs(p.x-dragX)>70){rot=(rot+(p.x>dragX?1:3))%4;dragX=p.x;}
+  else if(type==="up")dragX=null;
+ });
+ bwTouch(keys);
+ loop(function(dt){
+  if(over){draw();return;}
+  var sp=dt*0.0055,dx=0,dy=0;
+  if(keys.w||keys.arrowup){dx-=sp;dy-=sp;}
+  if(keys.s||keys.arrowdown){dx+=sp;dy+=sp;}
+  if(keys.a||keys.arrowleft){dx-=sp;dy+=sp;}
+  if(keys.d||keys.arrowright){dx+=sp;dy-=sp;}
+  px=Math.max(0.4,Math.min(N-0.4,px+dx));py=Math.max(0.4,Math.min(N-0.4,py+dy));
+  if(keys.space&&pz<=0)vz=0.016;
+  vz-=dt*0.000045;pz+=vz*dt*0.06;if(pz<0){pz=0;vz=0;}
+  ex+=edir*dt*0.0016;if(ex>12.4||ex<1.6)edir*=-1;ey=11+Math.sin(performance.now()/900)*1.6;
+  time+=dt/1000;
+  gems.forEach(function(gm){if(!gm.got&&Math.hypot(px-gm.x,py-gm.y)<0.62){gm.got=1;score+=100;
+   setScore("အမှတ်: "+score);setMsg("💎 ရပြီ! "+gems.filter(function(g){return g.got;}).length+"/8");}});
+  if(pz<0.25&&lava[Math.floor(py)*N+Math.floor(px)])hurt("🔥 ချော်ရည်ထိပြီ!");
+  else if(pz<0.4&&Math.hypot(px-ex,py-ey)<0.7)hurt("👾 ရန်သူထိပြီ!");
+  if(gems.every(function(g){return g.got;})){
+   score+=Math.max(50,300-Math.floor(time)*3);level++;setScore("အမှတ်: "+score);
+   setMsg("🎉 Level ပြီးပြီ! နောက် Level "+level);gen();}
+  draw();
+ });
+});
+def("blockobby","🏃","Block Obby","Block ခုန်ကျော် Parkour","block",
+ "⌨️ Computer: A/D သို့မဟုတ် ⬅➡ ရွေ့ပါ · Space ခုန်ပါ။ Floating block တွေပေါ် ခုန်ကျော်ပြီး 🚩 checkpoint တွေဖြတ်ကာ 🏁 အဆုံးထိ သွားပါ။ ကျရင် checkpoint က ပြန်စမယ်။",function(){
+ var cv=canvas(760,520),ctx=cv.getContext("2d");
+ var keys={},plats=[],px,py,vx,vy,ground,cp,time,falls,over,cam;
+ bwKeys(keys);
+ (function build(){
+  var x=0,y=430;
+  plats.push({x:-40,y:430,w:170,cp:1});
+  for(var i=0;i<26;i++){x+=150+rnd(90);y=Math.max(170,Math.min(440,y+(rnd(5)-2)*46));
+   plats.push({x:x,y:y,w:86+rnd(70),cp:(i%6===5)?1:0});}
+  plats.push({x:x+190,y:400,w:220,cp:1,goal:1});
+ })();
+ function reset(){px=30;py=380;vx=0;vy=0;cp={x:30,y:380};time=0;falls=0;over=false;cam=0;
+  setScore("⏱ 0s · ကျတာ 0 ကြိမ်");setMsg("🏁 အဆုံးထိ ခုန်သွားပါ!");}
+ reset();
+ bwTouch(keys);
+ loop(function(dt){
+  var step=Math.min(2,dt/16.7);
+  if(!over){
+   time+=dt/1000;
+   var acc=0.55*step;
+   if(keys.a||keys.arrowleft)vx-=acc;
+   if(keys.d||keys.arrowright)vx+=acc;
+   if(!keys.a&&!keys.d&&!keys.arrowleft&&!keys.arrowright)vx*=0.82;
+   vx=Math.max(-5.4,Math.min(5.4,vx));
+   if((keys.space||keys.w||keys.arrowup)&&ground){vy=-12.6;ground=false;}
+   vy+=0.62*step;px+=vx*step;py+=vy*step;ground=false;
+   plats.forEach(function(p){
+    if(px+16>p.x&&px-16<p.x+p.w&&py>=p.y-2&&py<=p.y+26&&vy>=0){
+     py=p.y;vy=0;ground=true;
+     if(p.cp&&(cp.x!==p.x+30)){cp={x:p.x+30,y:p.y-50};setMsg("🚩 Checkpoint ရပြီ!");}
+     if(p.goal&&!over){over=true;var sc=Math.max(100,2000-Math.floor(time)*18-falls*60);
+      setScore("အမှတ်: "+sc);setMsg("🎉🏁 ပန်းဝင်ပြီ! အချိန် "+time.toFixed(1)+"s · ကျတာ "+falls+" ကြိမ်");}
+    }});
+   if(py>620){falls++;px=cp.x;py=cp.y;vx=0;vy=0;setMsg("💦 ကျသွားပြီ — checkpoint က ပြန်စမယ်");}
+   if(!over)setScore("⏱ "+time.toFixed(0)+"s · ကျတာ "+falls+" ကြိမ်");
+  }
+  cam=Math.max(0,Math.min(plats[plats.length-1].x-420,px-300));
+  var g=ctx.createLinearGradient(0,0,0,520);g.addColorStop(0,"#7dd3fc");g.addColorStop(1,"#e0f2fe");
+  ctx.fillStyle=g;ctx.fillRect(0,0,760,520);
+  ctx.fillStyle="#f97316";ctx.fillRect(0,492,760,28);
+  ctx.fillStyle="#fdba74";for(var i=0;i<20;i++)ctx.fillRect(((i*97-cam*0.7)%800+800)%800,500,44,6);
+  plats.forEach(function(p){
+   var sx=p.x-cam;if(sx+p.w<-40||sx>800)return;
+   var n=Math.max(1,Math.round(p.w/44));
+   for(var j=0;j<n;j++)bwCube(ctx,sx+22+j*44,p.y+8,46,22,p.goal?"#facc15":(p.cp?"#38bdf8":"#4ade80"),
+    p.goal?"#a16207":(p.cp?"#0369a1":"#166534"),p.goal?"#ca8a04":(p.cp?"#0284c7":"#15803d"));
+   ctx.font="24px serif";ctx.textAlign="center";
+   if(p.goal)ctx.fillText("🏁",sx+p.w/2,p.y-24);
+   else if(p.cp)ctx.fillText("🚩",sx+24,p.y-22);
+  });
+  bwHero(ctx,px-cam,py,42,0);
+ });
+});
+def("blocktycoon","🏭","Block Tycoon","Block တည်ဆောက် စုဆောင်း","block",
+ "🖱️ Mouse နဲ့ ကွက်နှိပ်ပြီး Block တည်ပါ (🪙 ၂၀)။ Block တိုင်းက 🪙 ဆက်တိုက် ထုတ်ပေးတယ်။ ⌨️ မြှားခလုတ်နဲ့ ရွေး၊ Enter နဲ့ တည်လို့လည်းရတယ်။ ရည်မှန်း — Block ၂၀ ခုနဲ့ 🪙 ၅၀၀ စုပါ။",function(){
+ var cv=canvas(760,520),ctx=cv.getContext("2d"),N=10;
+ var grid={},coins=60,built=0,level=1,sel={x:4,y:4},over=false,tick=0;
+ var upBtn=btn("⬆️ Upgrade (🪙150) — ထုတ်နှုန်း ×2",function(){
+  if(coins>=150&&!over){coins-=150;level++;setMsg("⬆️ Level "+level+" — ထုတ်နှုန်း တိုးပြီ!");draw();}
+  else setMsg("🪙 မလောက်သေးပါ (150 လိုတယ်)");});
+ body.appendChild(row(upBtn));
+ function iso(x,y){return{x:380+(x-y)*34,y:64+(x+y)*17};}
+ function place(x,y){
+  if(over||x<0||y<0||x>=N||y>=N)return;
+  var k=y*N+x;
+  if(grid[k]){setMsg("အဲဒီကွက်မှာ Block ရှိပြီးသား");return;}
+  if(coins<20){setMsg("🪙 မလောက်ပါ — Block တစ်ခု ၂၀ လိုတယ်၊ ခဏစောင့်ပါ");return;}
+  coins-=20;grid[k]=1+((x*3+y*7)%3);built++;
+  setMsg("🧱 Block တည်ပြီ! ("+built+"/20)");
+  check();draw();
+ }
+ function check(){
+  setScore("🪙 "+Math.floor(coins)+" · 🧱 "+built+"/20 · Level "+level);
+  if(!over&&built>=20&&coins>=500){over=true;
+   setMsg("🎉🏆 Tycoon ဖြစ်ပြီ! Block ၂၀ ခုနဲ့ 🪙 ၅၀၀ ပြည့်ပြီ");}
+ }
+ function draw(){
+  var g=ctx.createLinearGradient(0,0,0,520);g.addColorStop(0,"#0c4a6e");g.addColorStop(1,"#082f49");
+  ctx.fillStyle=g;ctx.fillRect(0,0,760,520);
+  var tiles=[];
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++)tiles.push({x:x,y:y,p:iso(x,y)});
+  tiles.sort(function(a,b){return a.p.y-b.p.y;});
+  tiles.forEach(function(t){
+   var k=t.y*N+t.x,hgt=grid[k]?26+grid[k]*16:10;
+   var cols=grid[k]?[["#facc15","#a16207","#ca8a04"],["#38bdf8","#0369a1","#0284c7"],["#c084fc","#6b21a8","#9333ea"]][grid[k]-1]
+                   :["#14532d","#052e16","#166534"];
+   bwCube(ctx,t.p.x,t.p.y,68,hgt,cols[0],cols[1],cols[2]);
+   if(grid[k]){ctx.font="18px serif";ctx.textAlign="center";ctx.fillText("🪙",t.p.x,t.p.y-hgt-8);}
+   if(sel.x===t.x&&sel.y===t.y){ctx.strokeStyle="#fde047";ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(t.p.x,t.p.y-17);ctx.lineTo(t.p.x+34,t.p.y);ctx.lineTo(t.p.x,t.p.y+17);ctx.lineTo(t.p.x-34,t.p.y);ctx.closePath();ctx.stroke();}
+  });
+  bwHero(ctx,86,452,46,0);
+  ctx.fillStyle="#fff";ctx.font="bold 16px sans-serif";ctx.textAlign="left";
+  ctx.fillText("NeoTech Tycoon",118,448);
+ }
+ pointer(cv,function(type,p){
+  if(type!=="down")return;
+  var best=null,bd=1e9;
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++){var q=iso(x,y),d=Math.hypot(p.x-q.x,p.y-q.y);
+   if(d<bd){bd=d;best={x:x,y:y};}}
+  if(best&&bd<52){sel=best;place(best.x,best.y);}
+ });
+ keys(function(k){
+  if(k==="ArrowLeft")sel.x=Math.max(0,sel.x-1);
+  else if(k==="ArrowRight")sel.x=Math.min(N-1,sel.x+1);
+  else if(k==="ArrowUp")sel.y=Math.max(0,sel.y-1);
+  else if(k==="ArrowDown")sel.y=Math.min(N-1,sel.y+1);
+  else if(k==="Enter"||k===" ")place(sel.x,sel.y);
+  draw();
+ });
+ setScore("🪙 60 · 🧱 0/20 · Level 1");setMsg("🧱 ကွက်နှိပ်ပြီး Block စတည်ပါ!");
+ draw();
+ every(1000,function(){
+  if(over)return;tick++;
+  var earn=built*2*level;coins+=earn;
+  if(earn>0&&tick%5===0)setMsg("🪙 +"+earn+"/s ရနေတယ် — ဆက်တည်ပါ!");
+  check();draw();
+ });
+});
+
 render();
-window.__ntGames50={count:Object.keys(G).length+5,ids:Object.keys(G),open:openGame};
+window.__ntGames53={count:Object.keys(G).length+5,ids:Object.keys(G),open:openGame};
+window.__ntGames50=window.__ntGames53;
 })();
 </script>
 
