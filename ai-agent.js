@@ -3267,6 +3267,50 @@ var CSS = [
 '@media (prefers-reduced-motion:reduce){.ntai-page,.ntai-page::before,.ntai-page::after,.ntai-page.open,.ntai-page.open .ntai-headcenter,.ntai-page.open .ntai-headcenter::after,.ntai-page.open .ntai-welcome::before,.ntai-page.open .ntai-welcome::after,.ntai-page.open .ntai-welcome .ntai-doll.lg,.ntai-page.open .ntai-doll.top,.ntai-page.open .ntai-welcome .nm,.ntai-page.open .nm .nl,.ntai-page.open .ntai-welcome h1,.ntai-page.open .ntai-welcome p,.ntai-page.open .ntai-srow2,.ntai-typing .ntai-avatar.working,.ntai-page.working .ntai-doll.top,.ntai-workbar i,.ntai-dots i{animation:none!important}}',
 /* mobile balance 2026-12-25: text was too large on phone (user screenshot) */
 '@media (max-width:640px){.ntai-page{font-size:min(var(--ntai-font,15.5px),16px);line-height:1.6}.ntai-doll.top{width:44px;height:44px}.ntai-doll.lg{width:88px;height:88px}.ntai-headcenter .nm{font-size:12px;padding:0 10px}.ntai-topbar{padding:6px 10px}.ntai-iconbtn{width:42px;height:42px;min-width:42px;min-height:42px;font-size:18px}.ntai-col{padding:8px 16px 10px;gap:14px}.ntai-welcome{padding:2.5vh 0 2px}.ntai-welcome .nm{font-size:12.5px;margin:6px 0 10px}.ntai-welcome h1{font-size:24px;line-height:1.4}.ntai-welcome p{font-size:14.5px;margin-top:6px}.ntai-suggest{margin-top:14px}.ntai-srow2{gap:14px;padding:9px 6px;min-height:48px;font-size:17px;line-height:1.45}.ntai-srow2 .ic{width:26px;font-size:20px}.ntai-avatar{width:30px;height:30px}.ntai-msg.user{padding:9px 14px;border-radius:20px}.ntai-composer{padding:5px 10px calc(8px + env(safe-area-inset-bottom,0px))}.ntai-form{border-radius:24px;padding:4px}.ntai-input{font-size:16px;line-height:1.45;padding:8px 2px;min-height:42px}.ntai-plus,.ntai-mic,.ntai-send{width:42px;height:42px;min-width:42px;min-height:42px}.ntai-plus{font-size:22px}.ntai-mic{font-size:18px}.ntai-hint{font-size:11px;margin-top:6px}.ntai-page.open .ntai-welcome::after{top:44px;width:88px;height:88px;margin-left:-44px}}'
+,
+'.ntai-side{width:322px;padding:18px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(4,18,46,.92),rgba(2,10,30,.94));gap:2px}',
+'.ntai-side-brand{padding:4px 2px 18px;gap:10px}.ntai-side-brand b{font-size:27px;font-weight:650;letter-spacing:.1px}',
+'.ntai-side-brand .ntai-iconbtn{background:rgba(255,255,255,.10);width:48px;height:48px;min-width:48px;min-height:48px}',
+'.ntai-item{min-height:58px;font-size:18.5px;gap:20px;padding:10px 10px;border-radius:16px}.ntai-item .ic{width:30px;font-size:23px}',
+'.ntai-side-scroll{flex:1;overflow-y:auto;min-height:0;margin-top:8px;padding-right:2px;scrollbar-width:thin}',
+'.ntai-side-label{font-size:16.5px;color:#a9c2ec;font-weight:550;padding:18px 10px 6px}',
+'.ntai-sessions{flex:none;overflow:visible}',
+'.ntai-srow{padding:2px 2px 2px 10px;border-radius:16px}.ntai-srow button:first-child{font-size:17px;padding:11px 0}',
+'.ntai-pin{flex:none;min-width:40px;min-height:42px;background:none;border:0;border-radius:50%;font-size:15px;cursor:pointer;opacity:.55}.ntai-pin:hover{opacity:1;background:rgba(125,211,252,.16)}.ntai-pin.on{opacity:1}',
+'.ntai-side-bottom{display:flex;align-items:center;gap:14px;padding-top:12px}',
+'.ntai-chatbtn{flex:1;margin-top:0;min-height:62px;font-size:19px;box-shadow:0 10px 26px rgba(47,123,255,.45)}',
+'.ntai-avatarbtn{flex:none;width:60px;height:60px;border-radius:50%;border:2px solid rgba(125,211,252,.55);background:rgba(255,255,255,.08);cursor:pointer;display:grid;place-items:center;padding:0;overflow:hidden;color:#fff;font:700 19px/1 '+FONT+'}',
+'.ntai-avatarbtn img{width:100%;height:100%;object-fit:cover;border-radius:50%}',
+'.ntai-avatarbtn .ava{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#0e9f8a;color:#fff;font-size:17px;font-weight:700}',
+'.ntai-side-foot{padding:8px 10px 0}',
+/* Settings full page (ChatGPT-style reference, NeoTech navy branding) */
+'.ntai-setpage{position:absolute;inset:0;z-index:80;display:none;overflow-y:auto;background:radial-gradient(760px 480px at 88% -8%,rgba(124,58,237,.40),transparent 60%),radial-gradient(700px 520px at 4% 108%,rgba(59,130,246,.45),transparent 62%),linear-gradient(170deg,#020617,#071a3d 55%,#0b2a63);color:#fff}',
+'.ntai-setpage.open{display:block;animation:ntai-rise 320ms ease-out both}',
+'.ntai-set-in{max-width:780px;margin:0 auto;padding:18px 18px 110px}',
+'.ntai-set-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 2px 18px;background:linear-gradient(180deg,rgba(2,8,26,.92),rgba(2,8,26,.55) 75%,transparent);backdrop-filter:blur(10px)}',
+'.ntai-set-head h2{flex:1;text-align:center;margin:0;font-size:27px;font-weight:650}',
+'.ntai-set-head .ntai-iconbtn{background:rgba(255,255,255,.13);width:54px;height:54px;min-width:54px;min-height:54px;font-size:22px}',
+'.ntai-set-card{background:rgba(255,255,255,.075);border:1px solid rgba(147,197,253,.16);border-radius:30px;margin:0 0 22px;overflow:hidden}',
+'.ntai-set-row{display:flex;align-items:center;gap:18px;width:100%;box-sizing:border-box;min-height:72px;padding:16px 24px;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font:400 19px/1.45 '+FONT+'}',
+'.ntai-set-row:hover{background:rgba(59,130,246,.16)}',
+'.ntai-set-row .ic{flex:none;width:34px;text-align:center;font-size:25px}',
+'.ntai-set-row .tx{flex:1;min-width:0}.ntai-set-row .tx small{display:block;color:#a9c2ec;font-size:14.5px;margin-top:2px}',
+'.ntai-set-row .val{color:#a9c2ec;font-size:17px;max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+'.ntai-set-row .chev{color:#c3d4f5;font-size:24px;flex:none}',
+'.ntai-set-row+.ntai-set-row,.ntai-set-panel+.ntai-set-row{border-top:1px solid rgba(147,197,253,.14)}',
+'.ntai-set-panel{display:none;padding:6px 24px 22px;border-top:1px solid rgba(147,197,253,.14);font-size:16px;line-height:1.65;color:#dbeafe}',
+'.ntai-set-panel.open{display:block}',
+'.ntai-set-panel button{display:block;width:100%;min-height:50px;padding:10px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:#fff;text-align:left;cursor:pointer;font:400 16px/1.5 '+FONT+';margin:6px 0}',
+'.ntai-set-panel button:hover{background:rgba(59,130,246,.25)}',
+'.ntai-set-panel button.sel{background:rgba(47,123,255,.45);outline:1px solid #7dd3fc}',
+'.ntai-set-panel input[type=text]{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:14px;border:1px solid rgba(147,197,253,.4);background:rgba(2,8,26,.6);color:#fff;font:400 16.5px/1.5 '+FONT+';outline:none;margin:6px 0}',
+'.ntai-set-search{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;max-width:680px;margin:4px auto 0;padding:8px 22px;border-radius:999px;background:rgba(30,48,92,.92);border:1px solid rgba(147,197,253,.35);box-shadow:0 16px 40px rgba(0,8,32,.6);backdrop-filter:blur(12px)}',
+'.ntai-set-search span{font-size:21px}.ntai-set-search input{flex:1;min-width:0;border:0;background:transparent;color:#fff;outline:none;font:400 18px/1.5 '+FONT+';padding:10px 0}',
+'.ntai-set-search input::placeholder{color:#a9c2ec}',
+'.ntai-set-ava{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#0e9f8a;color:#fff;font-size:15px;font-weight:700;flex:none;overflow:hidden}.ntai-set-ava img{width:100%;height:100%;object-fit:cover}',
+'.ntai-viewrow{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(147,197,253,.2);border-radius:18px;padding:14px 18px;margin:0 0 10px;font:400 17px/1.5 '+FONT+'}',
+'.ntai-viewrow:hover{background:rgba(59,130,246,.22)}.ntai-viewrow small{display:block;color:#a9c2ec;font-size:13.5px}',
+'@media (max-width:640px){.ntai-side{width:min(350px,94vw)}.ntai-item{min-height:56px;font-size:18px}.ntai-set-in{padding:12px 14px 104px}.ntai-set-head h2{font-size:24px}.ntai-set-head .ntai-iconbtn{width:50px;height:50px;min-width:50px;min-height:50px}.ntai-set-row{min-height:68px;padding:14px 20px;font-size:18px}.ntai-set-panel{padding:6px 20px 20px}.ntai-chatbtn{min-height:60px}.ntai-avatarbtn{width:58px;height:58px}}',
 
 ].join('\n');
 
@@ -3320,42 +3364,109 @@ function init() {
   page.innerHTML =
     '<div class="ntai-backdrop" data-act="drawer-close"></div>' +
     '<aside class="ntai-side" aria-label="NeoTech AI menu">' +
-      '<div class="ntai-side-brand"><img class="ntai-logo-img sm" data-logo5="1" style="width:32px!important;height:32px!important;display:inline-block!important;object-fit:contain!important;border-radius:8px;vertical-align:-8px;margin-right:7px" src="'+NEOTECH_AI_LOGO+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'"><b>NeoTech AI</b>' +
+      '<div class="ntai-side-brand"><img class="ntai-logo-img sm" data-logo5="1" style="width:34px!important;height:34px!important;display:inline-block!important;object-fit:contain!important;border-radius:9px" src="'+NEOTECH_AI_LOGO+'" alt="" aria-hidden="true" onerror="this.style.display=\'none\'"><b>NeoTech AI</b>' +
       '<button type="button" class="ntai-iconbtn" data-act="search" aria-label="Search chats">🔍</button>' +
       '<button type="button" class="ntai-iconbtn" data-act="drawer-close" aria-label="Close menu">✕</button></div>' +
       '<input class="ntai-search" type="search" placeholder="Chat ရှာရန်…" aria-label="Search chats" hidden>' +
       '<button type="button" class="ntai-item" data-act="images"><span class="ic">🖼️</span>ပုံများ</button>' +
-      '<button type="button" class="ntai-item" data-act="new"><span class="ic">＋</span>စကားအသစ်</button>' +
-      '<div class="ntai-account" aria-label="Account"></div>' +
-      '<button type="button" class="ntai-item" data-act="settings"><span class="ic">⚙️</span>ဆက်တင်</button>' +
-      '<div class="ntai-settings">' +
-        '<label class="ntai-train"><input type="checkbox" data-act="train-toggle" checked>' +
-        '<span>AI သင်ယူမှုအတွက် မေးခွန်းများ အသုံးပြုခွင့်</span></label>' +
-        '<div class="ntai-privacy">ဖွင့်ထားရင် မေးခွန်းနဲ့ အဖြေကို နာမည်/ဖုန်း/Email ဖယ်ပြီး NeoTech AI ပိုကောင်းလာအောင် သင်ယူဖို့ပဲ သုံးပါမယ်။ ကိုယ်ရေးအချက်အလက် မသိမ်းပါ။ မလိုချင်ရင် ပိတ်ထားလို့ရပါတယ်။ <span data-act="train-status"></span></div>' +
-        '<button type="button" class="ntai-lang" data-act="voice-lang" aria-label="Voice language">🎙️ အသံဘာသာ: မြန်မာ</button>' +
-        '<button type="button" class="ntai-tts" data-act="tts" aria-label="Voice reply on/off">🔈 အသံနဲ့မေးရင် အသံနဲ့ဖြေမယ်</button>' +
-        '<div class="ntai-offlineai">' +
-        '<label class="ntai-train"><input type="checkbox" data-act="offline-toggle">' +
-        '<span>📴 NeoTech AI Offline (Internet မရှိလည်း ဖြေမယ်)</span></label>' +
-        '<div class="ntai-privacy" data-act="offline-status">Offline AI က Android App မှာပဲ ရပါတယ်။ NeoTech AI Offline အကြီး (3.7 GB — အကောင်းဆုံး) ကို ဆက်တင် (⚙️) ထဲက တစ်ခါ Download လုပ်ထားရင် Internet မရှိလည်း ဖုန်းထဲမှာပဲ ဖြေပေးပါမယ်။ RAM 8 GB အထက် + နေရာလွတ် 4 GB အထက် လိုပါတယ်။</div>' +
-        '<div class="ntai-offlinebar" hidden><i></i></div>' +
-        '<button type="button" data-act="offline-model-e2b" hidden>⭐ NeoTech AI Offline အသေး (2.6 GB) — နေရာနည်းနည်းပဲလို</button>' +
-        '<button type="button" data-act="offline-model-e4b" hidden>🏆 NeoTech AI Offline အကြီး (3.7 GB) — အကောင်းဆုံး၊ RAM 8GB+</button>' +
-        '<button type="button" data-act="offline-download" hidden>⬇️ NeoTech AI Offline Download</button>' +
-        '<button type="button" data-act="offline-cancel" hidden>✕ Download ရပ်ရန်</button>' +
-        '<button type="button" data-act="offline-delete" hidden>🗑 NeoTech AI Offline ဖျက်ရန်</button>' +
-        '</div>' +
-        '<button type="button" data-act="export-chat">📤 Chat ထုတ်ယူရန် / Share</button>' +
-        '<button type="button" data-act="font-down">A− စာသေးရန်</button>' +
-        '<button type="button" data-act="font-up">A+ စာကြီးရန်</button>' +
-        '<button type="button" data-act="clear-name">👤 နာမည်မှတ်ထားတာ ဖျက်ရန်</button>' +
-        '<button type="button" data-act="clear-all">🗑 Chat အားလုံး ဖျက်ရန်</button>' +
+      '<button type="button" class="ntai-item" data-act="library"><span class="ic">📚</span>Library <small style="color:#a9c2ec;font-size:14px">သိမ်းထားသော</small></button>' +
+      '<button type="button" class="ntai-item" data-act="customize"><span class="ic">🎛️</span>Customize</button>' +
+      '<button type="button" class="ntai-item" data-act="projects"><span class="ic">📁</span>Projects</button>' +
+      '<button type="button" class="ntai-item" data-act="explore"><span class="ic">🧭</span>Explore</button>' +
+      '<div class="ntai-side-scroll">' +
+        '<div class="ntai-side-label" data-label="pinned" hidden>Pinned</div>' +
+        '<div class="ntai-pinned"></div>' +
+        '<div class="ntai-side-label">Chats</div>' +
+        '<div class="ntai-sessions"></div>' +
       '</div>' +
-      '<div class="ntai-side-label">🕐 စကားပြောမှတ်တမ်း</div>' +
-      '<div class="ntai-sessions"></div>' +
       '<div class="ntai-side-foot">NeoTech Computer · ပျဉ်းမနား · 📞 09692887691</div>' +
-      '<button type="button" class="ntai-chatbtn" data-act="new">💬 Chat</button>' +
+      '<div class="ntai-side-bottom">' +
+        '<button type="button" class="ntai-chatbtn" data-act="new">✎&nbsp; Chat</button>' +
+        '<button type="button" class="ntai-avatarbtn" data-act="settings-avatar" aria-label="Settings ဖွင့်ရန်" title="Settings"><span class="ava" data-avatar-face>👤</span></button>' +
+      '</div>' +
     '</aside>' +
+    '<section class="ntai-setpage" aria-label="NeoTech AI Settings"><div class="ntai-set-in">' +
+      '<div class="ntai-set-head">' +
+        '<button type="button" class="ntai-iconbtn" data-act="settings-back" aria-label="Back">←</button>' +
+        '<h2>Settings</h2>' +
+        '<button type="button" class="ntai-iconbtn" data-act="settings-info" aria-label="About NeoTech AI">ⓘ</button>' +
+      '</div>' +
+      '<div class="ntai-set-card" data-panel="info" hidden><div class="ntai-set-panel open" style="border-top:0">' +
+        '<img class="ntai-doll" style="width:64px;height:64px;display:block;margin:6px auto" src="'+NEOTECH_DOLL+'" alt="NeoTech">' +
+        '<p style="text-align:center;margin:4px 0"><b>NeoTech AI</b> · NeoTech Computer၊ ပျဉ်းမနား<br>📞 09692887691 · Telegram @kohtike1367<br>Software · POS · Computer ပြဿနာ · ပုံထုတ် — အကုန် မေးလို့ရပါတယ်။</p>' +
+      '</div></div>' +
+      '<div class="ntai-set-card">' +
+        '<button type="button" class="ntai-set-row" data-set="account" data-setrow="account အကောင့် login logout"><span class="ntai-set-ava" data-set-ava>👤</span><span class="tx">Account</span><span class="val" data-set-name>Guest</span><span class="chev">›</span></button>' +
+        '<div class="ntai-set-panel" data-panel="account"><div class="ntai-account" aria-label="Account"></div>' +
+        '<p>Guest အနေနဲ့လည်း အကုန်သုံးလို့ရပါတယ်။ Login ဝင်ထားရင် Chat မှတ်တမ်း အကောင့်ထဲ သိမ်းပေးပါမယ်။</p></div>' +
+        '<button type="button" class="ntai-set-row" data-act="switch-account" data-setrow="switch account အကောင့်ပြောင်း"><span class="ic">🔄</span><span class="tx">Switch account</span><span class="chev">›</span></button>' +
+      '</div>' +
+      '<div class="ntai-set-card">' +
+        '<button type="button" class="ntai-set-row" data-set="customize" data-setrow="customize personality memory စိတ်ကြိုက် မှတ်ဉာဏ် နာမည်"><span class="ic">🎁</span><span class="tx">Customize NeoTech AI<small>Personality၊ memory နဲ့ နာမည်</small></span><span class="chev">›</span></button>' +
+        '<div class="ntai-set-panel" data-panel="customize">' +
+          '<p><b>ဖြေပုံစံ (Personality)</b> — ရွေးထားတဲ့ပုံစံအတိုင်း ဖြေပေးပါမယ်။</p>' +
+          '<button type="button" data-personality="friendly">😊 ဖော်ရွေနွေးထွေး (ပုံမှန်)</button>' +
+          '<button type="button" data-personality="short">⚡ တိုတိုရှင်းရှင်း</button>' +
+          '<button type="button" data-personality="detail">📖 အသေးစိတ် ရှင်းပြ</button>' +
+          '<button type="button" data-personality="tech">🔧 Technician ပုံစံ (အဆင့်ဆင့်)</button>' +
+          '<p><b>Memory</b> — NeoTech AI က သင့်နာမည်ကို မှတ်ထားပေးပါမယ်။</p>' +
+          '<input type="text" data-act="name-input" placeholder="သင့်နာမည် ရေးပါ" aria-label="Your name">' +
+          '<button type="button" data-act="name-save">💾 နာမည် သိမ်းရန်</button>' +
+          '<button type="button" data-act="clear-name">👤 နာမည်မှတ်ထားတာ ဖျက်ရန်</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ntai-set-card">' +
+        '<button type="button" class="ntai-set-row" data-set="general" data-setrow="general theme font offline download အထွေထွေ စာလုံး"><span class="ic">⚙️</span><span class="tx">General</span><span class="chev">›</span></button>' +
+        '<div class="ntai-set-panel" data-panel="general">' +
+          '<p><b>Website Theme</b></p>' +
+          '<button type="button" data-theme-choice-btn="navy">🌌 NeoTech Navy (ပုံမှန်)</button>' +
+          '<button type="button" data-theme-choice-btn="light">☀️ အလင်း Theme</button>' +
+          '<button type="button" data-theme-choice-btn="black">🌑 အမည်း Theme</button>' +
+          '<button type="button" data-theme-choice-btn="blue">💙 အပြာ Theme</button>' +
+          '<button type="button" data-theme-choice-btn="purple">💜 ခရမ်း Theme</button>' +
+          '<p><b>စာလုံးအရွယ်</b></p>' +
+          '<button type="button" data-act="font-up">A+ စာကြီးရန်</button>' +
+          '<button type="button" data-act="font-down">A− စာသေးရန်</button>' +
+          '<div class="ntai-offlineai">' +
+          '<label class="ntai-train"><input type="checkbox" data-act="offline-toggle">' +
+          '<span>📴 NeoTech AI Offline (Internet မရှိလည်း ဖြေမယ်)</span></label>' +
+          '<div class="ntai-privacy" data-act="offline-status">Offline AI က Android App မှာပဲ ရပါတယ်။ NeoTech AI Offline အကြီး (3.7 GB — အကောင်းဆုံး) ကို ဒီ Settings ထဲက တစ်ခါ Download လုပ်ထားရင် Internet မရှိလည်း ဖုန်းထဲမှာပဲ ဖြေပေးပါမယ်။ RAM 8 GB အထက် + နေရာလွတ် 4 GB အထက် လိုပါတယ်။</div>' +
+          '<div class="ntai-offlinebar" hidden><i></i></div>' +
+          '<button type="button" data-act="offline-model-e2b" hidden>⭐ NeoTech AI Offline အသေး (2.6 GB) — နေရာနည်းနည်းပဲလို</button>' +
+          '<button type="button" data-act="offline-model-e4b" hidden>🏆 NeoTech AI Offline အကြီး (3.7 GB) — အကောင်းဆုံး၊ RAM 8GB+</button>' +
+          '<button type="button" data-act="offline-download" hidden>⬇️ NeoTech AI Offline Download</button>' +
+          '<button type="button" data-act="offline-cancel" hidden>✕ Download ရပ်ရန်</button>' +
+          '<button type="button" data-act="offline-delete" hidden>🗑 NeoTech AI Offline ဖျက်ရန်</button>' +
+          '</div>' +
+          '<button type="button" data-act="export-chat">📤 Chat ထုတ်ယူရန် / Share</button>' +
+          '<button type="button" data-act="clear-all">🗑 Chat အားလုံး ဖျက်ရန်</button>' +
+        '</div>' +
+        '<button type="button" class="ntai-set-row" data-set="usage" data-setrow="usage limits သုံးစွဲမှု ကန့်သတ်"><span class="ic">📊</span><span class="tx">Usage and limits</span><span class="chev">›</span></button>' +
+        '<div class="ntai-set-panel" data-panel="usage"><p data-act="usage-text">စစ်နေပါတယ်…</p>' +
+        '<p>NeoTech AI က အခမဲ့ပါ။ ပုံထုတ်တာက တစ်နေ့ လူတစ်ယောက် ၁၀ ပုံအထိ ရပါတယ်။ အွန်လိုင်းအဖြေ ကန့်သတ်ပြည့်သွားရင် NeoTech အချက်အလက်တွေကို Offline ဦးနှောက်က ဆက်ဖြေပေးပါမယ် — ငွေကောက်ခံတာ လုံးဝ မရှိပါ။</p></div>' +
+        '<button type="button" class="ntai-set-row" data-set="notifications" data-setrow="notifications အသိပေး"><span class="ic">🔔</span><span class="tx">Notifications</span><span class="chev">›</span></button>' +
+        '<div class="ntai-set-panel" data-panel="notifications">' +
+          '<label class="ntai-train"><input type="checkbox" data-act="notif-toggle"><span>အသိပေးချက်များ ဖွင့်ရန်</span></label>' +
+          '<p data-act="notif-status">NeoTech AI က အရေးကြီးသတင်းရှိမှ အသိပေးပါမယ်။ Spam မပို့ပါ။</p>' +
+          '<button type="button" data-act="notif-permission">🔔 Browser ခွင့်ပြုချက် တောင်းရန်</button>' +
+        '</div>' +
+        '<button type="button" class="ntai-set-row" data-set="voice" data-setrow="voice အသံ mic tts"><span class="ic">🎙️</span><span class="tx">Voice</span><span class="chev">›</span></button>' +
+        '<div class="ntai-set-panel" data-panel="voice">' +
+          '<button type="button" class="ntai-lang" data-act="voice-lang" aria-label="Voice language">🎙️ အသံဘာသာ: မြန်မာ</button>' +
+          '<button type="button" class="ntai-tts" data-act="tts" aria-label="Voice reply on/off">🔈 အသံနဲ့မေးရင် အသံနဲ့ဖြေမယ်</button>' +
+          '<p>အသံနဲ့ မေးရင် အသံနဲ့ ပြန်ဖြေပေးပါမယ်။ အသံအရည်အသွေးက ဖုန်း/PC ပေါ် မူတည်ပါတယ်။</p>' +
+        '</div>' +
+        '<button type="button" class="ntai-set-row" data-set="safety" data-setrow="safety privacy လုံခြုံရေး ကိုယ်ရေး training"><span class="ic">🛡️</span><span class="tx">Safety</span><span class="chev">›</span></button>' +
+        '<div class="ntai-set-panel" data-panel="safety">' +
+          '<label class="ntai-train"><input type="checkbox" data-act="train-toggle" checked>' +
+          '<span>AI သင်ယူမှုအတွက် မေးခွန်းများ အသုံးပြုခွင့်</span></label>' +
+          '<div class="ntai-privacy">ဖွင့်ထားရင် မေးခွန်းနဲ့ အဖြေကို နာမည်/ဖုန်း/Email ဖယ်ပြီး NeoTech AI ပိုကောင်းလာအောင် သင်ယူဖို့ပဲ သုံးပါမယ်။ ကိုယ်ရေးအချက်အလက် မသိမ်းပါ။ မလိုချင်ရင် ပိတ်ထားလို့ရပါတယ်။ <span data-act="train-status"></span></div>' +
+          '<p>POS ဆိုင်အချက်အလက် (အရောင်း/ဖောက်သည်/စာရင်း) ကို Website AI က လုံးဝ မမြင်ရပါ။ Cracked software လည်း မပေးပါ — အခမဲ့ အစားထိုးပဲ ညွှန်းပေးပါမယ်။</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ntai-set-search"><span aria-hidden="true">🔍</span>' +
+      '<input type="search" data-act="settings-search" placeholder="Search settings" aria-label="Search settings"></div>' +
+    '</div></section>' +
     '<div class="ntai-main">' +
       '<div class="ntai-topbar">' +
         '<button type="button" class="ntai-iconbtn" data-act="drawer" aria-label="Menu">☰</button>' +
@@ -3548,33 +3659,51 @@ function init() {
     });
     colEl.appendChild(w);
   }
+  function sessionRow(s) {
+    var row = document.createElement('div');
+    row.className = 'ntai-srow' + (s.id === session.id ? ' active' : '');
+    var open = document.createElement('button'); open.type = 'button';
+    open.innerHTML = esc(s.title || 'Chat') + '<small>' + esc(new Date(s.updated).toLocaleString()) + '</small>';
+    open.setAttribute('aria-label', 'Open chat ' + (s.title || ''));
+    open.addEventListener('click', function () {
+      session = s; store.activeId = s.id; saveStore(store);
+      page.classList.remove('drawer'); renderSession();
+    });
+    var pin = document.createElement('button'); pin.type = 'button';
+    pin.className = 'ntai-pin' + (s.pinned ? ' on' : '');
+    pin.textContent = '📌';
+    pin.title = s.pinned ? 'Pin ဖြုတ်ရန်' : 'Pin ထိုးရန်';
+    pin.setAttribute('aria-label', pin.title);
+    pin.addEventListener('click', function () {
+      s.pinned = !s.pinned; saveStore(store); renderSessions();
+    });
+    var del = document.createElement('button'); del.type = 'button'; del.className = 'ntai-del';
+    del.textContent = '🗑'; del.setAttribute('aria-label', 'Delete this chat');
+    del.addEventListener('click', function () {
+      store.sessions = store.sessions.filter(function (x) { return x.id !== s.id; });
+      if (!store.sessions.length) session = newSession(store);
+      else if (session.id === s.id) { session = store.sessions[0]; store.activeId = session.id; }
+      saveStore(store); renderSession();
+    });
+    row.appendChild(open); row.appendChild(pin); row.appendChild(del);
+    return row;
+  }
   function renderSessions() {
     sessEl.innerHTML = '';
+    var pinEl = page.querySelector('.ntai-pinned');
+    var pinLabel = page.querySelector('[data-label="pinned"]');
+    if (pinEl) pinEl.innerHTML = '';
     var list = filterSessions(store.sessions, searchInput ? searchInput.value : '');
-    if (!list.length) {
-      sessEl.innerHTML = '<p style="color:#c3d4f5;padding:4px 8px">Chat မရှိသေးပါဘူးနော်</p>';
+    var pinned = list.filter(function (x) { return x.pinned; });
+    var rest = list.filter(function (x) { return !x.pinned; });
+    if (pinLabel) pinLabel.hidden = !pinned.length;
+    pinned.forEach(function (s) { if (pinEl) pinEl.appendChild(sessionRow(s)); });
+    if (!rest.length) {
+      sessEl.innerHTML = '<p style="color:#c3d4f5;padding:4px 8px">' +
+        (pinned.length ? 'အခြား Chat မရှိသေးပါဘူးနော်' : 'Chat မရှိသေးပါဘူးနော်') + '</p>';
       return;
     }
-    list.forEach(function (s) {
-      var row = document.createElement('div');
-      row.className = 'ntai-srow' + (s.id === session.id ? ' active' : '');
-      var open = document.createElement('button'); open.type = 'button';
-      open.innerHTML = esc(s.title || 'Chat') + '<small>' + esc(new Date(s.updated).toLocaleString()) + '</small>';
-      open.setAttribute('aria-label', 'Open chat ' + (s.title || ''));
-      open.addEventListener('click', function () {
-        session = s; store.activeId = s.id; saveStore(store);
-        page.classList.remove('drawer'); renderSession();
-      });
-      var del = document.createElement('button'); del.type = 'button'; del.className = 'ntai-del';
-      del.textContent = '🗑'; del.setAttribute('aria-label', 'Delete this chat');
-      del.addEventListener('click', function () {
-        store.sessions = store.sessions.filter(function (x) { return x.id !== s.id; });
-        if (!store.sessions.length) session = newSession(store);
-        else if (session.id === s.id) { session = store.sessions[0]; store.activeId = session.id; }
-        saveStore(store); renderSession();
-      });
-      row.appendChild(open); row.appendChild(del); sessEl.appendChild(row);
-    });
+    rest.forEach(function (s) { sessEl.appendChild(sessionRow(s)); });
   }
   function renderSession() {
     colEl.innerHTML = '';
@@ -3768,6 +3897,12 @@ function init() {
     });
     function done(r) { pendingAbort = null; clearInterval(workTimer); page.classList.remove('working'); typing.remove(); applyReply(r, viaVoice); collectTraining(text, r); }
     var history = session.messages.map(function (m) { return { role: m.role, content: m.text }; });
+    var persMap = { short: 'Reply very briefly and clearly.',
+      detail: 'Reply with full detailed explanation and examples.',
+      tech: 'Reply like a computer technician: step-by-step, practical checks first.' };
+    var persNow = (window.__ntaiPersonality && window.__ntaiPersonality()) || 'friendly';
+    if (persMap[persNow])
+      history.unshift({ role: 'user', content: '[Style preference: ' + persMap[persNow] + ']' });
     if (attach && attach.kind === 'text' && history.length)
       history[history.length - 1].content += '\n\n[Attached file: ' + attach.name + ']\n' + attach.text.slice(0, 8000);
     var started = Date.now();
@@ -4067,6 +4202,7 @@ function init() {
       e.preventDefault(); input.focus();
     } else if (e.key === 'Escape') {
       page.classList.remove('drawer');
+      var sp = page.querySelector('.ntai-setpage'); if (sp) sp.classList.remove('open');
       if (pendingAbort) pendingAbort.abort();
     }
   });
@@ -4112,15 +4248,218 @@ function init() {
     b.addEventListener('click', function () { page.classList.remove('drawer'); });
   });
   page.querySelector('[data-act="images"]').addEventListener('click', renderImages);
-  page.querySelector('[data-act="settings"]').addEventListener('click', function () {
-    page.querySelector('.ntai-settings').classList.toggle('open');
+  /* ---- v21: ChatGPT-style sidebar + full-page Settings ---- */
+  var setPage = page.querySelector('.ntai-setpage');
+  function syncUsage() {
+    var el = page.querySelector('[data-act="usage-text"]'); if (!el) return;
+    var msgs = 0;
+    store.sessions.forEach(function (x) { msgs += (x.messages || []).length; });
+    var rec = loadImageRecord();
+    var today = new Date().toDateString();
+    var imgsToday = rec && rec.day === today ? (rec.count || 0) : 0;
+    el.textContent = 'Chat ' + store.sessions.length + ' ခု · စာတို ' + msgs +
+      ' ခု · ဒီနေ့ ထုတ်ထားသောပုံ ' + imgsToday + ' / 10 ပုံ';
+  }
+  function openSettings(section) {
+    if (!setPage) return;
+    page.classList.remove('drawer');
+    setPage.classList.add('open'); setPage.scrollTop = 0;
+    syncUsage(); syncPersonality(); syncOfflineUi();
+    var nameIn = page.querySelector('[data-act="name-input"]');
+    if (nameIn) nameIn.value = store.name || '';
+    if (section) {
+      page.querySelectorAll('.ntai-set-panel[data-panel]').forEach(function (pn) {
+        if (pn.getAttribute('data-panel') !== 'info')
+          pn.classList.toggle('open', pn.getAttribute('data-panel') === section);
+      });
+      var row = page.querySelector('[data-set="' + section + '"]');
+      if (row) setTimeout(function () { row.scrollIntoView({ block: 'start' }); }, 60);
+    }
+  }
+  function closeSettings() { if (setPage) setPage.classList.remove('open'); }
+  page.querySelector('[data-act="settings-avatar"]').addEventListener('click', function () { openSettings(); });
+  page.querySelector('[data-act="customize"]').addEventListener('click', function () { openSettings('customize'); });
+  page.querySelector('[data-act="settings-back"]').addEventListener('click', closeSettings);
+  page.querySelector('[data-act="settings-info"]').addEventListener('click', function () {
+    var info = page.querySelector('[data-panel="info"]');
+    if (info) info.hidden = !info.hidden;
   });
+  page.querySelectorAll('[data-set]').forEach(function (row) {
+    row.addEventListener('click', function () {
+      var pn = page.querySelector('[data-panel="' + row.getAttribute('data-set') + '"]');
+      if (pn) pn.classList.toggle('open');
+      syncUsage();
+    });
+  });
+  var setSearch = page.querySelector('[data-act="settings-search"]');
+  if (setSearch) setSearch.addEventListener('input', function () {
+    var q = setSearch.value.trim().toLowerCase();
+    page.querySelectorAll('[data-setrow]').forEach(function (row) {
+      var hit = !q || (row.getAttribute('data-setrow') + ' ' + row.textContent).toLowerCase().indexOf(q) !== -1;
+      row.style.display = hit ? '' : 'none';
+      var pn = row.getAttribute('data-set') &&
+        page.querySelector('[data-panel="' + row.getAttribute('data-set') + '"]');
+      if (pn && q) pn.classList.toggle('open', hit);
+      else if (pn && !hit) pn.classList.remove('open');
+    });
+  });
+  page.querySelector('[data-act="switch-account"]').addEventListener('click', function () {
+    if (!aiUser) { openSettings('account'); startAiLogin(); return; }
+    if (!window.confirm('အကောင့်ပြောင်းမလား? လက်ရှိအကောင့်က ထွက်ပြီး Google အကောင့် ပြန်ရွေးရပါမယ်။')) return;
+    ensureAiAuth().then(function (auth) { return auth.signOut(); })
+      .then(function () { openSettings('account'); startAiLogin(); })
+      .catch(function () { openSettings('account'); });
+  });
+  /* personality */
+  var personality = 'friendly';
+  try { personality = window.localStorage.getItem('neotech-ai-personality') || 'friendly'; } catch (e) {}
+  function syncPersonality() {
+    page.querySelectorAll('[data-personality]').forEach(function (b) {
+      b.classList.toggle('sel', b.getAttribute('data-personality') === personality);
+    });
+  }
+  page.querySelectorAll('[data-personality]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      personality = b.getAttribute('data-personality');
+      try { window.localStorage.setItem('neotech-ai-personality', personality); } catch (e) {}
+      syncPersonality();
+    });
+  });
+  syncPersonality();
+  window.__ntaiPersonality = function () { return personality; };
+  var nameSave = page.querySelector('[data-act="name-save"]');
+  if (nameSave) nameSave.addEventListener('click', function () {
+    var v = page.querySelector('[data-act="name-input"]').value.trim();
+    store.name = v; saveStore(store); renderSession();
+    nameSave.textContent = '✅ သိမ်းပြီးပြီ';
+    setTimeout(function () { nameSave.textContent = '💾 နာမည် သိမ်းရန်'; }, 1600);
+  });
+  page.querySelectorAll('[data-theme-choice-btn]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      runAction({ type: 'theme', theme: b.getAttribute('data-theme-choice-btn') });
+    });
+  });
+  /* notifications (honest: stored preference + browser permission) */
+  var notifToggle = page.querySelector('[data-act="notif-toggle"]');
+  var notifStatus = page.querySelector('[data-act="notif-status"]');
+  function syncNotif() {
+    var on = false;
+    try { on = window.localStorage.getItem('neotech-ai-notifications') === '1'; } catch (e) {}
+    if (notifToggle) notifToggle.checked = on;
+    if (notifStatus && typeof Notification !== 'undefined')
+      notifStatus.textContent = 'Browser ခွင့်ပြုချက်: ' +
+        (Notification.permission === 'granted' ? 'ဖွင့်ထားပါတယ် ✅'
+          : Notification.permission === 'denied' ? 'ပိတ်ထားပါတယ် — Browser Settings က ပြန်ဖွင့်ပေးပါနော်'
+          : 'မတောင်းရသေးပါ') + '။ Spam မပို့ပါ။';
+  }
+  if (notifToggle) notifToggle.addEventListener('change', function () {
+    try { window.localStorage.setItem('neotech-ai-notifications', notifToggle.checked ? '1' : '0'); } catch (e) {}
+    syncNotif();
+  });
+  var notifBtn = page.querySelector('[data-act="notif-permission"]');
+  if (notifBtn) notifBtn.addEventListener('click', function () {
+    if (typeof Notification === 'undefined') {
+      if (notifStatus) notifStatus.textContent = 'ဒီ Browser/App မှာ Notification မရသေးပါနော်။';
+      return;
+    }
+    Notification.requestPermission().then(syncNotif).catch(syncNotif);
+  });
+  syncNotif();
+  /* ---- Library / Projects / Explore views ---- */
+  function viewHead(title, sub) {
+    colEl.innerHTML = '';
+    var head = document.createElement('div'); head.className = 'ntai-welcome';
+    head.innerHTML = '<img class="ntai-doll lg" style="width:88px!important;height:88px!important;display:block!important;margin:0 auto!important;border-radius:50%;object-fit:cover" src="' + NEOTECH_DOLL + '" alt="NeoTech">' +
+      '<h1 style="font-size:30px">' + esc(title) + '</h1><p>' + esc(sub) + '</p>';
+    colEl.appendChild(head);
+    renderChips([]); page.classList.remove('drawer'); scrollEl.scrollTop = 0;
+    return head;
+  }
+  function viewRow(icon, title, sub, fn) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ntai-viewrow';
+    b.innerHTML = '<span style="font-size:23px">' + icon + '</span><span>' + esc(title) +
+      (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>';
+    b.addEventListener('click', fn);
+    colEl.appendChild(b);
+    return b;
+  }
+  function renderLibrary() {
+    var pinned = store.sessions.filter(function (x) { return x.pinned; });
+    var imgs = collectImages(store.sessions);
+    viewHead('📚 Library', 'သိမ်းထားသော Chat နဲ့ ပုံတွေပါနော်။');
+    viewRow('🖼️', 'ပုံများ (' + imgs.length + ')', 'NeoTech AI ထုတ်ပေးထားသော ပုံများ', renderImages);
+    if (!pinned.length)
+      viewRow('📌', 'Pinned Chat မရှိသေးပါ', 'Sidebar မှာ Chat ဘေးက 📌 ကို နှိပ်ရင် ဒီမှာ သိမ်းထားပေးပါမယ်', function () {
+        page.classList.add('drawer');
+      });
+    pinned.forEach(function (s) {
+      viewRow('📌', s.title || 'Chat', new Date(s.updated).toLocaleString(), function () {
+        session = s; store.activeId = s.id; saveStore(store); renderSession();
+      });
+    });
+  }
+  function loadProjects() {
+    try {
+      var list = JSON.parse(window.localStorage.getItem('neotech-ai-projects') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function saveProjects(list) {
+    try { window.localStorage.setItem('neotech-ai-projects', JSON.stringify(list)); } catch (e) {}
+  }
+  function renderProjects() {
+    var projects = loadProjects();
+    viewHead('📁 Projects', 'Chat တွေကို Project အလိုက် စုထားလို့ရပါတယ်နော်။');
+    viewRow('＋', 'Project အသစ် ဆောက်ရန်', 'လက်ရှိ Chat ကိုပါ ထည့်ပေးပါမယ်', function () {
+      var name = window.prompt('Project နာမည် ရေးပါနော်');
+      if (!name || !name.trim()) return;
+      projects.unshift({ id: 'p' + Date.now().toString(36), name: name.trim(),
+        chatIds: [session.id], created: Date.now() });
+      saveProjects(projects); renderProjects();
+    });
+    if (!projects.length)
+      viewRow('📁', 'Project မရှိသေးပါ', 'အပေါ်က ＋ ကို နှိပ်ပြီး စဆောက်ပါနော်', function () {});
+    projects.forEach(function (pr) {
+      var chats = store.sessions.filter(function (x) { return pr.chatIds.indexOf(x.id) !== -1; });
+      viewRow('📁', pr.name, 'Chat ' + chats.length + ' ခု · နှိပ်ရင် လက်ရှိ Chat ထည့်မယ်', function () {
+        if (pr.chatIds.indexOf(session.id) === -1) pr.chatIds.push(session.id);
+        saveProjects(projects); renderProjects();
+      });
+      chats.forEach(function (s) {
+        viewRow('💬', s.title || 'Chat', pr.name, function () {
+          session = s; store.activeId = s.id; saveStore(store); renderSession();
+        });
+      });
+      viewRow('🗑', pr.name + ' ဖျက်ရန်', 'Project ပဲ ဖျက်မှာပါ — Chat မပျက်ပါ', function () {
+        if (!window.confirm('"' + pr.name + '" Project ကို ဖျက်မလား? Chat တွေကတော့ မပျက်ပါ။')) return;
+        saveProjects(loadProjects().filter(function (x) { return x.id !== pr.id; }));
+        renderProjects();
+      });
+    });
+  }
+  function renderExplore() {
+    viewHead('🧭 Explore', 'NeoTech AI နဲ့ လုပ်လို့ရတာတွေ စမ်းကြည့်ပါနော်။');
+    [['🖥️', 'Software ရှာရန်', 'Software ရှာရန်'],
+     ['🎨', 'ပုံထုတ်ရန်', 'ပုံထုတ်ရန်'],
+     ['🔧', 'Computer ပြဿနာ ဖြေရှင်းရန်', 'Computer ပြင်ရန်'],
+     ['💰', 'NeoTech POS ဈေးနှုန်း', 'POS ဈေးနှုန်း ဘယ်လောက်လဲ'],
+     ['🎬', 'Video ကြည့်ရန်', 'Video ရှာပေး'],
+     ['📍', 'ဆိုင်လိပ်စာ/ဖုန်း', 'ဆိုင်လိပ်စာ/ဖုန်း'],
+     ['🎛️', 'Website မှာ ဘာတွေ ခိုင်းလို့ရလဲ', 'Website မှာ ဘာတွေ ခိုင်းလို့ရလဲ']
+    ].forEach(function (it) {
+      viewRow(it[0], it[1], '', function () { send(it[2]); });
+    });
+  }
+  page.querySelector('[data-act="library"]').addEventListener('click', renderLibrary);
+  page.querySelector('[data-act="projects"]').addEventListener('click', renderProjects);
+  page.querySelector('[data-act="explore"]').addEventListener('click', renderExplore);
   page.querySelector('[data-act="clear-name"]').addEventListener('click', function () {
     store.name = ''; saveStore(store); renderSession();
   });
   page.querySelector('[data-act="clear-all"]').addEventListener('click', function () {
+    if (!window.confirm('Chat အားလုံး ဖျက်မလား? ပြန်မရတော့ပါနော်။')) return;
     store.sessions = []; session = newSession(store); saveStore(store);
-    page.classList.remove('drawer'); renderSession();
+    page.classList.remove('drawer'); closeSettings(); renderSession();
   });
   page.querySelector('[data-act="search"]').addEventListener('click', function () {
     searchInput.hidden = !searchInput.hidden;
@@ -4335,6 +4674,21 @@ function init() {
   function renderAccount() {
     var box = page.querySelector('.ntai-account'); if (!box) return;
     var st = authUiState(aiUser);
+    var face = page.querySelector('[data-avatar-face]');
+    var setName = page.querySelector('[data-set-name]');
+    var setAva = page.querySelector('[data-set-ava]');
+    var initial = st.loggedIn ? (st.label || 'U').trim().charAt(0).toUpperCase() : '👤';
+    if (face) {
+      if (st.loggedIn && st.photo)
+        face.outerHTML = '<img data-avatar-face alt="" src="' + esc(st.photo) + '">';
+      else
+        face.outerHTML = '<span class="ava" data-avatar-face>' + esc(initial) + '</span>';
+    }
+    if (setName) setName.textContent = st.loggedIn ? st.label : 'Guest';
+    if (setAva) {
+      if (st.loggedIn && st.photo) setAva.innerHTML = '<img alt="" src="' + esc(st.photo) + '">';
+      else setAva.textContent = initial;
+    }
     if (!st.loggedIn) {
       box.innerHTML = '<div class="row"><span class="ava">👤</span><span class="nm">Guest</span>' +
         '<button type="button" data-act="ai-login">Login</button></div>' +
