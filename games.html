@@ -1259,7 +1259,7 @@ function render(){var q=(searchEl.value||"").trim().toLowerCase();grid.innerHTML
   c.querySelectorAll("span")[1].textContent=g.my;
   c.addEventListener("click",function(){openGame(id);});
   grid.appendChild(c);});
- countEl.textContent="🕹️ တန်းဆော့ရန် Game စုစုပေါင်း ၇၃ ခု (အပေါ်မှာ ၅ ခု + ဒီမှာ ၄၈ ခု)"+(shown<48?" · ပြထားတာ "+shown+" ခု":"");
+ countEl.textContent="🕹️ တန်းဆော့ရန် Game စုစုပေါင်း ၇၃ ခု (အပေါ်မှာ ၅ ခု + ဒီမှာ ၆၈ ခု)"+(shown<68?" · ပြထားတာ "+shown+" ခု":"");
  /* also filter the original 5 cards above */
  document.querySelectorAll(".ntg-card[data-play]").forEach(function(c){
   var show=!q||c.textContent.toLowerCase().indexOf(q)>-1;
