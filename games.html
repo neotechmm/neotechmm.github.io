@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🎮 NeoTech Games — Website ထဲဆော့ရန် နှင့် အခမဲ့ PC Game Download | NeoTech Computer</title>
-<meta name="description" content="NeoTech Games — mini-game ၇၃ ခု website ထဲမှာ တန်းဆော့ရန်၊ အခမဲ့ PC game 93 ခု တိုက်ရိုက် download လုပ်ပြီး install တင်ဆော့ရန်။ NeoTech Computer 09692887691">
+<meta name="description" content="NeoTech Games — mini-game ၉၃ ခု website ထဲမှာ တန်းဆော့ရန်၊ အခမဲ့ PC game 113 ခု တိုက်ရိုက် download လုပ်ပြီး install တင်ဆော့ရန်။ NeoTech Computer 09692887691">
 <link rel="manifest" href="games.webmanifest">
 <meta name="theme-color" content="#08264f">
 <link rel="icon" type="image/png" href="icons/games-icon-192.png">
@@ -1259,7 +1259,7 @@ function render(){var q=(searchEl.value||"").trim().toLowerCase();grid.innerHTML
   c.querySelectorAll("span")[1].textContent=g.my;
   c.addEventListener("click",function(){openGame(id);});
   grid.appendChild(c);});
- countEl.textContent="🕹️ တန်းဆော့ရန် Game စုစုပေါင်း ၇၃ ခု (အပေါ်မှာ ၅ ခု + ဒီမှာ ၆၈ ခု)"+(shown<68?" · ပြထားတာ "+shown+" ခု":"");
+ countEl.textContent="🕹️ တန်းဆော့ရန် Game စုစုပေါင်း ၉၃ ခု (အပေါ်မှာ ၅ ခု + ဒီမှာ ၈၈ ခု)"+(shown<68?" · ပြထားတာ "+shown+" ခု":"");
  /* also filter the original 5 cards above */
  document.querySelectorAll(".ntg-card[data-play]").forEach(function(c){
   var show=!q||c.textContent.toLowerCase().indexOf(q)>-1;
@@ -2089,6 +2089,760 @@ def("treasure","🏴‍☠️","Treasure Hunt","ရတနာရှာဂိမ�
  score();setMsg("🏝️ အကွက်တစ်ခုခု တူးကြည့်ပါ");
 });
 
+/* Daily 2026-12-27: +20 playable games */
+def("memorypairs","🧠","Memory Pairs","မှတ်ဉာဏ်အတွဲရှာဂိမ်း","brain","ကတ် ၁၆ ကတ်ကို နှိပ်လှန်ပြီး ပုံတူအတွဲ ၈ တွဲ ရှာပါ။ Computer မှာ မြှားခလုတ်/WASD နဲ့ ရွေးပြီး Space နဲ့ လှန်နိုင်ပါတယ်။ နှိပ်ချက်နည်းနည်းနဲ့ ပြီးအောင် မှတ်ထားပါ။",function(){
+ var icons=["🍎","🚗","🐶","⭐","🎸","⚽","🌸","🚀"];
+ var deck=shuffle(icons.concat(icons)),open=[],matched={},moves=0,lock=false,cursor=0,cells=[];
+ var b=board(4,62);body.appendChild(b);
+ function draw(){cells.forEach(function(c,i){
+   c.textContent=matched[i]||open.indexOf(i)>-1?deck[i]:"❓";
+   c.style.background=matched[i]?"#15803d":open.indexOf(i)>-1?"#1d4ed8":"#16265a";
+   c.style.outline=i===cursor?"3px solid #facc15":"none";});
+  var pairs=Object.keys(matched).length/2;
+  setScore("အတွဲ: "+pairs+"/8 · နှိပ်ချက်: "+moves);
+  if(pairs===8)setMsg("🎉 နိုင်ပြီ! နှိပ်ချက် "+moves+" ချက်နဲ့ အတွဲအကုန် ရှာနိုင်ခဲ့တယ်");}
+ function flip(i){if(lock||matched[i]||open.indexOf(i)>-1)return;
+  cursor=i;open.push(i);moves++;draw();
+  if(open.length===2){lock=true;var a=open[0],c=open[1];
+   later(650,function(){lock=false;
+    if(deck[a]===deck[c]){matched[a]=1;matched[c]=1;setMsg("✅ အတွဲမှန်ပြီ! "+deck[a]);}
+    else setMsg("❌ မတူဘူး — နေရာ မှတ်ထားပါ");
+    open=[];draw();});}}
+ for(var i=0;i<16;i++)(function(i){var c=cellBtn(62);cells.push(c);b.appendChild(c);
+  c.addEventListener("click",function(){flip(i);});})(i);
+ function moveCursor(dx,dy){var x=Math.max(0,Math.min(3,cursor%4+dx));
+  var y=Math.max(0,Math.min(3,((cursor/4)|0)+dy));cursor=y*4+x;draw();}
+ keys(function(k){if(k==="ArrowUp")moveCursor(0,-1);if(k==="ArrowDown")moveCursor(0,1);
+  if(k==="ArrowLeft")moveCursor(-1,0);if(k==="ArrowRight")moveCursor(1,0);
+  if(k===" ")flip(cursor);});
+ pad(function(d){if(d==="up")moveCursor(0,-1);if(d==="down")moveCursor(0,1);
+  if(d==="left")moveCursor(-1,0);if(d==="right")moveCursor(1,0);});
+ draw();setMsg("ကတ်နှစ်ကတ် လှန်ပြီး အတွဲရှာပါ");
+});
+def("pipeconnect","🔧","Pipe Connect","ပိုက်ဆက်ဂိမ်း","brain","ပိုက်အကွက်ကို နှိပ်ရင် လှည့်ပါတယ်။ ဘယ်ဘက် 💧 ရေကနေ ညာဘက် 🏠 အိမ်အထိ ရေစီးလမ်း ဆက်ပါ။ မြှားခလုတ်/WASD + Space နဲ့လည်း လှည့်နိုင်ပါတယ်။",function(){
+ var N=4,moves=0,won=false,cursor=0,cells=[];
+ var types=["e","e","s","e","s","e","e","s","e","e","s","s","s","e","s","e"];
+ var rots=types.map(function(){return rnd(4);});
+ rots[4]=1;rots[5]=0;rots[9]=2;rots[10]=1;rots[11]=1;
+ function opens(i){var r=rots[i];
+  if(types[i]==="s")return r%2===0?[3,1]:[0,2];
+  return[[0,1],[1,2],[2,3],[3,0]][r];}
+ function connected(){var seen={},stack=[4];
+  if(opens(4).indexOf(3)<0)return seen;
+  while(stack.length){var i=stack.pop();if(seen[i])continue;seen[i]=1;
+   var x=i%N,y=(i/N)|0;
+   opens(i).forEach(function(d){var nx=x+[0,1,0,-1][d],ny=y+[-1,0,1,0][d];
+    if(nx<0||ny<0||nx>=N||ny>=N)return;
+    var j=ny*N+nx,opp=(d+2)%4;
+    if(opens(j).indexOf(opp)>-1&&!seen[j])stack.push(j);});}
+  return seen;}
+ var b=board(N,62);body.appendChild(b);
+ function glyph(i){if(types[i]==="s")return rots[i]%2===0?"━":"┃";
+  return["┗","┏","┓","┛"][rots[i]];}
+ function draw(){var seen=connected();
+  cells.forEach(function(c,i){c.textContent=glyph(i);
+   c.style.color=seen[i]?"#38bdf8":"#e2e8f0";
+   c.style.background=seen[i]?"#0c4a6e":"#16265a";
+   c.style.outline=i===cursor?"3px solid #facc15":"none";});
+  setScore("💧 ➜ 🏠 · လှည့်ချက်: "+moves);
+  if(!won&&seen[11]&&opens(11).indexOf(1)>-1){won=true;
+   setMsg("🎉 ရေရောက်ပြီ! လှည့်ချက် "+moves+" ချက်နဲ့ ပိုက်ဆက်နိုင်ခဲ့တယ်");}}
+ function rotate(i){if(won)return;cursor=i;rots[i]=(rots[i]+1)%4;moves++;draw();
+  if(!won)setMsg("ပိုက်လှည့်ပြီး လမ်းဆက်ပါ");}
+ for(var i=0;i<16;i++)(function(i){var c=cellBtn(62);cells.push(c);b.appendChild(c);
+  c.addEventListener("click",function(){rotate(i);});})(i);
+ function moveCursor(dx,dy){var x=Math.max(0,Math.min(3,cursor%4+dx));
+  var y=Math.max(0,Math.min(3,((cursor/4)|0)+dy));cursor=y*4+x;draw();}
+ keys(function(k){if(k==="ArrowUp")moveCursor(0,-1);if(k==="ArrowDown")moveCursor(0,1);
+  if(k==="ArrowLeft")moveCursor(-1,0);if(k==="ArrowRight")moveCursor(1,0);
+  if(k===" ")rotate(cursor);});
+ pad(function(d){if(d==="up")moveCursor(0,-1);if(d==="down")moveCursor(0,1);
+  if(d==="left")moveCursor(-1,0);if(d==="right")moveCursor(1,0);});
+ draw();setMsg("ဒုတိယတန်း ဘယ်ဘက်ကနေ တတိယတန်း ညာဘက်အထိ ဆက်ပါ");
+});
+def("lasermirror","🪞","Laser Mirror","လေဆာမှန်ဂိမ်း","brain","မှန် / နဲ့ \\ ကို နှိပ်ရင် ပြောင်းပါတယ်။ ဘယ်ဘက်က 🔴 လေဆာကို မှန်တွေနဲ့ လမ်းညွှန်ပြီး 🎯 ပစ်မှတ်ကို ထိအောင် လုပ်ပါ။ မြှားခလုတ်/WASD + Space လည်း ရပါတယ်။",function(){
+ var N=5,moves=0,won=false,cursor=0,cells=[];
+ var mirrors={12:"\\",2:"\\",20:"/",23:"\\"};
+ var blocks={13:1,0:1,18:1};
+ function trace(){var path={},x=0,y=2,dx=1,dy=0,hit=false,guard=0;
+  while(guard++<60){if(x<0||y<0||x>=N||y>=N)break;
+   var i=y*N+x;if(blocks[i])break;
+   path[i]=1;
+   if(x===4&&y===0){hit=true;break;}
+   if(mirrors[i]){var t;
+    if(mirrors[i]==="/"){t=dx;dx=-dy;dy=-t;}
+    else{t=dx;dx=dy;dy=t;}}
+   x+=dx;y+=dy;}
+  return{path:path,hit:hit};}
+ var b=board(N,54);body.appendChild(b);
+ function draw(){var r=trace();
+  cells.forEach(function(c,i){var x=i%N,y=(i/N)|0;
+   c.textContent=blocks[i]?"🧱":mirrors[i]?mirrors[i]:(x===4&&y===0)?"🎯":(x===0&&y===2)?"🔴":r.path[i]?"•":"";
+   c.style.color=mirrors[i]?"#facc15":"#f87171";
+   c.style.background=r.path[i]?"#450a0a":"#16265a";
+   c.style.outline=i===cursor?"3px solid #38bdf8":"none";});
+  setScore("လှည့်ချက်: "+moves);
+  if(r.hit&&!won){won=true;setMsg("🎉 ပစ်မှတ်ထိပြီ! လှည့်ချက် "+moves+" ချက်နဲ့ နိုင်ခဲ့တယ်");}}
+ function toggle(i){if(won||!mirrors[i]){cursor=i;draw();return;}
+  cursor=i;mirrors[i]=mirrors[i]==="/"? "\\":"/";moves++;draw();
+  if(!won)setMsg("လေဆာလမ်းကြောင်း ကြည့်ပြီး မှန်လှည့်ပါ");}
+ for(var i=0;i<25;i++)(function(i){var c=cellBtn(54);cells.push(c);b.appendChild(c);
+  c.addEventListener("click",function(){toggle(i);});})(i);
+ function moveCursor(dx,dy){var x=Math.max(0,Math.min(4,cursor%5+dx));
+  var y=Math.max(0,Math.min(4,((cursor/5)|0)+dy));cursor=y*5+x;draw();}
+ keys(function(k){if(k==="ArrowUp")moveCursor(0,-1);if(k==="ArrowDown")moveCursor(0,1);
+  if(k==="ArrowLeft")moveCursor(-1,0);if(k==="ArrowRight")moveCursor(1,0);
+  if(k===" ")toggle(cursor);});
+ pad(function(d){if(d==="up")moveCursor(0,-1);if(d==="down")moveCursor(0,1);
+  if(d==="left")moveCursor(-1,0);if(d==="right")moveCursor(1,0);});
+ draw();setMsg("အလယ်တန်းက မှန်ကို အရင် စမ်းလှည့်ကြည့်ပါ");
+});
+def("watersort","🧪","Water Sort","ရေအရောင်ခွဲဂိမ်း","brain","ပြွန်တစ်ခုကို နှိပ်ရွေး၊ နောက်ပြွန်ကို နှိပ်ရင် အပေါ်ဆုံးအရောင် လောင်းထည့်ပါတယ်။ အရောင်တစ်ခုချင်း ပြွန်တစ်ခုတည်းမှာ စုပါ။ Computer မှာ ၁–၄ ခလုတ်လည်း ရပါတယ်။",function(){
+ var tubes=[["🔵","🟢","🔴","🟢"],["🟢","🔵","🟢","🔴"],["🔴","🔵","🔴","🔵"],[]];
+ var sel=-1,moves=0,won=false,views=[];
+ var wrap=el('<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap"></div>');
+ body.appendChild(wrap);
+ function done(){return tubes.every(function(t){return t.length===0||
+   (t.length===4&&t.every(function(v){return v===t[0];}));});}
+ function draw(){views.forEach(function(v,i){
+   var lines=[];
+   for(var k=3;k>=0;k--)lines.push(tubes[i][k]||"⬜");
+   v.innerHTML=(i+1)+"<br>"+lines.join("<br>");
+   v.style.border=sel===i?"4px solid #facc15":"3px solid #38bdf8";});
+  setScore("လောင်းချက်: "+moves);
+  if(done()&&!won){won=true;setMsg("🎉 အရောင်ခွဲပြီးပြီ! လောင်းချက် "+moves+" ချက်နဲ့ နိုင်ခဲ့တယ်");}}
+ function tap(i){if(won)return;
+  if(sel<0){if(tubes[i].length){sel=i;setMsg((i+1)+" ပြွန်ကို ရွေးပြီ — လောင်းမယ့်ပြွန် နှိပ်ပါ");}draw();return;}
+  if(sel===i){sel=-1;draw();return;}
+  var from=tubes[sel],to=tubes[i];
+  if(!from.length||to.length>=4){setMsg("⚠️ ဒီပြွန်ထဲ လောင်းလို့ မရဘူး");sel=-1;draw();return;}
+  var color=from[from.length-1];
+  if(to.length&&to[to.length-1]!==color){setMsg("⚠️ အရောင်တူပေါ်ပဲ လောင်းလို့ ရပါတယ်");sel=i;draw();return;}
+  var run=0;
+  while(run<from.length&&from[from.length-1-run]===color)run++;
+  var n=Math.min(run,4-to.length);
+  for(var k=0;k<n;k++)to.push(from.pop());
+  moves++;sel=-1;draw();
+  if(!won)setMsg("✅ လောင်းပြီ");}
+ for(var i=0;i<4;i++)(function(i){
+  var v=el('<div style="font-size:30px;line-height:1.25;text-align:center;padding:8px 10px;border-radius:0 0 18px 18px;background:#0b1e47;cursor:pointer;min-width:56px"></div>');
+  views.push(v);wrap.appendChild(v);
+  v.addEventListener("click",function(){tap(i);});})(i);
+ keys(function(k){var n=parseInt(k,10);if(n>=1&&n<=4)tap(n-1);});
+ draw();setMsg("ပြွန်ရွေးပြီး အရောင်တူပေါ် လောင်းပါ");
+});
+def("dotsboxes","⬛","Dots and Boxes","အစက်ဆက်အကွက်ဂိမ်း","brain","အစက်နှစ်စက်ကြားက မျဉ်းနေရာကို နှိပ်ပြီး ဆက်ပါ။ အကွက်တစ်ကွက် ပြည့်အောင် ပိတ်နိုင်ရင် အမှတ်ရပြီး နောက်တစ်ချက် ထပ်ကစားရပါတယ်။ AI နဲ့ ပြိုင်ရပါမယ်။ မြှားခလုတ်/WASD + Space လည်း ရပါတယ်။",function(){
+ var H=[],V=[],owner=[],cells=[],cursor=1,over=false,busy=false;
+ var y,x;
+ for(y=0;y<4;y++){H.push([0,0,0]);}
+ for(y=0;y<3;y++){V.push([0,0,0,0]);owner.push(["","",""]);}
+ var b=board(7,40);body.appendChild(b);
+ function scores(){var me=0,ai=0;
+  owner.forEach(function(r){r.forEach(function(v){if(v==="me")me++;if(v==="ai")ai++;});});
+  return[me,ai];}
+ function draw(){cells.forEach(function(c,i){var gx=i%7,gy=(i/7)|0;
+   if(gx%2===0&&gy%2===0){c.textContent="•";c.style.background="#0b1e47";c.style.color="#e2e8f0";}
+   else if(gy%2===0){var on=H[gy/2][(gx-1)/2];c.textContent="━";
+    c.style.background="#16265a";c.style.color=on?"#facc15":"#334155";}
+   else if(gx%2===0){var on2=V[(gy-1)/2][gx/2];c.textContent="┃";
+    c.style.background="#16265a";c.style.color=on2?"#facc15":"#334155";}
+   else{var o=owner[(gy-1)/2][(gx-1)/2];c.textContent=o==="me"?"🙂":o==="ai"?"🤖":"";
+    c.style.background=o==="me"?"#14532d":o==="ai"?"#7f1d1d":"#0b1e47";}
+   c.style.outline=i===cursor?"3px solid #38bdf8":"none";});
+  var s=scores();setScore("❤️ကိုကို့❤️ "+s[0]+" · 🤖 AI "+s[1]+" / 9 ကွက်");}
+ function claimBoxes(who){var got=0;
+  for(var by=0;by<3;by++)for(var bx=0;bx<3;bx++){
+   if(!owner[by][bx]&&H[by][bx]&&H[by+1][bx]&&V[by][bx]&&V[by][bx+1]){
+    owner[by][bx]=who;got++;}}
+  return got;}
+ function freeEdges(){var out=[];
+  for(var ey=0;ey<4;ey++)for(var ex=0;ex<3;ex++)if(!H[ey][ex])out.push(["h",ey,ex]);
+  for(var vy=0;vy<3;vy++)for(var vx=0;vx<4;vx++)if(!V[vy][vx])out.push(["v",vy,vx]);
+  return out;}
+ function finishIfDone(){var s=scores();
+  if(s[0]+s[1]>=9){over=true;draw();
+   setMsg(s[0]>s[1]?"🎉 နိုင်ပြီ! "+s[0]+" – "+s[1]:s[0]<s[1]?"😅 AI နိုင်သွားတယ် "+s[0]+" – "+s[1]:"🤝 သရေကျတယ်");
+   return true;}
+  return false;}
+ function aiMove(){if(over)return;
+  var edges=freeEdges();if(!edges.length)return;
+  var pick=null;
+  edges.forEach(function(e){
+   if(e[0]==="h")H[e[1]][e[2]]=1;else V[e[1]][e[2]]=1;
+   var would=0;
+   for(var by=0;by<3;by++)for(var bx=0;bx<3;bx++)
+    if(!owner[by][bx]&&H[by][bx]&&H[by+1][bx]&&V[by][bx]&&V[by][bx+1])would++;
+   if(e[0]==="h")H[e[1]][e[2]]=0;else V[e[1]][e[2]]=0;
+   if(would&&!pick)pick=e;});
+  if(!pick)pick=edges[rnd(edges.length)];
+  if(pick[0]==="h")H[pick[1]][pick[2]]=1;else V[pick[1]][pick[2]]=1;
+  var got=claimBoxes("ai");draw();
+  if(finishIfDone())return;
+  if(got){setMsg("🤖 AI အကွက်ရလို့ ထပ်ကစားမယ်");later(650,aiMove);}
+  else{busy=false;setMsg("❤️ကိုကို့❤️ အလှည့် — မျဉ်းတစ်ခု ဆက်ပါ");}}
+ function play(i){if(over||busy)return;cursor=i;
+  var gx=i%7,gy=(i/7)|0,placed=false;
+  if(gy%2===0&&gx%2===1&&!H[gy/2][(gx-1)/2]){H[gy/2][(gx-1)/2]=1;placed=true;}
+  else if(gx%2===0&&gy%2===1&&!V[(gy-1)/2][gx/2]){V[(gy-1)/2][gx/2]=1;placed=true;}
+  if(!placed){draw();return;}
+  var got=claimBoxes("me");draw();
+  if(finishIfDone())return;
+  if(got)setMsg("🎉 အကွက်ရပြီ! နောက်တစ်ချက် ထပ်ကစားပါ");
+  else{busy=true;setMsg("🤖 AI ကစားနေတယ်…");later(550,aiMove);}}
+ for(var i=0;i<49;i++)(function(i){var c=cellBtn(40);cells.push(c);b.appendChild(c);
+  c.addEventListener("click",function(){play(i);});})(i);
+ function moveCursor(dx,dy){var cx=Math.max(0,Math.min(6,cursor%7+dx));
+  var cy=Math.max(0,Math.min(6,((cursor/7)|0)+dy));cursor=cy*7+cx;draw();}
+ keys(function(k){if(k==="ArrowUp")moveCursor(0,-1);if(k==="ArrowDown")moveCursor(0,1);
+  if(k==="ArrowLeft")moveCursor(-1,0);if(k==="ArrowRight")moveCursor(1,0);
+  if(k===" ")play(cursor);});
+ pad(function(d){if(d==="up")moveCursor(0,-1);if(d==="down")moveCursor(0,1);
+  if(d==="left")moveCursor(-1,0);if(d==="right")moveCursor(1,0);});
+ draw();setMsg("မှိန်နေတဲ့ မျဉ်းနေရာကို နှိပ်ဆက်ပါ");
+});
+def("flagquiz","🚩","Flag Quiz","အလံဉာဏ်စမ်း","brain","အလံကြည့်ပြီး နိုင်ငံအမည် ရွေးပါ။ Computer မှာ ၁–၄ ခလုတ်နဲ့လည်း ရွေးနိုင်ပါတယ်။ ၁၀ ပုဒ်ပါ။",function(){
+ var bank=[["🇯🇵","Japan"],["🇹🇭","Thailand"],["🇮🇳","India"],["🇨🇳","China"],["🇰🇷","South Korea"],["🇸🇬","Singapore"],["🇲🇾","Malaysia"],["🇮🇩","Indonesia"],["🇻🇳","Vietnam"],["🇵🇭","Philippines"],["🇬🇧","United Kingdom"],["🇫🇷","France"],["🇦🇺","Australia"],["🇲🇲","Myanmar"],["🇺🇸","United States"],["🇨🇦","Canada"]];
+ shuffle(bank);bank=bank.slice(0,10);
+ var q=0,score=0,lock=false,choices=[],answer="";
+ var show=el('<div class="ntg2-big"></div>');body.appendChild(show);
+ var opts=row();body.appendChild(opts);
+ function choose(c){if(lock)return;lock=true;
+  if(c===answer){score++;setMsg("✅ မှန်တယ်!");}else setMsg("❌ မှားတယ် — အဖြေ "+answer);
+  setScore("ပုဒ်: "+q+"/10 · မှန်: "+score);later(700,next);}
+ function next(){lock=false;
+  if(q>=10){lock=true;choices=[];show.textContent="🏁";opts.innerHTML="";
+   setMsg("ပြီးပြီ! ၁၀ ပုဒ်မှာ "+score+" ပုဒ် မှန်ခဲ့တယ်");return;}
+  answer=bank[q][1];show.textContent=bank[q][0];q++;
+  var others=shuffle(["Japan","Thailand","India","China","South Korea","Singapore","Malaysia","Indonesia","Vietnam","Philippines","United Kingdom","France","Australia","Myanmar","United States","Canada"].filter(function(c){return c!==answer;}));
+  choices=shuffle([answer,others[0],others[1],others[2]]);
+  opts.innerHTML="";
+  choices.forEach(function(c,i){opts.appendChild(btn((i+1)+". "+c,function(){choose(c);}));});
+  setScore("ပုဒ်: "+q+"/10 · မှန်: "+score);}
+ keys(function(k){var n=parseInt(k,10);if(n>=1&&n<=4&&choices[n-1]!==undefined)choose(choices[n-1]);});
+ next();setMsg("ဒီအလံက ဘယ်နိုင်ငံလဲ?");
+});
+def("flappybird","🐤","Flappy Bird","ငှက်ပျံဂိမ်း","fast","Space / ⬆ / မောက်နှိပ် / ဖုန်းထိရင် ငှက် အပေါ်ခုန်ပါတယ်။ ပိုက်အပေါက်ကြားက ဖြတ်ပျံပါ။ ပိုက်နဲ့ မြေကြီးကို ထိရင် ရှုံးပါတယ်။",function(){
+ var cv=canvas(480,420),ctx=cv.getContext("2d");
+ var y=200,vy=0,pipes=[],score=0,over=false,started=false,frame=0;
+ function flap(){if(over)return;started=true;vy=-7.2;setMsg("");}
+ pointer(cv,function(t){if(t==="down")flap();});
+ keys(function(k){if(k===" "||k==="ArrowUp")flap();});
+ pad(function(d){if(d==="up")flap();});
+ body.appendChild(row(btn("🐤 ပျံရန် (Space)",flap)));
+ setScore("အမှတ်: 0");setMsg("Space နှိပ်ပြီး စပျံပါ");
+ loop(function(dt){var s=dt/16.7;frame+=s;
+  if(started&&!over){vy+=0.42*s;y+=vy*s;
+   if(frame>95){frame=0;pipes.push({x:500,gap:70+rnd(220),passed:false});}
+   pipes.forEach(function(p){p.x-=2.7*s;
+    if(!p.passed&&p.x<90){p.passed=true;score++;setScore("အမှတ်: "+score);setMsg("✅ +1");}
+    if(p.x<118&&p.x+64>82&&(y-16<p.gap||y+16>p.gap+128))over=true;});
+   pipes=pipes.filter(function(p){return p.x>-80;});
+   if(y>398||y<16)over=true;
+   if(over)setMsg("😅 ထိသွားပြီ! အမှတ် "+score+" ရခဲ့တယ်။ ပြန်စရန် နှိပ်ပါ");}
+  ctx.fillStyle="#0c4a6e";ctx.fillRect(0,0,480,420);
+  ctx.fillStyle="#075985";ctx.fillRect(0,398,480,22);
+  pipes.forEach(function(p){ctx.fillStyle="#16a34a";
+   ctx.fillRect(p.x,0,64,p.gap);ctx.fillRect(p.x,p.gap+128,64,420-p.gap-128);
+   ctx.fillStyle="#22c55e";ctx.fillRect(p.x-4,p.gap-22,72,22);
+   ctx.fillRect(p.x-4,p.gap+128,72,22);});
+  ctx.font="38px serif";ctx.textAlign="center";ctx.fillText("🐤",100,y+13);});
+});
+def("dinorun","🦖","Dino Run","ဒိုင်နိုပြေးဂိမ်း","fast","Space / ⬆ နဲ့ ခုန်၊ ⬇ နဲ့ ငုံ့ပါ။ 🌵 ကို ခုန်ကျော်၊ 🦅 ကို ငုံ့ရှောင်ပါ။ မောက်နှိပ်ရင်လည်း ခုန်ပါတယ်။ ဝေးဝေးပြေးနိုင်လေ အမှတ်များလေပါ။",function(){
+ var cv=canvas(640,320),ctx=cv.getContext("2d");
+ var y=248,vy=0,duck=false,obs=[],dist=0,over=false,frame=0,speed=5;
+ function jump(){if(over||y<248)return;vy=-12.5;setMsg("");}
+ pointer(cv,function(t){if(t==="down")jump();});
+ keys(function(k){if(k===" "||k==="ArrowUp")jump();
+  if(k==="ArrowDown")duck=true;});
+ pad(function(d){if(d==="up")jump();if(d==="down")duck=true;});
+ body.appendChild(row(btn("🦖 ခုန်ရန် (Space)",jump),
+  btn("⬇ ငုံ့ရန်",function(){duck=true;},true)));
+ setScore("အကွာအဝေး: 0 m");setMsg("🌵 ခုန်ကျော်ပါ၊ 🦅 ငုံ့ရှောင်ပါ");
+ loop(function(dt){var s=dt/16.7;
+  if(!over){dist+=s;speed=5+dist/900;frame+=s;
+   vy+=0.65*s;y+=vy*s;if(y>=248){y=248;vy=0;}
+   if(frame>78){frame=0;
+    obs.push({x:670,bird:Math.random()<0.35});}
+   var dh=duck&&y>=248?30:52,dy=duck&&y>=248?262:248;
+   obs.forEach(function(o){o.x-=speed*s;
+    var oy=o.bird?218:256,oh=o.bird?30:40;
+    if(o.x<112&&o.x+30>76&&dy<oy+oh&&dy+dh>oy)over=true;});
+   obs=obs.filter(function(o){return o.x>-50;});
+   duck=false;
+   setScore("အကွာအဝေး: "+((dist/6)|0)+" m");
+   if(over)setMsg("😅 ထိသွားပြီ! "+((dist/6)|0)+" m ပြေးနိုင်ခဲ့တယ်");}
+  ctx.fillStyle="#071026";ctx.fillRect(0,0,640,320);
+  ctx.fillStyle="#facc15";ctx.beginPath();ctx.arc(580,52,26,0,7);ctx.fill();
+  ctx.fillStyle="#334155";ctx.fillRect(0,292,640,28);
+  ctx.strokeStyle="#94a3b8";ctx.beginPath();ctx.moveTo(0,292);ctx.lineTo(640,292);ctx.stroke();
+  ctx.font="46px serif";ctx.textAlign="center";
+  obs.forEach(function(o){ctx.fillText(o.bird?"🦅":"🌵",o.x+15,o.bird?248:294);});
+  ctx.fillText("🦖",94,(duck&&y>=248?292:y+44));});
+});
+def("skidodge","⛷️","Ski Dodge","နှင်းလျှောစီးဂိမ်း","fast","⬅➡ / WASD / မောက်ရွှေ့ပြီး ⛷️ ကို ထိန်းပါ။ 🌲 နဲ့ 🪨 ကို ရှောင်ပြီး ⭐ ကောက်ပါ။ အသက် ၃ ခု ရှိပါတယ်။",function(){
+ var cv=canvas(440,480),ctx=cv.getContext("2d");
+ var x=220,items=[],score=0,lives=3,over=false,frame=0,invuln=0,dist=0;
+ function showScore(){setScore("⭐ "+score+" · အကွာအဝေး: "+((dist/6)|0)+" m · အသက်: "+"❤️".repeat(Math.max(0,lives)));}
+ pointer(cv,function(t,p){if(!over)x=Math.max(26,Math.min(414,p.x));});
+ keys(function(k){if(over)return;
+  if(k==="ArrowLeft")x=Math.max(26,x-34);
+  if(k==="ArrowRight")x=Math.min(414,x+34);});
+ pad(function(d){if(over)return;
+  if(d==="left")x=Math.max(26,x-38);
+  if(d==="right")x=Math.min(414,x+38);});
+ showScore();setMsg("🌲 ရှောင်ပြီး ⭐ ကောက်ပါ");
+ loop(function(dt){var s=dt/16.7;
+  if(!over){dist+=s;frame+=s;if(invuln>0)invuln-=s;
+   if(frame>42){frame=0;var r=Math.random();
+    items.push({x:30+rnd(380),y:-30,kind:r<0.3?"⭐":r<0.75?"🌲":"🪨"});}
+   items.forEach(function(it){it.y+=(4.2+dist/1400)*s;
+    if(Math.abs(it.x-x)<34&&Math.abs(it.y-400)<36&&!it.got){
+     it.got=true;
+     if(it.kind==="⭐"){score++;setMsg("⭐ +1");}
+     else if(invuln<=0){lives--;invuln=70;setMsg("💥 ထိပြီ! အသက် "+lives+" ခု ကျန်တယ်");
+      if(lives<=0){over=true;setMsg("😅 ပြီးပြီ! ⭐ "+score+" လုံး · "+((dist/6)|0)+" m");}}
+     showScore();}});
+   items=items.filter(function(it){return it.y<520&&!it.got;});
+   if(((dist/6)|0)%10===0)showScore();}
+  ctx.fillStyle="#e0f2fe";ctx.fillRect(0,0,440,480);
+  ctx.fillStyle="#bae6fd";for(var i=0;i<6;i++)ctx.fillRect(i*76,0,34,480);
+  ctx.font="40px serif";ctx.textAlign="center";
+  items.forEach(function(it){ctx.fillText(it.kind,it.x,it.y+14);});
+  if(invuln<=0||((invuln/6)|0)%2===0)ctx.fillText("⛷️",x,414);});
+});
+def("spaceinvaders","👾","Space Invaders","အာကာသရန်သူဂိမ်း","fast","⬅➡ / WASD / မောက်ရွှေ့ပြီး 🚀 ထိန်း၊ Space / မောက်နှိပ်ပြီး ပစ်ပါ။ 👾 အားလုံး ပစ်ချပါ — သူတို့ပစ်တာနဲ့ အောက်ရောက်လာတာကို ရှောင်ပါ။ အသက် ၃ ခု။",function(){
+ var cv=canvas(560,460),ctx=cv.getContext("2d");
+ var px=280,bullets=[],ebullets=[],aliens=[],score=0,lives=3,over=false;
+ var dir=1,stepT=0,fireT=0;
+ for(var r=0;r<3;r++)for(var c=0;c<6;c++)
+  aliens.push({x:80+c*80,y:60+r*56,alive:true});
+ function showScore(){setScore("အမှတ်: "+score+" · 👾 ကျန်: "+
+  aliens.filter(function(a){return a.alive;}).length+" · အသက်: "+"❤️".repeat(Math.max(0,lives)));}
+ function shoot(){if(over||bullets.length>=3)return;
+  bullets.push({x:px,y:398});}
+ pointer(cv,function(t,p){if(!over)px=Math.max(30,Math.min(530,p.x));
+  if(t==="down")shoot();});
+ keys(function(k){if(over)return;
+  if(k==="ArrowLeft")px=Math.max(30,px-30);
+  if(k==="ArrowRight")px=Math.min(530,px+30);
+  if(k===" ")shoot();});
+ pad(function(d){if(over)return;
+  if(d==="left")px=Math.max(30,px-36);
+  if(d==="right")px=Math.min(530,px+36);
+  if(d==="up")shoot();});
+ body.appendChild(row(btn("🔫 ပစ်ရန် (Space)",shoot)));
+ showScore();setMsg("👾 အားလုံး ပစ်ချပါ");
+ loop(function(dt){var s=dt/16.7;
+  if(!over){stepT+=s;fireT+=s;
+   if(stepT>26){stepT=0;var edge=false;
+    aliens.forEach(function(a){if(a.alive&&(a.x>516||a.x<44))edge=true;});
+    if(edge){dir*=-1;aliens.forEach(function(a){a.y+=22;});}
+    aliens.forEach(function(a){a.x+=dir*13;});
+    if(aliens.some(function(a){return a.alive&&a.y>372;})){
+     over=true;setMsg("😅 👾 အောက်ရောက်လာပြီ! အမှတ် "+score);}}
+   if(fireT>75){fireT=0;var alive=aliens.filter(function(a){return a.alive;});
+    if(alive.length){var a=alive[rnd(alive.length)];
+     ebullets.push({x:a.x,y:a.y+22});}}
+   bullets.forEach(function(bl){bl.y-=7*s;
+    aliens.forEach(function(a){if(a.alive&&Math.abs(bl.x-a.x)<28&&Math.abs(bl.y-a.y)<24){
+     a.alive=false;bl.y=-99;score+=10;setMsg("💥 +10");showScore();}});});
+   bullets=bullets.filter(function(bl){return bl.y>-20;});
+   ebullets.forEach(function(bl){bl.y+=4.4*s;
+    if(Math.abs(bl.x-px)<28&&bl.y>398&&bl.y<436){bl.y=999;lives--;showScore();
+     setMsg(lives>0?"💥 ထိပြီ! အသက် "+lives+" ခု ကျန်တယ်":"😅 ပြီးပြီ! အမှတ် "+score);
+     if(lives<=0)over=true;}});
+   ebullets=ebullets.filter(function(bl){return bl.y<480;});
+   if(!over&&aliens.every(function(a){return !a.alive;})){
+    over=true;setMsg("🎉 နိုင်ပြီ! 👾 အားလုံး ပစ်ချနိုင်ခဲ့တယ် · အမှတ် "+score);}}
+  ctx.fillStyle="#030712";ctx.fillRect(0,0,560,460);
+  ctx.fillStyle="#f8fafc";
+  for(var i=0;i<40;i++)ctx.fillRect((i*137)%560,(i*89)%460,2,2);
+  ctx.font="40px serif";ctx.textAlign="center";
+  aliens.forEach(function(a){if(a.alive)ctx.fillText("👾",a.x,a.y+14);});
+  ctx.fillText("🚀",px,432);
+  ctx.fillStyle="#facc15";bullets.forEach(function(bl){ctx.fillRect(bl.x-3,bl.y-14,6,16);});
+  ctx.fillStyle="#f87171";ebullets.forEach(function(bl){ctx.fillRect(bl.x-3,bl.y,6,16);});});
+});
+def("pinball","🔮","Pinball","ပင်ဘောလုံးဂိမ်း","fast","⬅ ဘယ် flipper၊ ➡ ညာ flipper ရိုက်ပါ။ မောက်နဲ့ ဘယ်/ညာ တစ်ဝက်စီ နှိပ်လို့လည်း ရပါတယ်။ 🔴 bumper တွေထိရင် အမှတ်ရပြီး ဘောလုံး ၃ လုံး ရှိပါတယ်။",function(){
+ var cv=canvas(420,520),ctx=cv.getContext("2d");
+ var ball={x:386,y:440},vx=0,vy=0,score=0,balls=3,over=false,launch=false;
+ var flipL=0,flipR=0;
+ var bumpers=[{x:120,y:130},{x:300,y:130},{x:210,y:230},{x:100,y:320},{x:320,y:320}];
+ function showScore(){setScore("အမှတ်: "+score+" · ဘောလုံး: "+"🔮".repeat(Math.max(0,balls)));}
+ function newBall(){ball={x:386,y:440};vx=0;vy=0;launch=false;
+  setMsg("Space / ပစ်ခလုတ်နဲ့ ဘောလုံး ပစ်တင်ပါ");}
+ function fire(){if(over||launch)return;launch=true;vx=-1.2;vy=-13.5;setMsg("");}
+ function flip(side){if(over)return;
+  if(side==="left")flipL=10;else flipR=10;
+  var fx=side==="left"?150:270;
+  if(Math.abs(ball.x-fx)<72&&ball.y>438&&ball.y<492){
+   vy=-11.5;vx=(side==="left"?1:-1)*(2+Math.abs(ball.x-fx)/18);
+   setMsg("🏓 flipper ရိုက်ပြီ!");}}
+ pointer(cv,function(t,p){if(t!=="down")return;
+  if(!launch)fire();else flip(p.x<210?"left":"right");});
+ keys(function(k){if(k==="ArrowLeft")flip("left");
+  if(k==="ArrowRight")flip("right");
+  if(k===" "||k==="ArrowUp")fire();});
+ pad(function(d){if(d==="left")flip("left");if(d==="right")flip("right");
+  if(d==="up")fire();});
+ body.appendChild(row(btn("🚀 ပစ်တင်ရန် (Space)",fire),
+  btn("⬅ Flipper",function(){flip("left");},true),
+  btn("➡ Flipper",function(){flip("right");},true)));
+ showScore();newBall();
+ loop(function(dt){var s=dt/16.7;
+  if(flipL>0)flipL-=s;if(flipR>0)flipR-=s;
+  if(launch&&!over){vy+=0.34*s;ball.x+=vx*s;ball.y+=vy*s;
+   if(ball.x<18){ball.x=18;vx=Math.abs(vx)*0.85;}
+   if(ball.x>402){ball.x=402;vx=-Math.abs(vx)*0.85;}
+   if(ball.y<18){ball.y=18;vy=Math.abs(vy)*0.85;}
+   bumpers.forEach(function(bp){var d=Math.hypot(ball.x-bp.x,ball.y-bp.y);
+    if(d<38&&d>0){var nx=(ball.x-bp.x)/d,ny=(ball.y-bp.y)/d;
+     var dot=vx*nx+vy*ny;
+     vx=(vx-2*dot*nx)*0.95+nx*2;vy=(vy-2*dot*ny)*0.95+ny*2;
+     ball.x=bp.x+nx*39;ball.y=bp.y+ny*39;
+     score+=50;setMsg("🔴 Bumper +50");showScore();}});
+   if(ball.y>470&&((ball.x>78&&ball.x<196)||(ball.x>224&&ball.x<342))&&vy>0){
+    vy=-Math.abs(vy)*0.55;ball.y=470;}
+   if(ball.y>530){balls--;showScore();
+    if(balls<=0){over=true;setMsg("🏁 ပြီးပြီ! အမှတ် "+score);}
+    else{setMsg("😅 ဘောလုံးကျပြီ — "+balls+" လုံး ကျန်တယ်");newBall();}}}
+  ctx.fillStyle="#111827";ctx.fillRect(0,0,420,520);
+  ctx.strokeStyle="#38bdf8";ctx.lineWidth=5;ctx.strokeRect(8,8,404,504);ctx.lineWidth=1;
+  ctx.fillStyle="#1e3a8a";ctx.fillRect(362,60,44,440);
+  ctx.font="34px serif";ctx.textAlign="center";
+  bumpers.forEach(function(bp){ctx.fillText("🔴",bp.x,bp.y+12);});
+  ctx.strokeStyle="#facc15";ctx.lineWidth=10;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(86,478);
+  ctx.lineTo(86+64*Math.cos(flipL>0?-0.55:0.42),478+64*Math.sin(flipL>0?-0.55:0.42));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(334,478);
+  ctx.lineTo(334-64*Math.cos(flipR>0?-0.55:0.42),478+64*Math.sin(flipR>0?-0.55:0.42));ctx.stroke();
+  ctx.lineWidth=1;
+  ctx.fillStyle="#f8fafc";ctx.beginPath();ctx.arc(ball.x,ball.y,12,0,7);ctx.fill();});
+});
+def("airhockey","🏒","Air Hockey","လေဟော်ကီဂိမ်း","sport","မောက်ရွှေ့ / မြှားခလုတ်/WASD နဲ့ အောက်က paddle ထိန်းပြီး puck ကို အပေါ်ဂိုးထဲ သွင်းပါ။ အရင် ၅ ဂိုး ရသူ နိုင်ပါတယ်။",function(){
+ var cv=canvas(420,520),ctx=cv.getContext("2d");
+ var me={x:210,y:440},ai={x:210,y:80},puck={x:210,y:260},vx=2.4,vy=3.4;
+ var myScore=0,aiScore=0,over=false;
+ function showScore(){setScore("❤️ကိုကို့❤️ "+myScore+" – "+aiScore+" 🤖 AI · အရင် ၅ ဂိုး");}
+ function resetPuck(dir){puck={x:210,y:260};vx=(rnd(2)?2.4:-2.4);vy=3.4*dir;}
+ pointer(cv,function(t,p){if(over)return;
+  me.x=Math.max(34,Math.min(386,p.x));
+  me.y=Math.max(300,Math.min(486,p.y));});
+ keys(function(k){if(over)return;
+  if(k==="ArrowLeft")me.x=Math.max(34,me.x-30);
+  if(k==="ArrowRight")me.x=Math.min(386,me.x+30);
+  if(k==="ArrowUp")me.y=Math.max(300,me.y-26);
+  if(k==="ArrowDown")me.y=Math.min(486,me.y+26);});
+ pad(function(d){if(over)return;
+  if(d==="left")me.x=Math.max(34,me.x-34);
+  if(d==="right")me.x=Math.min(386,me.x+34);
+  if(d==="up")me.y=Math.max(300,me.y-30);
+  if(d==="down")me.y=Math.min(486,me.y+30);});
+ showScore();setMsg("အပေါ်ဂိုးထဲ သွင်းပါ!");
+ loop(function(dt){var s=dt/16.7;
+  if(!over){puck.x+=vx*s;puck.y+=vy*s;
+   ai.x+=Math.max(-3.4*s,Math.min(3.4*s,(puck.x-ai.x)*0.08*s));
+   ai.x=Math.max(34,Math.min(386,ai.x));
+   ai.y=puck.y<220?Math.max(40,Math.min(200,puck.y-46)):80;
+   if(puck.x<20){puck.x=20;vx=Math.abs(vx);}
+   if(puck.x>400){puck.x=400;vx=-Math.abs(vx);}
+   [me,ai].forEach(function(pd,idx){var d=Math.hypot(puck.x-pd.x,puck.y-pd.y);
+    if(d<46&&d>0){var nx=(puck.x-pd.x)/d,ny=(puck.y-pd.y)/d;
+     var sp=Math.min(9,Math.hypot(vx,vy)+0.7);
+     vx=nx*sp;vy=ny*sp;puck.x=pd.x+nx*47;puck.y=pd.y+ny*47;
+     if(idx===0)setMsg("🏒 ရိုက်ပြီ!");}});
+   if(puck.y<8){if(puck.x>140&&puck.x<280){myScore++;showScore();
+      setMsg("🎉 ဂိုးဝင်ပြီ! "+myScore+" – "+aiScore);resetPuck(1);}
+     else{puck.y=8;vy=Math.abs(vy);}}
+   if(puck.y>512){if(puck.x>140&&puck.x<280){aiScore++;showScore();
+      setMsg("😅 AI ဂိုးသွင်းပြီ "+myScore+" – "+aiScore);resetPuck(-1);}
+     else{puck.y=512;vy=-Math.abs(vy);}}
+   if(myScore>=5||aiScore>=5){over=true;
+    setMsg(myScore>=5?"🎉 နိုင်ပြီ! "+myScore+" – "+aiScore:"😅 AI နိုင်သွားတယ် "+myScore+" – "+aiScore);}}
+  ctx.fillStyle="#e0f2fe";ctx.fillRect(0,0,420,520);
+  ctx.strokeStyle="#dc2626";ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(0,260);ctx.lineTo(420,260);ctx.stroke();
+  ctx.beginPath();ctx.arc(210,260,58,0,7);ctx.stroke();ctx.lineWidth=1;
+  ctx.fillStyle="#dc2626";ctx.fillRect(140,0,140,10);ctx.fillRect(140,510,140,10);
+  ctx.fillStyle="#2563eb";ctx.beginPath();ctx.arc(me.x,me.y,30,0,7);ctx.fill();
+  ctx.fillStyle="#dc2626";ctx.beginPath();ctx.arc(ai.x,ai.y,30,0,7);ctx.fill();
+  ctx.fillStyle="#111827";ctx.beginPath();ctx.arc(puck.x,puck.y,15,0,7);ctx.fill();});
+});
+def("volleyball","🏐","Volleyball","ဘော်လီဘောဂိမ်း","sport","⬅➡ ရွှေ့၊ ⬆ / Space ခုန်ပါ။ မောက်ရွှေ့ရင်လည်း ရွှေ့ပြီး နှိပ်ရင် ခုန်ပါတယ်။ ဘောလုံး AI ဘက်မြေပေါ် ကျရင် အမှတ်ရပါတယ်။ အရင် ၇ မှတ် နိုင်ပါတယ်။",function(){
+ var cv=canvas(640,400),ctx=cv.getContext("2d");
+ var me={x:150,y:330,vy:0},ai={x:490,y:330,vy:0};
+ var ball={x:150,y:120,vx:2.6,vy:0},myScore=0,aiScore=0,over=false,pause=0;
+ function showScore(){setScore("❤️ကိုကို့❤️ "+myScore+" – "+aiScore+" 🤖 AI · အရင် ၇ မှတ်");}
+ function serve(toMe){ball={x:toMe?150:490,y:110,vx:toMe?2.8:-2.8,vy:0};pause=45;}
+ function jump(){if(!over&&me.y>=330)me.vy=-10.5;}
+ pointer(cv,function(t,p){if(over)return;
+  me.x=Math.max(36,Math.min(292,p.x));
+  if(t==="down")jump();});
+ keys(function(k){if(over)return;
+  if(k==="ArrowLeft")me.x=Math.max(36,me.x-30);
+  if(k==="ArrowRight")me.x=Math.min(292,me.x+30);
+  if(k==="ArrowUp"||k===" ")jump();});
+ pad(function(d){if(over)return;
+  if(d==="left")me.x=Math.max(36,me.x-34);
+  if(d==="right")me.x=Math.min(292,me.x+34);
+  if(d==="up")jump();});
+ body.appendChild(row(btn("⬆ ခုန်ရန် (Space)",jump)));
+ showScore();setMsg("🏐 ဘောလုံးကို AI ဘက် ပို့ပါ");
+ loop(function(dt){var s=dt/16.7;
+  if(!over){
+   [me,ai].forEach(function(p){p.vy+=0.55*s;p.y+=p.vy*s;
+    if(p.y>=330){p.y=330;p.vy=0;}});
+   if(ball.x>320)ai.x+=Math.max(-3.6*s,Math.min(3.6*s,(ball.x-ai.x)*0.09*s));
+   else ai.x+=(490-ai.x)*0.03*s;
+   ai.x=Math.max(348,Math.min(604,ai.x));
+   if(pause>0)pause-=s;
+   else{ball.vy+=0.32*s;ball.x+=ball.vx*s;ball.y+=ball.vy*s;
+    if(ball.x<18){ball.x=18;ball.vx=Math.abs(ball.vx);}
+    if(ball.x>622){ball.x=622;ball.vx=-Math.abs(ball.vx);}
+    if(ball.y<18){ball.y=18;ball.vy=Math.abs(ball.vy);}
+    if(Math.abs(ball.x-320)<12&&ball.y>238){ball.vx=ball.x<320?-Math.abs(ball.vx):Math.abs(ball.vx);
+     ball.x=ball.x<320?306:334;setMsg("🧱 ပိုက်ထိပြီ!");}
+    [me,ai].forEach(function(p,idx){
+     if(Math.abs(ball.x-p.x)<44&&Math.abs(ball.y-(p.y-34))<52&&ball.vy>-2){
+      ball.vy=p.y<330?-10.5:-8.6;
+      ball.vx=(idx===0?1:-1)*(2.6+Math.abs(ball.x-p.x)/14);
+      ball.y=p.y-88;
+      if(idx===0)setMsg("🏐 ပြန်ပို့ပြီ!");
+      if(idx===1&&ai.y>=330&&Math.random()<0.5)ai.vy=-9;}});
+    if(ball.y>=366){if(ball.x<320){aiScore++;setMsg("😅 AI အမှတ်ရပြီ");}
+      else{myScore++;setMsg("🎉 အမှတ်ရပြီ!");}
+     showScore();
+     if(myScore>=7||aiScore>=7){over=true;
+      setMsg(myScore>=7?"🎉 နိုင်ပြီ! "+myScore+" – "+aiScore:"😅 AI နိုင်သွားတယ် "+myScore+" – "+aiScore);}
+     else serve(ball.x>=320);}}}
+  ctx.fillStyle="#0c4a6e";ctx.fillRect(0,0,640,400);
+  ctx.fillStyle="#d6c48a";ctx.fillRect(0,366,640,34);
+  ctx.strokeStyle="#f8fafc";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(320,238);ctx.lineTo(320,366);ctx.stroke();
+  for(var i=0;i<7;i++){ctx.beginPath();ctx.moveTo(306,248+i*17);ctx.lineTo(334,248+i*17);ctx.stroke();}
+  ctx.lineWidth=1;ctx.font="52px serif";ctx.textAlign="center";
+  ctx.fillText("🧍",me.x,me.y+18);ctx.fillText("🤖",ai.x,ai.y+18);
+  ctx.font="40px serif";ctx.fillText("🏐",ball.x,ball.y+14);});
+});
+def("boxing","🥊","Boxing","လက်ဝှေ့ဂိမ်း","sport","ပြိုင်ဘက် ⚠️ သတိပေးရင် ⬅/➡ နဲ့ ရှောင်ပါ။ သူ 😵 မူးနေတုန်း Space နဲ့ ထိုးပါ။ မောက်ခလုတ်တွေလည်း ရပါတယ်။ သူ့အသက် ကုန်အောင် ထိုးပါ — ကိုယ့်အသက် မကုန်စေနဲ့။",function(){
+ var myHp=100,aiHp=100,state="wait",timer=0,over=false,dodged=false;
+ var show=el('<div class="ntg2-big">🥊</div>');body.appendChild(show);
+ var bar=el('<div style="text-align:center;font-size:19px;line-height:1.7"></div>');
+ body.appendChild(bar);
+ function draw(){bar.innerHTML="❤️ကိုကို့❤️ "+"🟩".repeat(Math.max(0,Math.ceil(myHp/10)))+"<br>🤖 ပြိုင်ဘက် "+"🟥".repeat(Math.max(0,Math.ceil(aiHp/10)));
+  setScore("ကိုယ့်အသက်: "+Math.max(0,myHp)+" · ပြိုင်ဘက်: "+Math.max(0,aiHp));}
+ function end(){over=true;show.textContent=aiHp<=0?"🏆":"😵";
+  setMsg(aiHp<=0?"🎉 နိုင်ပြီ! ပြိုင်ဘက်ကို အလဲထိုးနိုင်ခဲ့တယ်":"😅 ရှုံးပြီ — ပြန်စရန် နှိပ်ပါ");draw();}
+ function dodge(){if(over)return;
+  if(state==="warn"){dodged=true;show.textContent="💨";setMsg("✅ ရှောင်ပြီ!");}
+  else{show.textContent="🧍";setMsg("ပြိုင်ဘက် ⚠️ ပြမှ ရှောင်ပါ");}}
+ function punch(){if(over)return;
+  if(state==="open"){var dmg=14+rnd(10);aiHp-=dmg;state="wait";timer=0;
+   show.textContent="💥";setMsg("👊 ထိုးမိပြီ! −"+dmg);
+   if(aiHp<=0){end();return;}draw();}
+  else if(state==="warn")setMsg("⚠️ အရင် ရှောင်ပါ!");
+  else{show.textContent="🛡️";setMsg("ပြိုင်ဘက် ကာထားတယ် — မူးနေတုန်းမှ ထိုးပါ");}}
+ body.appendChild(row(btn("⬅ ရှောင်ရန်",dodge),
+  btn("👊 ထိုးရန် (Space)",punch),btn("➡ ရှောင်ရန်",dodge,true)));
+ keys(function(k){if(k==="ArrowLeft"||k==="ArrowRight")dodge();
+  if(k===" ")punch();});
+ pad(function(d){if(d==="left"||d==="right")dodge();if(d==="up")punch();});
+ draw();setMsg("⚠️ သတိပေးချက် စောင့်ကြည့်ပါ");
+ every(100,function(){if(over)return;timer+=100;
+  if(state==="wait"&&timer>=900+rnd(700)){state="warn";timer=0;dodged=false;
+   show.textContent="⚠️🥊";setMsg("⚠️ ထိုးတော့မယ် — ရှောင်ပါ!");}
+  else if(state==="warn"&&timer>=750){timer=0;
+   if(dodged){state="open";show.textContent="😵";setMsg("😵 မူးနေပြီ — Space နဲ့ ထိုးပါ!");}
+   else{state="wait";myHp-=16;show.textContent="💥";
+    setMsg("😅 ထိုးမိသွားပြီ! −16");draw();
+    if(myHp<=0)end();}}
+  else if(state==="open"&&timer>=1300){state="wait";timer=0;
+   show.textContent="🥊";setMsg("ပြိုင်ဘက် ပြန်သတိရပြီ — ⚠️ စောင့်ပါ");}});
+});
+def("cardwar","🃏","Card War","ကတ်စစ်ပွဲဂိမ်း","card","Space / ကတ်ခလုတ်နှိပ်ရင် နှစ်ယောက်လုံး ကတ်တစ်ကတ်စီ လှန်ပါတယ်။ ကြီးသူက အမှတ်ရပြီး တူရင် နောက်ပွဲ စစ်ပွဲ (War) အပိုမှတ် ရပါတယ်။ ကတ် ၂၆ ကတ်စီ ကုန်ရင် အမှတ်များသူ နိုင်ပါတယ်။",function(){
+ var deck=[],suits=["♠️","♥️","♦️","♣️"];
+ for(var v=2;v<=14;v++)for(var s2=0;s2<4;s2++)deck.push(v);
+ shuffle(deck);
+ var mine=deck.slice(0,26),ai=deck.slice(26),myScore=0,aiScore=0,bonus=0,over=false;
+ function face(v){return v===11?"J":v===12?"Q":v===13?"K":v===14?"A":String(v);}
+ var show=el('<div class="ntg2-big">🃏 ⚔️ 🃏</div>');body.appendChild(show);
+ function drawScore(){setScore("❤️ကိုကို့❤️ "+myScore+" – "+aiScore+" 🤖 AI · ကျန်ကတ်: "+mine.length+(bonus?" · War အပို: +"+bonus:""));}
+ function battle(){if(over)return;
+  if(!mine.length){over=true;
+   setMsg(myScore>aiScore?"🎉 နိုင်ပြီ! "+myScore+" – "+aiScore:
+    myScore<aiScore?"😅 AI နိုင်သွားတယ် "+myScore+" – "+aiScore:"🤝 သရေကျတယ်");return;}
+  var a=mine.pop(),b=ai.pop(),pts=1+bonus;
+  show.textContent=face(a)+suits[rnd(4)]+" ⚔️ "+face(b)+suits[rnd(4)];
+  if(a>b){myScore+=pts;bonus=0;setMsg("🎉 ကြီးတယ်! +"+pts+" မှတ်");}
+  else if(b>a){aiScore+=pts;bonus=0;setMsg("😅 AI ကတ် ကြီးတယ်");}
+  else{bonus+=2;setMsg("⚔️ တူတယ် — War! နောက်ပွဲ အပိုမှတ် ရမယ်");}
+  drawScore();
+  if(!mine.length)battle();}
+ body.appendChild(row(btn("🃏 ကတ်လှန်ရန် (Space)",battle)));
+ keys(function(k){if(k===" ")battle();});
+ drawScore();setMsg("ကတ်လှန်ပြီး စစ်ပွဲ စပါ");
+});
+def("bingo","🎱","Bingo","ဘင်ဂိုဂိမ်း","card","Space / ဂဏန်းခေါ်ခလုတ်နှိပ်ရင် ဂဏန်းတစ်လုံး ခေါ်ပေးပါတယ်။ ကိုယ့်ကတ်ထဲမှာ ရှိရင် အဲဒီအကွက်ကို နှိပ်မှတ်ပါ။ တန်း/ကော်လံ/ထောင့်ဖြတ် တစ်တန်း ပြည့်ရင် Bingo! ခေါ်ချက် ၃၅ ချက်အတွင်း ပြီးအောင် လုပ်ပါ။",function(){
+ var cols=[],card=[],marked={},called={},calls=0,over=false,cells=[],lastCall=0;
+ for(var c=0;c<5;c++){var pool=[];
+  for(var n=c*15+1;n<=c*15+15;n++)pool.push(n);
+  shuffle(pool);cols.push(pool.slice(0,5));}
+ for(var y=0;y<5;y++)for(var x=0;x<5;x++)card.push(cols[x][y]);
+ marked[12]=1;
+ var head=el('<div style="text-align:center;font-size:26px;font-weight:bold">B · I · N · G · O</div>');
+ body.appendChild(head);
+ var b=board(5,54);body.appendChild(b);
+ function hasLine(){var lines=[];
+  for(var i=0;i<5;i++){lines.push([i*5,i*5+1,i*5+2,i*5+3,i*5+4]);
+   lines.push([i,i+5,i+10,i+15,i+20]);}
+  lines.push([0,6,12,18,24]);lines.push([4,8,12,16,20]);
+  return lines.some(function(l){return l.every(function(i){return marked[i];});});}
+ function draw(){cells.forEach(function(cell,i){
+   cell.textContent=i===12?"⭐":String(card[i]);
+   cell.style.background=marked[i]?"#15803d":card[i]===lastCall?"#a16207":"#16265a";
+   cell.style.color="#fff";});
+  var count=Object.keys(marked).length;
+  setScore("ခေါ်ချက်: "+calls+"/35 · မှတ်ပြီး: "+count+" ကွက်");}
+ function call(){if(over)return;
+  if(calls>=35){over=true;setMsg("😅 ခေါ်ချက် ကုန်ပြီ — Bingo မရခဲ့ဘူး");return;}
+  var n,tries=0;
+  do{n=Math.random()<0.72?card[rnd(25)]:1+rnd(75);tries++;}
+  while(called[n]&&tries<80);
+  if(called[n]){call();return;}
+  called[n]=1;lastCall=n;calls++;draw();
+  setMsg(card.indexOf(n)>-1?"🎱 "+n+" — ကတ်ထဲမှာ ရှိတယ်၊ နှိပ်မှတ်ပါ!":"🎱 "+n+" — ကတ်ထဲမှာ မရှိဘူး");
+  if(calls>=35&&!hasLine()){over=true;setMsg("😅 ခေါ်ချက် ကုန်ပြီ — Bingo မရခဲ့ဘူး");}}
+ for(var i=0;i<25;i++)(function(i){var cell=cellBtn(54);cells.push(cell);b.appendChild(cell);
+  cell.addEventListener("click",function(){if(over||marked[i])return;
+   if(called[card[i]]){marked[i]=1;draw();
+    if(hasLine()){over=true;setMsg("🎉 BINGO! ခေါ်ချက် "+calls+" ချက်နဲ့ နိုင်ခဲ့တယ်");}
+    else setMsg("✅ မှတ်ပြီ");}
+   else setMsg("⚠️ "+card[i]+" ကို မခေါ်ရသေးဘူး");});})(i);
+ body.appendChild(row(btn("🎱 ဂဏန်းခေါ်ရန် (Space)",call)));
+ keys(function(k){if(k===" ")call();});
+ draw();setMsg("ဂဏန်းခေါ်ပြီး ကတ်ထဲက အကွက် မှတ်ပါ");
+});
+def("rockpaper","✊","Rock Paper Scissors","ကျောက်-ကတ်-ကတ်ကြေးဂိမ်း","card","✊ ကျောက်၊ ✋ ကတ်၊ ✌️ ကတ်ကြေး တစ်ခုရွေးပါ။ Computer မှာ R / P / S ခလုတ်လည်း ရပါတယ်။ အရင် ၅ ပွဲ နိုင်သူက ချန်ပီယံပါ။",function(){
+ var hands=["✊","✋","✌️"],names=["ကျောက်","ကတ်","ကတ်ကြေး"];
+ var myScore=0,aiScore=0,over=false;
+ var show=el('<div class="ntg2-big">✊ ✋ ✌️</div>');body.appendChild(show);
+ function drawScore(){setScore("❤️ကိုကို့❤️ "+myScore+" – "+aiScore+" 🤖 AI · အရင် ၅ ပွဲ");}
+ function play(me){if(over)return;
+  var ai=rnd(3);
+  show.textContent=hands[me]+" ⚔️ "+hands[ai];
+  if(me===ai)setMsg("🤝 သရေ — "+names[me]+" ချင်း တူတယ်");
+  else if((me-ai+3)%3===1){myScore++;setMsg("🎉 နိုင်ပြီ! "+names[me]+" က "+names[ai]+" ကို နိုင်တယ်");}
+  else{aiScore++;setMsg("😅 ရှုံးပြီ — "+names[ai]+" က "+names[me]+" ကို နိုင်တယ်");}
+  drawScore();
+  if(myScore>=5||aiScore>=5){over=true;
+   setMsg(myScore>=5?"🏆 ချန်ပီယံ ဖြစ်ပြီ! "+myScore+" – "+aiScore:"😅 AI ချန်ပီယံ ဖြစ်သွားတယ် "+myScore+" – "+aiScore);}}
+ body.appendChild(row(btn("✊ ကျောက် (R)",function(){play(0);}),
+  btn("✋ ကတ် (P)",function(){play(1);},true),
+  btn("✌️ ကတ်ကြေး (S)",function(){play(2);},true)));
+ keys(function(k){var key=k.toLowerCase();
+  if(key==="r")play(0);if(key==="p")play(1);if(key==="s")play(2);});
+ drawScore();setMsg("တစ်ခုရွေးပြီး ကစားပါ");
+});
+def("fillblank","🔤","Fill the Blank","စာလုံးဖြည့်ဂိမ်း","word","ပျောက်နေတဲ့ စာလုံးနေရာကို ကြည့်ပြီး မှန်တဲ့ English စကားလုံး ရွေးပါ။ မြန်မာအဓိပ္ပာယ် အညွှန်းပေးထားပါတယ်။ Computer မှာ ၁–၄ ခလုတ်လည်း ရပါတယ်။ ၁၀ လုံးပါ။",function(){
+ var bank=[["COMPUTER","ကွန်ပျူတာ"],["KEYBOARD","ကီးဘုတ်"],["MONITOR","မော်နီတာ"],["PRINTER","ပရင်တာ"],["INTERNET","အင်တာနက်"],["BATTERY","ဘက်ထရီ"],["NETWORK","ကွန်ရက်"],["SOFTWARE","ဆော့ဖ်ဝဲ"],["LAPTOP","လက်ပ်တော့"],["WEBSITE","ဝက်ဘ်ဆိုက်"],["CHARGER","အားသွင်းကြိုး"],["SPEAKER","စပီကာ"],["CAMERA","ကင်မရာ"],["ROUTER","ရောက်တာ"]];
+ shuffle(bank);bank=bank.slice(0,10);
+ var all=["COMPUTER","KEYBOARD","MONITOR","PRINTER","INTERNET","BATTERY","NETWORK","SOFTWARE","LAPTOP","WEBSITE","CHARGER","SPEAKER","CAMERA","ROUTER"];
+ var q=0,score=0,lock=false,choices=[],answer="";
+ var show=el('<div class="ntg2-big"></div>');body.appendChild(show);
+ var hint=el('<div style="text-align:center;font-size:20px"></div>');body.appendChild(hint);
+ var opts=row();body.appendChild(opts);
+ function blanked(w){var out=w.split("");
+  var spots=shuffle(out.map(function(ch,i){return i;}).slice(1,-1));
+  spots.slice(0,Math.max(2,(w.length/3)|0)).forEach(function(i){out[i]="_";});
+  return out.join(" ");}
+ function choose(c){if(lock)return;lock=true;
+  if(c===answer){score++;setMsg("✅ မှန်တယ်! "+answer);}
+  else setMsg("❌ မှားတယ် — အဖြေ "+answer);
+  setScore("စာလုံး: "+q+"/10 · မှန်: "+score);later(800,next);}
+ function next(){lock=false;
+  if(q>=10){lock=true;choices=[];show.textContent="🏁";hint.textContent="";opts.innerHTML="";
+   setMsg("ပြီးပြီ! ၁၀ လုံးမှာ "+score+" လုံး မှန်ခဲ့တယ်");return;}
+  answer=bank[q][0];show.textContent=blanked(answer);
+  hint.textContent="အဓိပ္ပာယ်: "+bank[q][1];q++;
+  var others=shuffle(all.filter(function(c){return c!==answer;}));
+  choices=shuffle([answer,others[0],others[1],others[2]]);
+  opts.innerHTML="";
+  choices.forEach(function(c,i){opts.appendChild(btn((i+1)+". "+c,function(){choose(c);}));});
+  setScore("စာလုံး: "+q+"/10 · မှန်: "+score);}
+ keys(function(k){var n=parseInt(k,10);if(n>=1&&n<=4&&choices[n-1]!==undefined)choose(choices[n-1]);});
+ next();setMsg("ပျောက်နေတဲ့ စာလုံးတွေ ဖြည့်ပါ");
+});
+def("moneyquiz","💵","Change Maker","အကြွေပြန်အမ်းဂိမ်း","word","ပစ္စည်းဈေးနဲ့ ပေးလိုက်တဲ့ငွေကို ကြည့်ပြီး ပြန်အမ်းရမယ့် အကြွေ ရွေးပါ။ Computer မှာ ၁–၄ ခလုတ်လည်း ရပါတယ်။ ၁၀ ပုဒ်ပါ။",function(){
+ var items=[["☕ ကော်ဖီ",1500],["🍜 ခေါက်ဆွဲ",3500],["📱 ဖုန်းဘေ",3000],["🖱️ Mouse",12000],["⌨️ Keyboard",18000],["🎧 နားကြပ်",8500],["💾 USB Stick",9500],["🍚 ထမင်း",2500],["🥤 အအေး",1200],["📓 စာအုပ်",2800]];
+ shuffle(items);items=items.slice(0,10);
+ var notes=[2000,5000,10000,20000,50000];
+ var q=0,score=0,lock=false,choices=[],answer=0;
+ var show=el('<div style="text-align:center;font-size:25px;line-height:1.8"></div>');
+ body.appendChild(show);
+ var opts=row();body.appendChild(opts);
+ function fmt(n){return n.toLocaleString("en-US")+" ကျပ်";}
+ function choose(c){if(lock)return;lock=true;
+  if(c===answer){score++;setMsg("✅ မှန်တယ်! ပြန်အမ်း "+fmt(answer));}
+  else setMsg("❌ မှားတယ် — ပြန်အမ်း "+fmt(answer));
+  setScore("ပုဒ်: "+q+"/10 · မှန်: "+score);later(800,next);}
+ function next(){lock=false;
+  if(q>=10){lock=true;choices=[];show.textContent="🏁";opts.innerHTML="";
+   setMsg("ပြီးပြီ! ၁၀ ပုဒ်မှာ "+score+" ပုဒ် မှန်ခဲ့တယ်");return;}
+  var item=items[q],price=item[1];q++;
+  var paid=notes.filter(function(n){return n>price;})[0]||50000;
+  if(Math.random()<0.4){var bigger=notes.filter(function(n){return n>paid;});
+   if(bigger.length)paid=bigger[0];}
+  answer=paid-price;
+  show.innerHTML=item[0]+" — "+fmt(price)+"<br>💵 ပေးငွေ: "+fmt(paid)+"<br>ပြန်အမ်း ဘယ်လောက်လဲ?";
+  choices=[answer];
+  [500,-500,1000,-1000,1500,-1500].forEach(function(d){
+   if(choices.length<4&&answer+d>0&&choices.indexOf(answer+d)<0&&Math.random()<0.8)
+    choices.push(answer+d);});
+  while(choices.length<4){var c=answer+500*(1+rnd(6));
+   if(choices.indexOf(c)<0)choices.push(c);}
+  shuffle(choices);opts.innerHTML="";
+  choices.forEach(function(c,i){opts.appendChild(btn((i+1)+". "+fmt(c),function(){choose(c);}));});
+  setScore("ပုဒ်: "+q+"/10 · မှန်: "+score);}
+ keys(function(k){var n=parseInt(k,10);if(n>=1&&n<=4&&choices[n-1]!==undefined)choose(choices[n-1]);});
+ next();setMsg("ပြန်အမ်းငွေ တွက်ပါ");
+});
+def("gemmine","⛏️","Gem Mine","ကျောက်မျက်တူးဂိမ်း","block","မြေအကွက်ကို နှိပ်ပြီး ⛏️ တူးပါ။ 💎 ကျောက်မျက် ၆ လုံး ရှာပါ — တူးချက် ၂၅ ချက်ပဲ ရှိပါတယ်။ 🪨 ကျောက်တုံးက တူးချက် ဖြုန်းပြီး ⚫ ကျောက်မီးသွေးက အမှတ်ရပါတယ်။ မြှားခလုတ်/WASD + Space လည်း ရပါတယ်။",function(){
+ var W=8,H=6,cells=[],cursor=0,digs=25,gems=0,score=0,over=false;
+ var hidden=[],dug={};
+ for(var i=0;i<W*H;i++)hidden.push("🟫");
+ var spots=shuffle(hidden.map(function(v,i){return i;}));
+ spots.slice(0,7).forEach(function(i){hidden[i]="💎";});
+ spots.slice(7,15).forEach(function(i){hidden[i]="🪨";});
+ spots.slice(15,23).forEach(function(i){hidden[i]="⚫";});
+ var b=board(W,48);body.appendChild(b);
+ function draw(){cells.forEach(function(c,i){
+   c.textContent=dug[i]?hidden[i]:"🟫";
+   c.style.background=dug[i]?(hidden[i]==="💎"?"#14532d":"#334155"):"#78350f";
+   c.style.outline=i===cursor?"3px solid #facc15":"none";});
+  setScore("💎 "+gems+"/6 · အမှတ်: "+score+" · ကျန်တူးချက်: "+digs);}
+ function dig(i){if(over||dug[i]){cursor=i;draw();return;}
+  cursor=i;dug[i]=1;digs--;
+  if(hidden[i]==="💎"){gems++;score+=100;setMsg("💎 ကျောက်မျက် တွေ့ပြီ! +100");}
+  else if(hidden[i]==="⚫"){score+=20;setMsg("⚫ ကျောက်မီးသွေး +20");}
+  else if(hidden[i]==="🪨")setMsg("🪨 ကျောက်တုံးပဲ — တူးချက် ဖြုန်းသွားပြီ");
+  else{score+=5;setMsg("🟫 မြေကြီးပဲ +5");}
+  draw();
+  if(gems>=6){over=true;setMsg("🎉 နိုင်ပြီ! 💎 ၆ လုံး ရှာနိုင်ခဲ့တယ် · အမှတ် "+score);}
+  else if(digs<=0){over=true;
+   cells.forEach(function(c,j){if(hidden[j]==="💎"&&!dug[j]){c.textContent="💎";c.style.background="#a16207";}});
+   setMsg("😅 တူးချက် ကုန်ပြီ! 💎 "+gems+" လုံးပဲ ရခဲ့တယ် · အမှတ် "+score);}}
+ for(var j=0;j<W*H;j++)(function(j){var c=cellBtn(48);cells.push(c);b.appendChild(c);
+  c.addEventListener("click",function(){dig(j);});})(j);
+ function moveCursor(dx,dy){var x=Math.max(0,Math.min(W-1,cursor%W+dx));
+  var y=Math.max(0,Math.min(H-1,((cursor/W)|0)+dy));cursor=y*W+x;draw();}
+ keys(function(k){if(k==="ArrowUp")moveCursor(0,-1);if(k==="ArrowDown")moveCursor(0,1);
+  if(k==="ArrowLeft")moveCursor(-1,0);if(k==="ArrowRight")moveCursor(1,0);
+  if(k===" ")dig(cursor);});
+ pad(function(d){if(d==="up")moveCursor(0,-1);if(d==="down")moveCursor(0,1);
+  if(d==="left")moveCursor(-1,0);if(d==="right")moveCursor(1,0);});
+ draw();setMsg("⛏️ မြေတူးပြီး 💎 ရှာပါ");
+});
+
 render();
 window.__ntGames53={count:Object.keys(G).length+5,ids:Object.keys(G),open:openGame};
 window.__ntGames50=window.__ntGames53;
@@ -2096,7 +2850,7 @@ window.__ntGames50=window.__ntGames53;
 </script>
 
 <h2>💻 PC မှာ Install တင်ဆော့ရန်</h2>
-<p style="color:#c7dbff;line-height:1.7">အခမဲ့ တရားဝင် PC game 93 ခု။ <b>Download</b> နှိပ်လိုက်တာနဲ့ file တိုက်ရိုက် ကျလာမယ် — official website page ကို မရောက်ပါ။</p>
+<p style="color:#c7dbff;line-height:1.7">အခမဲ့ တရားဝင် PC game 113 ခု။ <b>Download</b> နှိပ်လိုက်တာနဲ့ file တိုက်ရိုက် ကျလာမယ် — official website page ကို မရောက်ပါ။</p>
 <input class="search" id="gSearch" type="search" placeholder="Game ရှာရန်…" aria-label="Search games">
 <div id="gList">
 <div id="ntGenreChips" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"></div>
@@ -2976,6 +3730,166 @@ el.appendChild(b);});})();
 <details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Open Surge က classic Sonic game တွေကို အားကျထားတဲ့ အခမဲ့ open-source 2D platformer ဖြစ်ပြီး ကိုယ်ပိုင် character နဲ့ ဇာတ်လမ်း ပါပါတယ်။ တောက်ပတဲ့ level တွေထဲ ပြေးခုန်ကစားနိုင်သလို ပါဝင်တဲ့ level editor နဲ့ ကိုယ်ပိုင် level လည်း တည်ဆောက်နိုင်ပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Open Surge ZIP file (39.4 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ ZIP file ကို download ဆွဲပါ။ ၂။ Right-click နှိပ်ပြီး Extract All နဲ့ folder တစ်ခုထဲ ဖြည်ပါ။ ၃။ ဖြည်ထားတဲ့ folder ကိုဖွင့်ပြီး အထဲက game .exe ကို run ပါ။ Install လုပ်စရာ မလိုပါ။ Folder ထဲက opensurge.exe ကို run ပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 7/10/11၊ dual-core CPU၊ RAM 2 GB၊ DirectX/OpenGL graphics မည်သည့်အမျိုးအစားမဆို၊ disk လွတ် 500 MB။</p></details>
 </div>
 <a class="gdl" href="https://github.com/alemart/opensurge/releases/download/v0.6.1.3/opensurge-0.6.1.3-windows.zip">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="strategy" data-search="netpanzer fast tank battles, no base building"><span class="gc-cover" data-vid="TGcdVHEWi1I"><img src="https://i.ytimg.com/vi/TGcdVHEWi1I/hqdefault.jpg" alt="NetPanzer screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">⚔️ စစ်တိုက် / Strategy</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="NetPanzer Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,UklGRgAbAABXRUJQVlA4WAoAAAAQAAAAnwAAnwAAQUxQSLoKAAABsIX///uk1TcJzhQC7tXhZnQ5wO7h3vtin0P3rlux0aJot8fuVuyCKm4Fuovddu+Kx62lUOm0SGIZIcnnIvl//9/f7//T64iYADJnyqZA2PJUUQqdhRaAvfFs5A9e7dlIgBc6w11WtMffXDfPwo+KLjtDeCaWRQE8rtsqANHdkzzmS/FXIm5Dsl7eIOJW+lOM5p7wai2sb9MrG9a1r453m2sL2HvsuOp5YY+dDxgAthmrO/jhbjaWwuYyG52beOhtqj42kGfl6j7Wvxe2f1w6+gKX1f2wmWEq12Eb1SlE5Bu5avdJiJ/cvXqkj4h8J2wcc5uKsm2g9vMP90egPLL/g09rYPMWMrbnZxuO/TXBXJRjhlwyePsGE4S6mIyKTLCTjL7FBDuMtgBGXGSOAZOTbXifhCEfb20jcUI/h/jDqM5iXVYBldGjxflrcudkT5mSPSd3Tf6uI1EVOD6I1a8KYb8j8gDg1CArz6J6SIfKVkzv5yXb3n7TcstCUqhf6LHqdxIA8vTzFiJucHi8ceWQLV93W1YrUtgq67Z1e0WAvePiXV+LuIVezbxfwjI4iIh8pRCtfDCNtEx94BcJoMRHRP1qYfmlV69CME8N6zrrEAQjJUPcpK17cHFEAAdndL72JJiFWuVBedPGDNI8fUOTPft5GvmhOrS+Jzmw5/qQKvi16R9WFHi8Jzm05xMBReH+ukyG0mhBB3Jwh4KoEkzSJblaxfGryeFXH1NxwqcLZdbIlbQlx7ctlqvJJH0zg0KNc8mI9zQIBTNJ56FBkddSyZB9SkSCw0jvzBqBHDLoYoGaLNJ9sK3IAjLq3IitoaR9Jzuh2WTYmY12uuk3w8bpUWTckUEbs7VLOsA7nE4GTjvEO+TTbRfYp9PJyKlBFko1GwN2aDQZekQjC+O18vzEiv6HjD0jwtqXoNN8sBeRweeykKNRVh3LT0ZfzGq4UlHPNJdF6+PgvkGGL+GgKtHCldrbnnsrcOwmT5y14Damma5vAwfPxfHccATY6bYzHrFVyzoRLQB7Phl/Dgv3EXX0/4LYiXYK4wCN23aA/TqdAUtY2LW1EfE32EiutbBb0U4L18REZ7U9zuIG2vCWQvha0tFXir9uczuJro7KYDnLXSG0gXS86AgAfHeFk6hAqCqBMw6ywY46zDiNuNGHExzUISCDyZy3hZ4kDeeBWT7SOfS40HuMARGZUC91XYvA//HuJKf0DMngcqsCyL5IysfVwPY/q7s5g/KFNll9IBPupcq1KgLJpvfv7uiEHk0ye6yWyGwixa51EI9Wvrc+J1Mz2iCz1KrZI3UC0QsVJRVD9ZH/XahVekSg7pFmVkRJN38ctvMaqZ1WCR1/WthGHyq2E/745iSy23VlNW+YktY7oGvd2o7aDOZVr+xKosm1nF/dKlq9C41Pr2iuibuSU5tM0p9zHiGFPX6A3p+erwc9yPmcxD/gZCgY/Q90P32DHmmcD+X2MfaReJuCCBz4TqoOtJexXywxzFgv1qUczqzpo8M6RsQnNQzMO6Su+Q1O/VSH2xgYKbWCc5nQvBCce6EGWZxVUm8zmlqLtNwCJ8/XoFWIUSb1J+N9kuzzJRx9MksdlTH+dsmcC2aexPR6OPxUhroVDHSXGcGZKVEMx/96sbLpnLEyOZyBRsKp/qr6cfwyP3ESzYRfByryRhn7JFz3gXmcDIWmF7opoSMMrPBYJb/8RyC2HtxSYwGn73ap2MVBqD62pqjNJki+aDBgY0sF+SzrLQGRx42G/ZfKrREJQDTPbKi/W+x+EeEFIpsNAnzSXWiOPreIJO82Car6ymTrM02Emr1hEpzoITLFYeQtMwnWOesWIUpYb5LrRbL1WSBFNO0PYzxFonP0yZOjzgcN8Z1b5n6ZgMjjCqhHhREil5PsYyKBTSIvqqAOn5rAT8LrRDYlv/xHILaeVaKEmr/svOdIeherPhD7Z0EKWbru4xxXQzS12mGrXWJHOMvcJPgTA4mK6Px9jlpA4t4oo5xEczgDVVHrFxxURPL9wPTLjODMVEY0stIp/09RMI0zVuZcTp4GdM7yo47Y15EU5nK6y9CfjPd0IGpe7oCdyaSyjPG3S+hdRlNrLegD/Z4gpS1DjDISXsnAZVo0q9FuG6nNAnOV1AjOHVpMge7fJCm6jTNSyhdh5GvxSZx/9dl9Dil+nhHxSdF+xj4dRiD2SOolL9RrEVqRQKr3MvaT+AcMZGjwdczvXYjowq80qBtOylPB/FBuD+dhdTMRO5liXbMqlc0g9Q9wPhdL+odT5VbV7e+YR8my1bI6JY3ZpN79C6c2WaZL7gmwhypyfwQARS4roou/UfDXNaThYLCrV3a1lXTzR02wWaooHwDyE4jtGl7aJLStM+lYzAPCH9+cxGn2SB3sRy9Ucg8APEv2+7wv8hBpmR6xA6DukWZWSyBapOL8OgB73ALk/m+FrXAu6bkBokutPpBp6qXgaQD/9CTZ5jcd4FVeR3r2aJLZY1UggxfkOgaB4GUk7rqpmrEjhTTNh2yR1YCITKin2GvAz/1JZbPBa/bHVGWTrj1CQpdZ0dsyeEJqGPBdR1Leb9H6WQmk7VrI7ibmOKFAB6F38E0imbV9rdAkjrtCBoUyrRs+6UyGfRmyVR4OLRWKXiMz1UWGvSoqtJzYybUyON5Owrxtj0E20IZHhRaN23awUHomKAZ768Z6iw1kc3ycqmWdiBawMNd894CdQ9Q+pyLORDvurcCxmzwUu5bVmGq6vg2s5yjWnX0E2Om2Q9QzzUXxWx/n4DXTlYBblRiHyJXam9Rm1XGw1GyLwW24kvSdz8J8k80FO4c09vzEiswy14wIa1+CTjSGhdBIUw1vBHs86b2LhdNpZkoNgl1KmicdYOFQmolSD4J9yKcbzeDh9EjzDA+CP4u072QDoVmmmdEIm131G2wHkflmmROB3aHaZdbYAnJMshj2a7I0GxqE5GuppuhTAsngMK0yg5BtnGuGexogG8zUKLMG4iVtnde2GOI1mdr4TkDh8auddtUxKDzh02USlEYLOjip/ctRKJ2kS/+wEiDweE+n9FhbC7Xh/rqQXxEQWt/TCT3yQ1DtJ33zVAFNGzN0S9/QBOV5pHMh59SwbrMP2QMiJUPc+rgHF0cgeGh21yE1nELS2vulVXAQEflKBQBUPpimR+oDv0C01EdEmUGrL716kbcwXnA4xR1XLgGgfN1tWa1UtMq6bd1eyJaPo7hDg/Fe9ZL2eTGnBpGlZ1G9SGyobMX0fl573n7TcstCkK5f5CHLzJqY1eREfxjVWcS9rEIqbvRocf6a3DnZU6Zkz8ldk7/rSBQqKy4jbuYJRJaTMwdMTia+90kVej/pJb5v0gAy5gIzLCaTbzHBDjJ6kQm2Ga19gwkaO5ksB0ZcZjDPz2ao8pgrGzZrP/9wf0Rd5MBHn5+ygZuM5TpsozqFiHwjV+0+KXdy9+pRyUSUUm3jqMtUfWAzjyxd3cf699rb6x/b3UWWK2wgzVTdbYS7WcVdamc58bs02ehpKtrC20M2XfW8kMcGfcjbTsZ2T3i1lnGbHQrw6snuTYzAholucxFRir8yXkOyXon/xqta3oaM75lYFgXwOOlFD8a8NzmBzoyXFe3xN9ctYcknm6+gM7uqs8E/eDVnIwW8TWcjKZsCVsFtbQ0CVlA4ICAQAADwSQCdASqgAKAAPj0WiUMiISEa2Y48IAPEtKI8KAACqMf5x+Ln7IeOn9f/F79xuz08G+tH7ue8j+n+JTk7/d+oX8Q+tH4P+zfuj63/5bwb+HX7x9pPyBfhn8e/uf5of3r25fXO0+yP/Lf6r1AvTv5n/rf7Z/ev+t/mfPv1AuoD3AP4l/Mv9l+b3wB/lP8B4g3zL+v/3b+q/AB/Ef57/q/7h+5P+g+jP9//5X+Y/KD2R/j39d/13+E/d3+5f//8Af4d/If8N/Xv8Z/3v8f////v9vXrY/Zv2GP1O+95kARZM8L2OAF4aTtIBQxYFYBSNOJsFWmlOJbIM/DBnW1ULwctIeL9eKVP3HOBXr/9NJowfJocucm+9+FnpMPbs+8UoyPXZLs9CNBplEy/4BsvNUxera+m0LL6dXEWOKUvn3pCu+a9IFFDgEKBznPszuDBWU8ZZsTnadbf/NsJLwo6y+9JfbPtLe09T23JYWhu/Y0UFmHOVA4LmL/gtAr39IespCZnxpHzdE97yAJyGkUnmkKiLhY9wLLx40D8Vr9Nx/a1NvAoUcY6ci+plWlAPW1iFZC3I+VqydxD/gza+Qjg9+1HW12Rh8hG8+8OJUB1Qm6pNMUQtTqCXLNETV69P2sJq5ouRQakI0waQgoewqQbHjiRRyoztApWgRsTVihBQb0dOcOAH/jxq7odczJ72Qrbj1pz/FsKYONj0eOOxYMdbI599CvRmdmoS3tJhyQfB/Cu7YKBgMUZzoKOSnrk5Iq9/I5FwllNEnH/5kiWAyZHEz7OZhAVBpMPEwAA/vATxu/AdzuhAcP5VuXzWz1i+e+m1zCsNUhp+xK6fSM7M2cd1WQ9Rto+WlSnm0I+7j9+GaIaekLqjZNVbh35Sb9YcAQzX+mId4x3bD7xjSmY3e+PN7fMfingTR89AK9N4Gvf6P0MODsL2/yQfSKPTrPTo0Zob57BZ7vsiq6xD6G9Zbo98xCIsFQtMF4gGN4jG4QyxYoUfjyHPHbrrlLVh9SJtHbn4a99i0T1h/uPUypFxpX/U1jxBP/P7XFJRKJCSAuFJnQZVCptbR7lp5QwfUHHMgxGrr9gWCv5eycGUCg12Irp69qxmRlQPXHk8Z469AZsjoEPSkKC9X7tyY3hk9Id8+rVd42TVLByB9aYs2BdbIr1Z4vB3PlxyUOHSMwh0t79yaMQ6Pgfgo3ajKREZYTdRhbF5BDybz919Ksiu7EVi0XdHgCv0fFJxxlM5v4gJChEWLeNGSvQ9ZahhnlCVtthP3+g/njCsQMf2n19YcTvQnYLJJ+egeZ5is30iDOPM12Rc8jVLICtoR+0/m76xwzAA8SwHU33mZnH1P4q6hNHMIVGJQODpzVBMxRwBaSzQBIraQxSQPnR0gdtz+ORKI1o6Sx5WDr1U5B+mpaHAAg5jBMO5FA6Lz6f+60ieo+xKOBcPhVVmgVN+8XxjEwizav0hpceGFFM0il0XXYANuPx6E91pDNowGSpv3MnD77FZrAw8FRhCRaru+6/r9Uz7P3IK9ptouB5I8Rc3rmSqftR54wTgM1yvNfBncrrwenp/39zyPzoBrFd7u+in3aD471/MV+WFTJP5Vo4oCkM00r4izg3QJYkQc1NjSVHwf8VNEJ6aa8qCxVOKSPWS/QF1NlB9obBUAyYuYQd7rWlB6NMniu2eH6MDWXqM1CUz8gzn3p8bRpFbhb6f6YEFmA11hHy1ANqDfG+p5FgzkBKtEDOSFbU7wiGcOjVUaCbXEm9OHn1lU93EM55sJ3KMzfLH1aMdUtC8Xdjq/QZN+WOMxQlYfOmUmuW9mXBeE4P9OeyAJhJYc5kpmOcuxUOtv3EMd3EZjXCkcXLgm24Ra0qnnmkDcTOd/kVeTKFz3aAS1R/oyliieczNszho37z/G4B+aatP8/6G+J1QDp7fUFNA2ZypifE1pFA0eO5RjRdWaPBSlb4ImXClCdjdihCvgCo2Tacq47A7lGNF1Zo0TvM378VIq2CRphFf3uTsE7ce5u++5aBCPvF04iIzLesIjlQxbUGLHTxN3n1nYi6bXhh+Pd57TiI2gfs/NzV3fHiYraBFGiZCsgnNUfCCqCjJd5WzqV2XLhRLyODXauhv63peFc5kMzRoO6IuDOz307NwK1Jj42mMfkPxTEe42QL99hdU5dHF5i4176bqQPXgnFDg/s5eBxw0MduJKvp9mIGmMjctzuhdrQy7gPNzFW56KTHfrPzEwzRiGHSiKbdFyCgHcNCW6b9coiw6tiXGPXHQJzOejy98rQYHvaZcS2hscxX3nA3uI3QOzCBIVAtmhQH0vOjVaRL1+XsZXxwFg6dtJZTKdbaSNMGOUZkZ+h57vtHP5BO/KR+3hTrK/rCaRMHWSooBtCCDG67YDkeAA+bXmuMfhYGSVCfC9bfMw4d6cVk+j2vnWkn/wwMx5p1rlLJO2MfHiecmfEmNnEpe+I/ArCK1d8Lcfsf3xiprX1wwt4UNJvvwOlxsEeGTSgrsXHy3QJ8ZDiaP2heql6ck70lSjF1gvM6+GXaFmfGK7FkBPBtOaKLXTAh9KVXUvJ/BhlLuSL9dqIdzDFCvDuV5+ZVB0IwSJv7g6M85j5QNwOGTZpGMr9iVR0XDO3PBMeyxD5XGLUosV/ECt0+RRccrvZHnHTeg/jECjC4oRZcYY66MZT3u0rQdNZWWT5lOzCUmMTtZiI2CnXfr6SwG4VpPiyIl82A6eUbEgFzP+ddl3QH20ViBi0izJMyZh07VKX8xwQY+SKt1Elh3Iu9UjcmfiDPeYVZEqMaF8Hju+ShRTANi8Lu7Bk7rANL0RllgO1STJu7X2m8tRVCsFkaK89xJA3GzAWZroZNHcOfObz7Q83N0AHv+c2FR9QvCX59v8VsScU+2wyzraLHG79MoDwQwmS5iAASykWWUOnUFRwaXrErnTqQppE83Flvm6e1onwSia/epKyu8McixhSxJbE8pswvwApJS0grLxzA9I8xar9uEdpNMjVyNp94CSup7diQ17FveH5P8q1uua/h/lVE++jELyTIMlT1yev0byStg3G8w2O20c0QFSpztKJR1Sbkj+8H3lCmH9dMS6JNcXiMUhx6pBSUCyq43PuWOPOXEYE7WkEkMJp1rN4ujnuOpGlr/oHAutbAjH+5SC2iDTvcib6IyQcbJpfOXqEpeqg7Ar5MsemuAL9A7iL85dntPbuTXTE1ai51faMEkuwypQUcOFFLjnFtuLI0UrtQ6b/HbZQY83afBxTo0ksACdLqxJgjaSBBT8rRXYo2PwEiPqqXBn7QSQmWP5jAi2P9kH9vThIc9PCev34QiVmlYZiMlLXQlytqwLO0tYwYDG+wnXI6CZgfJfPVwh3iDJWbMKtock0DTJUMkPlHcM2YCL/QkIHCy/vnZlGDFxlgmGDEDtHLyOnpIWM944+BgJCichHN4SO4TBONMd3oRg7STbYE4VWCTX+U9tG4tOhoQEgUUmZ/rpL0QMhc457o6fKsWMNvRvTxF68gBZGkXxqTjnPtPPtzC2gVgevyW9jc/ClGqGf4mrwcX3hjmp5eOlYTHLXyfUJtzNDjkjo8EjdZ8WG6cGXRbgjyJgSzDtvx9IPbwoQbhmGct6FqYygnI7NzejeVGCZNiRHuy/JTQGor7Z2BHfhJDeTe58myrrVO+yik2k10N00f8glyO5Pes4FOXvbNpqTep+YdYc8OLKEUbt427mMbqXXHFMefPf41ylbSGp7PCafDIKetQGCAFDu2fssznwDBFqGyDK6MD6anLo8BvKHWVZFDIY0estcchzJ1SjZTGn4m7vKQQxB/c5P8I2Ht6pB7Eu9FZKEGAeGftP7wvzFRAFVM/rI01rtLOnhn+d1TSvq9Z0Fox3R7IiGNY4dQwjUktvAi3eTs4ydKOpRNRC0zKB2eVDKnxRlJ/6GWHQYgSZiw+tDGRz1994aQzStOXpVTk32lnJr5B2mt+uv/ZN4mLvHmisuihqdcmro0QqUPVjqBGnsEOEOhf9qeb5pMRYvvYU5YTV/o+HH4xDePFu6OcogFM8hTwZ1kT5zGLWEXCGQxCC2B0trqAmRhloM/cHHC1WA9Yk6Rcm808MTul5sMBUwyfA0nWdlgZv1k+K0x+ZjcoevjvbwyChx1kxbA5FqLSawlC8NK0x0bBIx0A22BibON+srH1P3DZMTYR3JUuJgEkxqMwH7NW7vK66MrOOUVOUyfhOAjbKxu7bXK8T06TmYDc2lAw5NkrHuTC+TDNP1HTvMnqPqcAQDuYqyX6PBhKubf4bZMy2h2k7+GRNcFlGSUKnU//31TVUcR0CFxuHj7ByPIcXFOR0fRSjY0P55lqjIA5aEdMgRJPBujFnNW3vFOWvWNChLhbLLJvBnRhb/5hjX49rVRr7HAveMbs6qWs/9HUBi7U1HPQ7EQzToN0huJuie43JylbU11fFgLr7HN2C12iLDvkDx8CUcfkkusuINC7uAxmMtNGj6uZ6UjiTCkhJOxxhcKBRZquuUvIkwCeUVaNK7WYbH9BfI4s3s9bbuBT8R33EKCzGLMnO9zCl/rbE1q+QNcWlctOV+LMx2MW7SJhPNePlmMQOFNOi8f2aLsnUusWahksx2Hbyhaf9QR3t6Sud7LeRBI5Ty5NKH5Z7e6Laa+GkkxSG2yfAJtTuQYniLXibJh43ExonNb9s+wqV4ueSKSGjXbnluPrWNT7ZVjYZBCBYhcguc6cjh4/Ardp0e1uGGtZRpbNPO5a/8rBmZFwhYGxlel+1oOpZUNFHeJRNhrXI2OMWsO7a1aL267O7FJ78OwvE8FqSY73s87K7MzaeJqhcJ9Kxd+LIPwzMK9qjUsjwLVwHvh6TftvnmfDFz3v/D1z/wvFwVDsPECtMf8N+zONIYLLcXVoy4+H1jYbPfO2KbhQYHryMGoo5AoQpYHqv7vCNgAynQzf1qEC2DyYL0fXIkQvk1tKb3c4H798Z2SNUZu+tG5NNafnaqsycPhhIIt9X+eoncNij2sEuRF2EJNrKHDh/yjg2Hkwyf7104DJ79GlR83CEP9uBQArRkwMqo/zAdyDu3Rd/HIhOlUehgEyDpMePsNbCRSluTedbuzj3qvFogWJQUbdOeo0y3BB+v+G1qseaeCrRLpMg5U+hmlOa54SvfLsEAtb0a+9nAli0j32OB4t7hmU9mhoPqBkew2ivw4TTkUReH2gHrhG623oVfPyu3ZizfowtSAxlv9i2BOyevo5oUPsmpZDcMhh+CJv7V4mBdKWIbaYUDY2KiPmbCLLlG4YUSyBQ2DIONU+vI7bzWFa3dVNLVVxoScefKESPR80m7rWd9rellftD1qkGi2qcQ7mf+QMcsEneJ/2+NHXavT4cONiX6FKFoaCWs5R+uN/ECixkJwMWV0Xx/utX9GxtUVHszgBCF56sh4xLPbzYd0/3zUzCwOWWaCibyjpTapmQ8Hf+E15gKNNfFkXQsTFWgF3Vd8IiXMyZcwei9OVK15Ae3NkJbpSsTnqQtQAAA=" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>NetPanzer</h3><p>Base မတည်ဘဲ tank တွေနဲ့ မြန်မြန် တိုက်ပါ</p>
+<p class="gmeta">အခမဲ့ · Windows · 43.1 MB · ZIP · Version 0.9.2</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>NetPanzer က tank တိုက်ပွဲသီးသန့် အဓိကထားတဲ့ အခမဲ့ open-source real-time strategy game ဖြစ်ပါတယ်။ Base တည်ဆောက်စရာ မလိုဘဲ outpost တွေသိမ်း၊ unit တွေ ထုတ်ပြီး ရန်သူတပ်ကို တစ်ယောက်တည်း သို့မဟုတ် online multiplayer နဲ့ ဝိုင်းတိုက်ရပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — NetPanzer ZIP file (43.1 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ Portable .zip ကို download ဆွဲပါ။ ၂။ Folder တစ်ခုထဲ extract လုပ်ပါ။ ၃။ Folder ထဲက netpanzer.exe ကို ဖွင့်ကစားပါ။ Install လုပ်စရာ မလိုပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 2 GB၊ integrated graphics၊ disk လွတ် 300 MB။</p></details>
+</div>
+<a class="gdl" href="https://github.com/netpanzer/netpanzer/releases/download/v0.9.2/netpanzer-0.9.2-windows-portable.zip">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="strategy" data-search="bos wars futuristic real-time strategy battles"><span class="gc-cover" data-vid="F9s39H2-k84"><img src="https://i.ytimg.com/vi/F9s39H2-k84/hqdefault.jpg" alt="Bos Wars screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">⚔️ စစ်တိုက် / Strategy</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="Bos Wars Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,UklGRpIFAABXRUJQVlA4IIYFAACQNgCdASqgAKAAPjUYh0MiIg2fQogQAaJaQASGX/zYN5i+on/x62SHvgyuS3zoWa8hN65fWu7gHjIOPE89fIhvHmV0YXZFr0J0bzuwa4ElPr/iu3pb1UxkYm0EdB2xnZ/3VuTlYVVhyih2D7BuCc4DNb3xnq/DZPiJG6cquCi2k+5GSVyVNfX2NqFRDzCctXVrhDEHDwTcRsUU85oiEBBQ7X45bNv5Y/s3m+YHFmnFmuU0lnIAiruoKLk+RVWvU9+anR633HtrXDTVvTLkLy/fHGkQ54taCcPq5p0PaReOFxihwKtioaAHZ33DRzN/ciXwGDOys6riEcs2Ys4xiBk9rdWrledkKzBaD4CqBRODGqE4GxqsNNT/IeyTE723M6DdaVqnd9xYmmPSi9f+ozXTeO24nCJzvjXkVS4ULMBjVWYLDeN6vRm9vzVSf4qJsMoa6vn1KX+WL9VyudgHWe4hriY8AzaRsWA+rx9PKX4E6RV0CARa/U7dgE4syqDeOP8GeiEAKK/vpkeBFGysbLzBdziamo/chlAn7d62o72j6d2PHzMRbOXkLCW6qIkvOcu3bt5uyNc2CIm4xTMQAP7+VeUHXBzOrb5QZM8KpSnSIQCJhGfPgixmzOyfzas3/992LCbUuOVnGYlBLRvHBwYEto5dup+LXDxuPEHg5T3nvGh0a5wXFB+tf1QYPsOjkvRGRxYeIm4Jwp/7pWkcqNKqA76J9eWdqVrWwl756Flo9KEWSEeCgobYYtenQ6pXzXaPZk2s5lwzRBAHvalO/127hHxSTcGSB9W06ofAi8UUwQ8FJk3PU2z0ZX/dqhERnU1dvcAiPe0cAw1jiMh4j1FfHrxC29fIWRpX0L7lfFNYGVizr4e+DY2gY/FyUPtzHIVKx3gWZyjG92eQRv+bLwu2o/gtM9q/1z4PaB1AbeOaB8zX3H+0BfhvV+kE48JYBgLhKHGIZ0f7PAXFR+2auLq2/cHwoU4DRCFYuedFT8nW5wlPBCbdXCrMBsErandnxMqr0gNRGEEmn4Vbtjmq8v3IWEJ57Q3NLVA7pqnvFGmd8YlyM+GMg3xAxHpqr7edq9oB8OqM/v1gc9AXxfQhi/pru80rGiPP8Ij7ElajXTzbI6G0OLQPBhI8AlnP6IH/wfMeD4wJWYZd/Alhh85aQBvT+RZhR/Fajfgh2MItbaJxCmAwJTfEUzCYFPlS+Mk2QtGIgp3b2Vnvk2djC+qczqTMWm48AqtNiWcuEEA4VTVKsb4LvGlC9q3oq8Xy8AGAG3deyBAzLRR99+PT//Z/8/wh9Teg0SwvddIVaEE0o8mtE4XGIQZl0W+UM6GfNyZUttXs5bJ7krTdk95FtOKpiuF5Y8g/j+PRPNzIZmjQb5uS+utrM/iSryZ3OpkGnSP+cdH8upum1UA3ZJcvfPBkJxLxUpBvgRRwnAK0dMMrpdULb08sLqBJu4hv2z1PVenGjJnpc5DbkGO+uFZEksZz+tNc0Co4v6Pu0HFeppn+qLe4j971Pvs2QaQz1O8PPJv1aPS2k2Frxx4HlstEf3pjuz8oWplf5GONaE6nSS9leXCUL/cHKHdX5CD8/dbnpoL11NEklGYPljdS2YgwjuJwrAkdCyvnoYl3OWuQuhWBRsOmpBvRFQLyaqOBST0OxSfYOKs5Gv2xzEwkq6iX9oVOSw7lNOuKrw6ZhIiaGsOSHsSoWP4GgLyZcWTExPFnbRCj450qZnPdTi3Ww2o3RS1HaAjMwZgZVW88gT35YMwBSfoOC2a/NJmNreX+WOPZUJ9BEeqbgfWK0uq7TpFQRrSBcWrJ/do0Zoc3aDhBMKh+0tGgFCf95333+frTT0KIKAuOI3KLnTf6TG4KyQMquvVqdL1fuGUmAAAA" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>Bos Wars</h3><p>အနာဂတ် စစ်မြေပြင် RTS တိုက်ပွဲများ</p>
+<p class="gmeta">အခမဲ့ · Windows · 62.3 MB · EXE · Version 2.6.1 (Windows installer)</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Bos Wars က Stratagus engine ပေါ်တည်ဆောက်ထားတဲ့ အခမဲ့ open-source အနာဂတ် real-time strategy game ဖြစ်ပါတယ်။ Base တည်၊ energy နဲ့ အရင်းအမြစ် စီမံ၊ စစ်တပ်လေ့ကျင့်ပြီး campaign၊ skirmish သို့မဟုတ် multiplayer နဲ့ ပြိုင်ဘက်တွေကို တိုက်နိုင်ပါတယ်။ ဒါက official Windows installer (version 2.6.1) ဖြစ်ပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Bos Wars installer (62.3 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Download ပြီးရင် Downloads folder က installer file ကို double-click နှိပ်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes နှိပ်ပါ။ SmartScreen ပေါ်ရင် More info → Run anyway နှိပ်ပါ။</li><li>Installer မှာ Next / Install နှိပ်ပြီး ပြီးအောင် စောင့်ပါ။ မလိုတဲ့ အပိုပစ္စည်း ရွေးချယ်စရာ ပေါ်လာရင် အမှန်ခြစ် ဖြုတ်ပါ။</li><li>၁။ BosWars-2.6.1.exe ကို download ဆွဲပါ။ ၂။ Double-click နှိပ်ပြီး setup wizard အတိုင်း ဆက်လုပ်ပါ။ ၃။ Start menu သို့မဟုတ် desktop shortcut ကနေ Bos Wars ကို ဖွင့်ပါ။</li><li>မသုံးတော့ရင် Settings &gt; Apps မှာ Bos Wars ကို uninstall လုပ်နိုင်ပါတယ်။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 2 GB၊ integrated graphics၊ disk လွတ် 500 MB။</p></details>
+</div>
+<a class="gdl" href="https://www.boswars.org/dist/releases/BosWars-2.6.1.exe">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="strategy" data-search="command &amp; conquer: red alert (cncnet freeware) the classic red alert, free full game"><span class="gc-cover" data-vid="4I3rbvDphh4"><img src="https://i.ytimg.com/vi/4I3rbvDphh4/hqdefault.jpg" alt="Command &amp; Conquer: Red Alert (CnCNet Freeware) screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">⚔️ စစ်တိုက် / Strategy</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="Command &amp; Conquer: Red Alert (CnCNet Freeware) Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>Command &amp; Conquer: Red Alert (CnCNet Freeware)</h3><p>Classic Red Alert အပြည့်အစုံ အခမဲ့ ကစားပါ</p>
+<p class="gmeta">အခမဲ့ · Windows · 15.1 MB (web installer) · EXE · Full Game (CnCNet installer)</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Command &amp; Conquer: Red Alert က ၁၉၉၆ ခုနှစ်ရဲ့ နာမည်ကြီး real-time strategy game ဖြစ်ပြီး EA က ၂၀၀၈ မှာ freeware အဖြစ် ထုတ်ပေးထားပါတယ်။ ဒီ CnCNet Full Game installer မှာ Allied နဲ့ Soviet campaign၊ skirmish နဲ့ online multiplayer ပါဝင်ပြီး ခေတ်မီ Windows မှာ ရအောင် patch လုပ်ထားပါတယ်။ Installer အသေးက setup လုပ်ချိန်မှာ game file တွေ download ဆွဲတာမို့ install လုပ်ချိန် internet လိုပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Command &amp; Conquer: Red Alert (CnCNet Freeware) installer (15.1 MB (web installer)) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Download ပြီးရင် Downloads folder က installer file ကို double-click နှိပ်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes နှိပ်ပါ။ SmartScreen ပေါ်ရင် More info → Run anyway နှိပ်ပါ။</li><li>Installer မှာ Next / Install နှိပ်ပြီး ပြီးအောင် စောင့်ပါ။ မလိုတဲ့ အပိုပစ္စည်း ရွေးချယ်စရာ ပေါ်လာရင် အမှန်ခြစ် ဖြုတ်ပါ။</li><li>၁။ RA1installer.exe ကို download ဆွဲပါ။ ၂။ ဖွင့်ပြီး full web install ကို ရွေးပါ၊ campaign file အားလုံး download ဆွဲပါလိမ့်မယ် (setup ချိန် internet လိုပါတယ်)။ ၃။ Shortcut ကနေ Red Alert ကို ဖွင့်ပါ။ Online ကစားဖို့ CnCNet launcher ကို သုံးပါ။</li><li>မသုံးတော့ရင် Settings &gt; Apps မှာ Command &amp; Conquer: Red Alert (CnCNet Freeware) ကို uninstall လုပ်နိုင်ပါတယ်။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 2 GB၊ integrated graphics၊ disk လွတ် 2 GB၊ install ချိန် internet လိုပါတယ်။</p></details>
+</div>
+<a class="gdl" href="https://downloads.cncnet.org/RA1installer.exe">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="shooter" data-search="freedoom free doom-style shooter, two full phases"><span class="gc-cover" data-vid="6mO09d_fhwc"><img src="https://i.ytimg.com/vi/6mO09d_fhwc/hqdefault.jpg" alt="Freedoom screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🔫 ပစ်ခတ် / Shooter</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="Freedoom Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>Freedoom</h3><p>Doom ပုံစံ အခမဲ့ shooter၊ phase နှစ်ခု အပြည့်အစုံ</p>
+<p class="gmeta">အခမဲ့ · Windows · 23.0 MB · ZIP · Version 0.13.0</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Freedoom က classic Doom ပုံစံ အခမဲ့ open-source first-person shooter ဖြစ်ပြီး level၊ monster နဲ့ လက်နက် အပြည့်အစုံ phase နှစ်ခု ပါပါတယ်။ ဒါက game data (WAD file) ဖြစ်လို့ ကစားဖို့ GZDoom သို့မဟုတ် Chocolate Doom လို အခမဲ့ Doom source port တစ်ခုလည်း လိုပါတယ်။ ပိုက်ဆံပေးရတဲ့ Doom file မလိုပါ။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Freedoom ZIP file (23.0 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ freedoom-0.13.0.zip ကို download ဆွဲပြီး extract လုပ်ပါ။ ၂။ အခမဲ့ GZDoom port (gzdoom.org) ကိုလည်း download ဆွဲပြီး extract လုပ်ပါ။ ၃။ freedoom1.wad သို့မဟုတ် freedoom2.wad ကို gzdoom.exe ပေါ် ဆွဲတင်ပြီး ကစားပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 2 GB၊ OpenGL graphics၊ disk လွတ် 300 MB၊ အခမဲ့ GZDoom/Chocolate Doom port လိုပါတယ်။</p></details>
+</div>
+<a class="gdl" href="https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="shooter" data-search="wolfenstein: enemy territory legacy classic team fps, still played online"><span class="gc-cover" data-vid="wcU0wmW3qgw"><img src="https://i.ytimg.com/vi/wcU0wmW3qgw/hqdefault.jpg" alt="Wolfenstein: Enemy Territory Legacy screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🔫 ပစ်ခတ် / Shooter</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="Wolfenstein: Enemy Territory Legacy Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>Wolfenstein: Enemy Territory Legacy</h3><p>Classic team FPS၊ online မှာ အခုထိ ကစားနေဆဲ</p>
+<p class="gmeta">အခမဲ့ · Windows · 38.9 MB · EXE · Version 2.86.2 (64-bit)</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Enemy Territory: Legacy က classic team-based ဒုတိယကမ္ဘာစစ် FPS ဖြစ်တဲ့ Wolfenstein: Enemy Territory ရဲ့ အခမဲ့ open-source ဆက်လက်တည်ဆောက်မှု ဖြစ်ပါတယ်။ Axis သို့မဟုတ် Allies ဘက်က soldier၊ medic၊ engineer၊ field ops၊ covert ops အဖြစ် objective mission တွေကို online အခြားကစားသမားတွေနဲ့ သို့မဟုတ် bot တွေနဲ့ ကစားနိုင်ပါတယ်။ Installer က standalone ဖြစ်လို့ မူရင်း game file မလိုပါ။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Wolfenstein: Enemy Territory Legacy installer (38.9 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Download ပြီးရင် Downloads folder က installer file ကို double-click နှိပ်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes နှိပ်ပါ။ SmartScreen ပေါ်ရင် More info → Run anyway နှိပ်ပါ။</li><li>Installer မှာ Next / Install နှိပ်ပြီး ပြီးအောင် စောင့်ပါ။ မလိုတဲ့ အပိုပစ္စည်း ရွေးချယ်စရာ ပေါ်လာရင် အမှန်ခြစ် ဖြုတ်ပါ။</li><li>၁။ 64-bit installer .exe ကို download ဆွဲပါ။ ၂။ ဖွင့်ပြီး setup wizard အတိုင်း ဆက်လုပ်ပါ။ ၃။ ET: Legacy ကို ဖွင့်၊ profile ဆောက်ပြီး server ဝင်ပါ သို့မဟုတ် bot တွေနဲ့ local game စပါ။</li><li>မသုံးတော့ရင် Settings &gt; Apps မှာ Wolfenstein: Enemy Territory Legacy ကို uninstall လုပ်နိုင်ပါတယ်။</li></ol><p>💻 System Requirements: Windows 10/11 64-bit၊ dual-core CPU၊ RAM 2 GB၊ OpenGL graphics၊ disk လွတ် 1 GB။</p></details>
+</div>
+<a class="gdl" href="https://www.etlegacy.com/download/file/792">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="shooter" data-search="opentyrian classic vertical shoot-&#x27;em-up action"><span class="gc-cover" data-vid="w4XOBfOcYgE"><img src="https://i.ytimg.com/vi/w4XOBfOcYgE/hqdefault.jpg" alt="OpenTyrian screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🔫 ပစ်ခတ် / Shooter</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="OpenTyrian Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>OpenTyrian</h3><p>Classic ဒေါင်လိုက် shoot-&#x27;em-up action</p>
+<p class="gmeta">အခမဲ့ · Windows · 5.8 MB · ZIP · Version 2.1</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>OpenTyrian က ၁၉၉၅ ခုနှစ်ရဲ့ နာမည်ကြီး ဒေါင်လိုက် scrolling shoot-&#x27;em-up Tyrian အတွက် အခမဲ့ open-source engine ဖြစ်ပြီး ဒီ package မှာ freeware game data ပါဝင်ပါတယ်။ ရန်သူလှိုင်းတွေကို ပစ်ခတ်၊ သင်္ဘောရဲ့ လက်နက်နဲ့ shield တွေ upgrade လုပ်ပြီး နာမည်ကြီး soundtrack ကို နားဆင်နိုင်ပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — OpenTyrian ZIP file (5.8 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ Windows .zip ကို download ဆွဲပါ။ ၂။ Folder တစ်ခုထဲ extract လုပ်ပါ။ ၃။ Folder ထဲက opentyrian.exe ကို ဖွင့်ကစားပါ။ Install လုပ်စရာ မလိုပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11 64-bit၊ dual-core CPU၊ RAM 1 GB၊ integrated graphics၊ disk လွတ် 100 MB။</p></details>
+</div>
+<a class="gdl" href="https://github.com/opentyrian/opentyrian/releases/download/v2.1.20260913/opentyrian-v2.1.20260913-windows-x86_64.zip">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="racing" data-search="rigs of rods soft-body vehicle physics sandbox"><span class="gc-cover" data-vid="evFHw_HDxu0"><img src="https://i.ytimg.com/vi/evFHw_HDxu0/hqdefault.jpg" alt="Rigs of Rods screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🏎️ ပြိုင်ကား / Racing</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="Rigs of Rods Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>Rigs of Rods</h3><p>Soft-body ယာဉ် physics sandbox</p>
+<p class="gmeta">အခမဲ့ · Windows · 150.9 MB · EXE · Version 2026.01</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Rigs of Rods က soft-body physics ကြောင့် နာမည်ကြီးတဲ့ အခမဲ့ open-source ယာဉ် simulator ဖြစ်ပါတယ်။ Truck၊ ကား၊ လှေနဲ့ လေယာဉ်တွေ တိုက်မိရင် အစစ်အတိုင်း ကွေးညွှတ် ပျက်စီးပါတယ်။ မြေပြင်ကျယ်ကြီးတွေမှာ မောင်း၊ ကုန်သယ်၊ game ထဲကနေ ယာဉ်နဲ့ map အပိုတွေ download ဆွဲနိုင်ပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Rigs of Rods installer (150.9 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Download ပြီးရင် Downloads folder က installer file ကို double-click နှိပ်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes နှိပ်ပါ။ SmartScreen ပေါ်ရင် More info → Run anyway နှိပ်ပါ။</li><li>Installer မှာ Next / Install နှိပ်ပြီး ပြီးအောင် စောင့်ပါ။ မလိုတဲ့ အပိုပစ္စည်း ရွေးချယ်စရာ ပေါ်လာရင် အမှန်ခြစ် ဖြုတ်ပါ။</li><li>၁။ rigs-of-rods-2026.01.exe ကို download ဆွဲပါ။ ၂။ Installer ကို ဖွင့်ပြီး wizard အတိုင်း ဆက်လုပ်ပါ။ ၃။ Game ကို ဖွင့်၊ မြေပြင်နဲ့ ယာဉ် ရွေးပါ။ အပို content တွေကို game ထဲက repository ကနေ download ဆွဲနိုင်ပါတယ်။</li><li>မသုံးတော့ရင် Settings &gt; Apps မှာ Rigs of Rods ကို uninstall လုပ်နိုင်ပါတယ်။</li></ol><p>💻 System Requirements: Windows 10/11 64-bit၊ quad-core CPU၊ RAM 8 GB၊ dedicated သို့မဟုတ် ခေတ်မီ integrated GPU၊ disk လွတ် 4 GB။</p></details>
+</div>
+<a class="gdl" href="https://github.com/RigsOfRods/rigs-of-rods/releases/download/2026.01/rigs-of-rods-2026.01.exe">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="racing" data-search="generally tiny top-down racer for up to 6 players"><span class="gc-cover" data-vid="LHOn2gvWQt0"><img src="https://i.ytimg.com/vi/LHOn2gvWQt0/hqdefault.jpg" alt="GeneRally screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🏎️ ပြိုင်ကား / Racing</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="GeneRally Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>GeneRally</h3><p>ကစားသမား ၆ ယောက်ထိ ရတဲ့ top-down racer အသေးစား</p>
+<p class="gmeta">အခမဲ့ · Windows · 1.7 MB · ZIP · Version 1.2d</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>GeneRally က 2 MB အောက်ပဲ ရှိတဲ့ လူကြိုက်များတဲ့ freeware top-down racing game ဖြစ်ပါတယ်။ Keyboard တစ်ခုတည်းမှာ ကစားသမား ၆ ယောက်ထိ computer driver တွေနဲ့ track ဒါဇင်များစွာမှာ ပြိုင်နိုင်ပြီး built-in editor တွေနဲ့ ကိုယ်ပိုင် track နဲ့ ကားတွေ ဆောက်နိုင်ပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — GeneRally ZIP file (1.7 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ Official site က .zip ကို download ဆွဲပါ။ ၂။ Folder တစ်ခုထဲ extract လုပ်ပါ။ ၃။ GeneRally.exe ကို ဖွင့်ကစားပါ။ Install လုပ်စရာ မလိုပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 1 GB၊ integrated graphics၊ disk လွတ် 50 MB။</p></details>
+</div>
+<a class="gdl" href="https://gene-rally.com/download/latest/">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="racing" data-search="trackmania nations forever free full arcade racing with track editor"><span class="gc-cover" data-vid="cUBfPFSbfRM"><img src="https://i.ytimg.com/vi/cUBfPFSbfRM/hqdefault.jpg" alt="TrackMania Nations Forever screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🏎️ ပြိုင်ကား / Racing</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="TrackMania Nations Forever Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>TrackMania Nations Forever</h3><p>Track editor ပါတဲ့ အခမဲ့ arcade racing အပြည့်အစုံ</p>
+<p class="gmeta">အခမဲ့ · Windows · 506.0 MB · EXE · Nations Forever (free full game)</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>TrackMania Nations Forever က Nadeo ရဲ့ arcade racer အခမဲ့ အပြည့်အစုံ version ဖြစ်ပါတယ်။ Loop၊ ခုန်ကူးနဲ့ နံရံစီးရတဲ့ stadium track တွေ၊ ကမ္ဘာတစ်ဝှမ်း ကစားသမားတွေနဲ့ online ပြိုင်ပွဲနဲ့ ကိုယ်ပိုင် circuit ဆောက်ပြီး မျှဝေနိုင်တဲ့ track editor အစွမ်းထက် ပါပါတယ်။ ဒါက Nadeo/Ubisoft CDN က official installer ဖြစ်ပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — TrackMania Nations Forever installer (506.0 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Download ပြီးရင် Downloads folder က installer file ကို double-click နှိပ်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes နှိပ်ပါ။ SmartScreen ပေါ်ရင် More info → Run anyway နှိပ်ပါ။</li><li>Installer မှာ Next / Install နှိပ်ပြီး ပြီးအောင် စောင့်ပါ။ မလိုတဲ့ အပိုပစ္စည်း ရွေးချယ်စရာ ပေါ်လာရင် အမှန်ခြစ် ဖြုတ်ပါ။</li><li>၁။ tmnationsforever_setup.exe ကို download ဆွဲပါ။ ၂။ ဖွင့်ပြီး setup wizard အတိုင်း ဆက်လုပ်ပါ။ ၃။ Game ကို ဖွင့်ပါ။ Online ပြိုင်ချင်မှသာ အခမဲ့ account ဆောက်ပါ၊ တစ်ယောက်တည်း ကစားတာက account မလိုပါ။</li><li>မသုံးတော့ရင် Settings &gt; Apps မှာ TrackMania Nations Forever ကို uninstall လုပ်နိုင်ပါတယ်။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 4 GB၊ dedicated သို့မဟုတ် ခေတ်မီ integrated GPU၊ disk လွတ် 2 GB။</p></details>
+</div>
+<a class="gdl" href="https://nadeo-download.cdn.ubi.com/trackmaniaforever/tmnationsforever_setup.exe">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="simulation" data-search="openbve free train driving simulator"><span class="gc-cover" data-vid="tgOTRXVMcfw"><img src="https://i.ytimg.com/vi/tgOTRXVMcfw/hqdefault.jpg" alt="openBVE screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🏙️ မြို့တည် / Simulation</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="openBVE Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,UklGRoQCAABXRUJQVlA4IHgCAABQFwCdASqgAKAAPj0aiUMiIaEYKKcYIAPEtLb+QGJ6wZ17+EKFs6yutHDOjLMF/5pAE8xb6WgBtzDaOsYCsS/Ys3wXEidr1KP4MOQM+7c1pZfS8PPKPvIgdo2PVfavstpg5+/yLd3NiyPUO6Iwj9mUW1yayur3A9+G1LCCc3RYG6dP0dX2SL9cPQJKd6IWV4leQQ0EsdwW/a8oNFLJuGZlFPiInrik6ZYpObiyTyTmP5wqUp8JATEX+GJGSr+Z3yx3hAAA/tkcX2crSIQdtlokCC3s134u+V1I4TGKFO+/gVXa1tQ6Kw4oDsNjOrE6bagCIrEp1LhHH6+vNI4ytCfiEP2gQ0q/TxsIdFUWak59i2EXFDYDFYyrG21dIC0UnDFixC1kAAAe2AUq1yAu75JJg9aH5t9S5AOy+cdKeR8t+DKBjOtQs4V1Y5DiXtg6qL189U6mX8lq0fn0HRPgVDJBftqP652DRaYkkCm0pT9sXg41TitkIewhEyl+7cG74yKhQ/cElB0SqzloQILhkUo4ZgdhkhhFt15y6Jvpqw+W5PFVstNoZI4Fu3b1D97YNhge/EcxJdXO5N973LeZmvzzndpxPshbLDKX1nOEKt6BJX4zwVJWfiUpWqVI4GGUve8LzU+J35QiOYjnE0CVMIzSHiFSVbu5xMlRTAD32hscyNPyj2kOVUXI+L7wZwzCCV1D0CC6WLv8/EmDCwdDOj9s8f9tVEsNXJLhBs4T7jqgTk9Qq/0XS1IBLvhBPDJXLkjlT935Wqd2z99DseTxENI/EFhljaoPfU3jPFock38iYfl6CFDwT6U4dfyl6z4wZSaFSbOAAAAAAA==" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>openBVE</h3><p>အခမဲ့ ရထားမောင်း simulator</p>
+<p class="gmeta">အခမဲ့ · Windows · 18.6 MB · EXE · Version 1.14.1.4</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>openBVE က အစစ်ဆန်တဲ့ cab control၊ signal နဲ့ safety system တွေပါတဲ့ အခမဲ့ open-source ရထားမောင်း simulator ဖြစ်ပါတယ်။ ကမ္ဘာတစ်ဝှမ်းက route တွေကို မောင်းနိုင်ပြီး built-in content manager ကနေ ရထားနဲ့ route အပိုတွေ download ဆွဲနိုင်ပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — openBVE installer (18.6 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Download ပြီးရင် Downloads folder က installer file ကို double-click နှိပ်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes နှိပ်ပါ။ SmartScreen ပေါ်ရင် More info → Run anyway နှိပ်ပါ။</li><li>Installer မှာ Next / Install နှိပ်ပြီး ပြီးအောင် စောင့်ပါ။ မလိုတဲ့ အပိုပစ္စည်း ရွေးချယ်စရာ ပေါ်လာရင် အမှန်ခြစ် ဖြုတ်ပါ။</li><li>၁။ openBVE-1.14.1.4-setup.exe ကို download ဆွဲပါ။ ၂။ ဖွင့်ပြီး setup wizard အတိုင်း ဆက်လုပ်ပါ။ ၃။ openBVE ကို ဖွင့်ပြီး content manager ကနေ အခမဲ့ route နဲ့ ရထားတွေ download ဆွဲပြီးမှ မောင်းပါ။</li><li>မသုံးတော့ရင် Settings &gt; Apps မှာ openBVE ကို uninstall လုပ်နိုင်ပါတယ်။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 4 GB၊ OpenGL graphics၊ route တွေအတွက် disk လွတ် 2 GB။</p></details>
+</div>
+<a class="gdl" href="https://github.com/leezer3/OpenBVE/releases/download/1.14.1.4/openBVE-1.14.1.4-setup.exe">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="simulation" data-search="ysflight lightweight flight simulator for any pc"><span class="gc-cover" data-vid="dTSI3Itjb5w"><img src="https://i.ytimg.com/vi/dTSI3Itjb5w/hqdefault.jpg" alt="YSFlight screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🏙️ မြို့တည် / Simulation</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="YSFlight Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>YSFlight</h3><p>PC တိုင်းမှာ ရတဲ့ ပေါ့ပါးတဲ့ flight simulator</p>
+<p class="gmeta">အခမဲ့ · Windows · 13.2 MB · ZIP · 2018-11-24 build</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>YSFlight က computer အဟောင်းတွေမှာပါ ချောချောမွေ့မွေ့ ရတဲ့ အခမဲ့ open-source flight simulator ဖြစ်ပါတယ်။ တိုက်လေယာဉ်၊ ခရီးသည်လေယာဉ်နဲ့ ရဟတ်ယာဉ် ဒါဇင်များစွာကို free flight၊ dogfight၊ မြေပြင်တိုက်ခိုက်မှုနဲ့ online multiplayer မှာ ပျံသန်းနိုင်ပြီး အခမဲ့ add-on လေယာဉ်နဲ့ scenery အများကြီး ရှိပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — YSFlight ZIP file (13.2 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ Windows .zip ကို download ဆွဲပါ။ ၂။ Folder တစ်ခုလုံးကို Documents လို ရေးလို့ရတဲ့နေရာမှာ extract လုပ်ပါ။ ၃။ Folder ထဲက YSFlight executable ကို ဖွင့်ပြီး ပျံသန်းပါ။ Install လုပ်စရာ မလိုပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 2 GB၊ integrated graphics၊ disk လွတ် 500 MB။</p></details>
+</div>
+<a class="gdl" href="https://ysflight.org/files/20181124YsflightForWindows.zip">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="simulation" data-search="celestia fly through the real universe in 3d"><span class="gc-cover" data-vid="5gd6xW4yorE"><img src="https://i.ytimg.com/vi/5gd6xW4yorE/hqdefault.jpg" alt="Celestia screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🏙️ မြို့တည် / Simulation</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="Celestia Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>Celestia</h3><p>အစစ် စကြဝဠာထဲ 3D ပျံသန်းပါ</p>
+<p class="gmeta">အခမဲ့ · Windows · 36.3 MB · EXE · Version 1.6.4</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Celestia က စကြဝဠာထဲက ဂြိုဟ်၊ လ၊ ကြယ်နဲ့ galaxy တွေဆီ real time သွားလာနိုင်တဲ့ အခမဲ့ open-source 3D space simulator ဖြစ်ပါတယ်။ ကမ္ဘာကနေ အဝေးက galaxy တွေထိ zoom လုပ်၊ အာကာသယာဉ်တွေနောက် လိုက်ပြီး စူးစမ်းရင်း နက္ခတ္တဗေဒ သင်ယူနိုင်ပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Celestia installer (36.3 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Download ပြီးရင် Downloads folder က installer file ကို double-click နှိပ်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes နှိပ်ပါ။ SmartScreen ပေါ်ရင် More info → Run anyway နှိပ်ပါ။</li><li>Installer မှာ Next / Install နှိပ်ပြီး ပြီးအောင် စောင့်ပါ။ မလိုတဲ့ အပိုပစ္စည်း ရွေးချယ်စရာ ပေါ်လာရင် အမှန်ခြစ် ဖြုတ်ပါ။</li><li>၁။ celestia-1.6.4.exe ကို download ဆွဲပါ။ ၂။ ဖွင့်ပြီး setup wizard အတိုင်း ဆက်လုပ်ပါ။ ၃။ Celestia ကို ဖွင့်ပြီး mouse နဲ့ keyboard သုံးကာ ဂြိုဟ်နဲ့ ကြယ်တွေကြား သွားလာပါ။</li><li>မသုံးတော့ရင် Settings &gt; Apps မှာ Celestia ကို uninstall လုပ်နိုင်ပါတယ်။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 4 GB၊ OpenGL graphics၊ disk လွတ် 500 MB။</p></details>
+</div>
+<a class="gdl" href="https://github.com/CelestiaProject/Celestia/releases/download/1.6.4/celestia-1.6.4.exe">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="rpg" data-search="elona foobar endless open-world roguelike rpg"><span class="gc-cover" data-vid="T4giNzRWeiE"><img src="https://i.ytimg.com/vi/T4giNzRWeiE/hqdefault.jpg" alt="Elona Foobar screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🗡️ စွန့်စားခန်း / RPG</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="Elona Foobar Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,UklGRuQCAABXRUJQVlA4INgCAAAwHQCdASqgAKAAPjUWiEMiISEbpAAgA0S0t26u8xKrSAxvY1jJ+AP5N+J3zsWANUE8r/E30W/gH4X/kdQ/6fH8e/s2q9fpH5K+Sr7UfnAeYAUVhyYmLtHmSn9xf+5DFTRu2bD6BAFB3t5FOyn6z4JE6pPockSFMe4Nb/CP8Y67mXFdIwSnugUu9xAeHYbVmq0T/pvc4+tVLjpsKMjZ4z+EIlmhGA0oEioqD3XvJ9mSwh9Upy7Hgv+34ZbmaxR6dxZshGNcZnEu9HrlzAz00xVWWOCeo0+fNiuODUll+6MAzZReY4qeGsvHLTcE+Aa/sBxjgAD2ZCqOEb/Dtieg8RX826+3wnQnH+dorhA5KY+t50uLWHBknmsoEqGTf8cAEGUsYa+kl8hpLYVDqGvF7qfmcbj9MrZ+smL3HSUFVlacRMcsU0bZGTbJluXLDAfGjh6dRW+51CkBq5TaYAifx2GdW9nubWRaP8QdFb+6lEf+yD3GYFWbzbr8r99syD/8GPFjTMBkr/oJnHjVhRBOJAA+FoycH3k/9nGrbvtvoLgmqXS4zEzHEWoqUM/nSahT8n7mVqScGz/MbdicgB4+hXkfzMSjhtFwCTeMoABD5jldcNoCb/4PJhW+51CkBq5TaYAjOxdoUduLtq3e/SW67/9oYLWPMqtXjF956wDVAwiy0pxswWRbCxf/B5+P/2imeEsUcF1u4NoxykKSYxt/2uA+oBYohPNmHkAlBiOYvOtTbx4UV4dSeL0/7XAfNd4w/s74/8E/w4V9RYOK+Eb0L5s9fowNfJvhS7amT6g4gI/+Dyu2UdpfZqYLX/g8pn7jPePyxLRk4PvJ/7ONW3fbfQXBNXQnv3ZcWEz14f+CiD1YIEqH1eBw622GUacvKjVMptZXvqYx5gNGA56VfIu2gWAons9Fm5/O463owIHKuwKGmxFIdb/P+5KZ7M1Dwpn35ebHmCMJ7dIAAA==" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>Elona Foobar</h3><p>အဆုံးမရှိ open-world roguelike RPG</p>
+<p class="gmeta">အခမဲ့ · Windows · 11.7 MB · ZIP · Version 0.7.5 (foobar)</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Elona Foobar က နာမည်ကြီး နက်နဲတဲ့ ဂျပန် open-world roguelike RPG Elona ရဲ့ အခမဲ့ open-source version ဖြစ်ပါတယ်။ စွန့်စား၊ စိုက်ပျိုး၊ ကုန်သွယ်၊ ဂီတဖျော်ဖြေ၊ အိမ်ဆောက်ပြီး အိမ်မွေးနဲ့ အဖော်တွေ မွေးမြူနိုင်တဲ့ အဆုံးမရှိ ကမ္ဘာကြီးမှာ character တိုင်းရဲ့ ဇာတ်လမ်း မတူပါဘူး။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Elona Foobar ZIP file (11.7 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ Windows .zip ကို download ဆွဲပါ။ ၂။ Folder တစ်ခုထဲ extract လုပ်ပါ။ ၃။ Folder ထဲက Elona executable ကို ဖွင့်ပြီး character ဆောက်ပါ။ Install လုပ်စရာ မလိုပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 2 GB၊ integrated graphics၊ disk လွတ် 300 MB။</p></details>
+</div>
+<a class="gdl" href="https://github.com/elonafoobar/elonafoobar/releases/download/v0.7.5/Elona_foobar-v0.7.5-Windows.zip">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="rpg" data-search="brogue: community edition beautiful, deadly dungeon roguelike"><span class="gc-cover" data-vid="wPD8WIp4px0"><img src="https://i.ytimg.com/vi/wPD8WIp4px0/hqdefault.jpg" alt="Brogue: Community Edition screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🗡️ စွန့်စားခန်း / RPG</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="Brogue: Community Edition Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>Brogue: Community Edition</h3><p>လှပပြီး အန္တရာယ်များတဲ့ dungeon roguelike</p>
+<p class="gmeta">အခမဲ့ · Windows · 1.7 MB · ZIP · Version 1.16 (Community Edition)</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Brogue: Community Edition က လှပတဲ့ ASCII-art dungeon၊ ဉာဏ်ကောင်းတဲ့ monster နဲ့ ထောင်ချောက်တွေကြောင့် နာမည်ကြီးတဲ့ roguelike Brogue ရဲ့ အခမဲ့ open-source ဆက်လက်တည်ဆောက်မှု ဖြစ်ပါတယ်။ Amulet of Yendor ကို ခိုးဖို့ အဆင့် ၂၆ ဆင့် ဆင်းရပြီး အကြိမ်တိုင်း အသစ်ဖြစ်ကာ သေရင် အပြီးသတ်ပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Brogue: Community Edition ZIP file (1.7 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ Windows .zip ကို download ဆွဲပါ။ ၂။ Folder တစ်ခုထဲ extract လုပ်ပါ။ ၃။ Folder ထဲက Brogue.exe ကို ဖွင့်ကစားပါ။ Install လုပ်စရာ မလိုပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11 64-bit၊ dual-core CPU၊ RAM 1 GB၊ integrated graphics၊ disk လွတ် 50 MB။</p></details>
+</div>
+<a class="gdl" href="https://github.com/BrogueCE/BrogueCE/releases/download/v1.16/BrogueCE-v1.16-windows-x86_64.zip">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="rpg" data-search="ib classic horror adventure in a haunted gallery"><span class="gc-cover" data-vid="nw4aDaNFX8E"><img src="https://i.ytimg.com/vi/nw4aDaNFX8E/hqdefault.jpg" alt="Ib screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🗡️ စွန့်စားခန်း / RPG</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="Ib Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,UklGRg4EAABXRUJQVlA4IAIEAAAQJACdASqgAKAAPj0cjEQiIaGVm+QgIAPEsoBr5lzqe+Z85CsP2r8I8gGWj1K+NP13Tk8TzqHYoApQt+UTSvfpqVqiZkEIr7qKEjDchlb4VEb+xOwOJd4IcFn0c7vz4E3L5A4CES57cIPJ6Krh0hSlzUi7XvE1pF5Zalp4rYLCMLv2Ay2HnyXXhXwJRnheTGSkPAktJgFJCEVM5BjaUZnpdIpiw0GPICixYejkCVFoiq6NeKr8nWbGy2gajNEH7Z1SEYq5/Hsa0coAECUKhZOaL9/8IEy8yS9lbRmzIxpHiahCayNjOEUQYl9KgERISsHKpS6UNroz+YLZYh3vASGgkmjo16gLhjsmCaYc57ErTTqgGrbriPFRSPV9YY8ZjmY7gW7LmAMEYgAA/v1rzAwH/P8l9HtxMsLcCj6LfKYqQ8fR+6rrvvmCEXVNwRlxpQrVZ4jKlYyWC4H8ax2u9DlI5OFl3W9f8Dh/P0Zr9m5s7YN7GxinbGbmjCP/YSgUYbLx5p+MkTPB1lLnWLenD5h/cAWP46zKWQ17iMFkQwG6syjCgRna/twDB+EGYzAUQCqJCSltPTX5TErS/cTZAGpoS8UTIo+aMdONhNnpqEpzs/qZxTV/tHuO3rYNAP7nwUx77TmDebaAWq2MRvIgUQsxFW3bWrhqX2P/iuGcbPUVYshXtCslNKNtEwlM6Xe17oWzZm498NiQpwYudnsQNLVWBtjC2uhlSMQ+5KKjIudTOn/hhaQ+BpbvW3r5SQjcUu5B2mcdWS6eaqlIwLBFa7qFVvU70ZSha6KK8tPhTWDYrbr+54h0bXBTAIW+OoX0H51gq7uOZqGsWp357+wFGBGg2tl9MltVQ5hqYyML9s70ul9JyPzUf4gdYPiwVm0bMBano+6ZAP3sy7UTHYib/PA0A67mk3NjTjDPvv235aclPg39vzSguxBQaMkPbDLCY4I3VbyKlH1Plp+UXr2HAJSfZL7+SiHWa6ZcuP2RwTxoMjr3qLQRWLWDIYLMfXsmh+uPRj+UlRQH7WoWPJ7yhXlpTCA6Tfbqko20ly19mBXzhek+MlTAUfJkwXMom6HvTrXWvV2JgznlAKQinubUTand7P2MaQ/6BG6shpuAP5245wFhn75Yq4SdLcfhMxJWjXCsHoDJ0RAJqEkNGBQOICeiKZk+bGtlQ7z+28jIBV+VbRBB1vIPbiEImKL3Ul+j7rQtlLFPl+NPONBM9p3kzECrQzsQoaRTMBAWgNDziBQtORmUGmxbTl7dni8vdJephiQRzwpKisCj0l0acpbebvaqdYCfCvjPiqCIHr1XbRksl8AD5ojQXrSvdRId7//GhFx+MK2qmbHnrkoajJb13QGdAAA=" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>Ib</h3><p>ခြောက်လှန့်တဲ့ gallery ထဲက classic horror adventure</p>
+<p class="gmeta">အခမဲ့ · Windows · 43.6 MB · ZIP · Version 1.07 (English)</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Ib က classic အခမဲ့ ဂျပန် horror adventure RPG ဖြစ်ပါတယ်။ Ib ဆိုတဲ့ မိန်းကလေးငယ်ဟာ ပန်းချီကားတွေ အသက်ဝင်လာတဲ့ ခြောက်လှန့်တဲ့ art gallery ထဲ ပိတ်မိသွားပါတယ်။ အဖော်တွေနဲ့ စူးစမ်း၊ puzzle ဖြေပြီး gallery ရဲ့ လျှို့ဝှက်ချက်တွေကနေ အသက်ရှင်အောင် ကြိုးစားရပါတယ်။ ဒါက vgperson ရဲ့ official English ဘာသာပြန် ဖြစ်ပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Ib ZIP file (43.6 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ Ib107.zip ကို download ဆွဲပါ။ ၂။ C:\Games\Ib လို အထူးသင်္ကေတ မပါတဲ့ ရိုးရှင်းတဲ့ folder လမ်းကြောင်းမှာ extract လုပ်ပါ။ ၃။ Folder ထဲက game executable ကို ဖွင့်ကစားပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 1 GB၊ integrated graphics၊ disk လွတ် 200 MB။</p></details>
+</div>
+<a class="gdl" href="https://www.vgperson.com/games/Ib107.zip">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="puzzle" data-search="nullpomino fast falling-block puzzle, many modes"><span class="gc-cover" data-vid="sOW7r4IL4-s"><img src="https://i.ytimg.com/vi/sOW7r4IL4-s/hqdefault.jpg" alt="NullpoMino screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🧩 ဉာဏ်စမ်း / Puzzle</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="NullpoMino Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>NullpoMino</h3><p>Mode အများကြီးပါတဲ့ မြန်ဆန် falling-block puzzle</p>
+<p class="gmeta">အခမဲ့ · Windows · 20.4 MB · ZIP · Version 7.5.0</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>NullpoMino က မြန်ဆန်တဲ့ ဂျပန် arcade ပုံစံကို အခြေခံထားတဲ့ အခမဲ့ open-source falling-block puzzle game ဖြစ်ပါတယ်။ Marathon၊ sprint၊ dig race၊ AI သို့မဟုတ် online versus အပါအဝင် mode ဒါဇင်များစွာနဲ့ အလေးအနက် ကစားသူတွေအတွက် customization အများကြီး ပါပါတယ်။ Run ဖို့ Java လိုပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — NullpoMino ZIP file (20.4 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ Java မရှိသေးရင် အရင် install လုပ်ပါ။ ၂။ NullpoMino7.5.0.zip ကို download ဆွဲပြီး extract လုပ်ပါ။ ၃။ Folder ထဲက NullpoMino.exe ကို ဖွင့်ကစားပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11၊ Java runtime၊ dual-core CPU၊ RAM 2 GB၊ integrated graphics၊ disk လွတ် 200 MB။</p></details>
+</div>
+<a class="gdl" href="https://github.com/nullpomino/nullpomino/releases/download/v7.5.0/NullpoMino7.5.0.zip">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="puzzle" data-search="cultris ii blazing-fast online block puzzle battles"><span class="gc-cover" data-vid="fk__u4SUh04"><img src="https://i.ytimg.com/vi/fk__u4SUh04/hqdefault.jpg" alt="Cultris II screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🧩 ဉာဏ်စမ်း / Puzzle</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="Cultris II Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,UklGRtQMAABXRUJQVlA4WAoAAAAQAAAAnwAAnwAAQUxQSGIDAAANoCxJtmrXqV7riMHMzMwMQ/54ZmZmW/iks1cP7tV95LPDM0XEBNDzmhJfUEJgZjUZZq4M+DwFIOEAzIRqjg3GPg8SERYIAVjTYMSsLRfGxudEkpBIoTBTKjwHY7sZ2z4HQlJmRlkSaEKMAJsQrbnKZeyzEaHIPDpY2l5fpoIJVu3tjsvLHquqbLxYCMUwjtfdfs26bBvPeBo0R6IO//z+Z0WNVS7sRQQZweq199+/zXTn1pUHX336x0Gr5laNRYRSMfjR1/fNtN/27E1vfHSQR+No27WApBw2X7/BYGu6LC3d+kx767vlcaxW2CeFUvHqFrQIMd3CFVc/Wp/sNo/VSjVPxDAuP34jhysDE6/w8aWP6j17rGolz5OyrnupapUO1DDecP83fx+5NZcxEEQcX3vvPi17AJIb7n93J4+r7AIEGg5uewhEH6qt3fvrfqtWhQ0o0HDdqslOALau/fvfaOUmZhVsr0KpF4Rv/Xc3q5maJ2+IjhSxRrOrsBEIlgB1A2iVKuMygJBs+jJSbhiMBQG94QHLxgIZEL2psC0DsrBwdwCYE0WvCM/p0RnLzJU7pI/l3llYuHM61IH75tT/p/4/9f9pVI16Q4UW+r/X6p1eNeoZg7AWsLoEa54dvWELS1hYBorsi4ZACKMCx37blNUPPhgCEQgsjHbOXEHQi8a/bay1FEIANuOfRzfL6gR0+MfGukNCAkPV8ndfvJi9UEN9c+lKEBHBrPHxyi+f3XBbWF0Av/9w+/I4KCQBpkzjjzefubKyByp3frxkdVCGghlsasyDD9sTm2PE1NkDn+/eCkNkBnNNlasO3hwfv4FCU2ZSe59z/ZKUmSHNgXKNFd9/nPddv8aki/HPn3auv/owlyK1gKmq8Whl/+1vH7hnIzRhdea7b7fuGA5XY8hIxUKudtz46+3frr9xDQI0NQaOf/vz0jtWidRSRqY4uaB5HMvHe7t/7WhpkASgyTCIKm1srC2lYsghMrUItltVG51tZ7cpEFNs1tfVFJlLESmxsF3UWOOxI5sLT5KoYsjIjExxVrhVVWutTFn29IhQhDJjVvJiUHa5XK1RUGKChRShSIXEOSxcdpmGjSdIiJAiGDjHxi6rKE60JmU2CCTOvSnKeKqEHIjzamzAnidPCxLnEFZQOCBMCQAAkDAAnQEqoACgAD49HotEIiGikapuICgDxLOAZ1Sfdg/XWz132+C/z3qz24nmV85rz1d+Ap4drb+F6JzwV7QaBv8f+1v3/8wPy7+/n8V4A/Eb+n9QL8U/j39v/JX8uOOvAB+Zf0f/Lf1/9zuY/xAPys/LnmtY8vQq/5v896DPpH/vf5f/BfIj/M/7T/tf7l+8Xe39HoobXMn4wvg4jIo8ureyacmgRgs/20QTZQAReYOaMtFaPexBZG8+jqiCkZapOKgKiK2AMId/3QOiMLoB7ND5Uf5R0MZc4BcxEIBvPc+x9xIl6MDr6S57Z5NQXlBW712xHdqtt0KLP/3IF0umHQ3oVOo6vr95x2KIgm42Csi9O41Sj4rHEsADy+03WmF/ypLbeFs5XAHGMboRCpHflYt7WAc0mPlaCNE8IselheGEXBPQHtWar2nR6TFRK/IfCzC5gp0+YC2LPoH29CEJZ4YM9UsmA7HoHWLgQtWMQPjNIYZQ2iBiJ8qi6qO8OzUwpFLuXb2Qa94UmPq0yAD+//oBq8zmeJjACjiZfmzhQTeKMDj/0aSTFyQFOnH3PIfua7OUSn5QG30lklCMLh8pX4Vr8eqPJ3rKQxdgjlqL8Dp6Zk4w11AswIuHP6Mt7PPI2VJeXySQvALOpTOR3aQUUrwulZD61oYt2MbtwCySaT2t8Npe+VNVfiqcX1i/RobU9q72OS9wybUQ2gZGBbXySs1UfR0xfX4Cn6kKG08EXGwBT5Fh9Jclfc+ymGkQ6kc9TDBxqmiFz8EuB0TXF/dBLHhR7+oOmu+AJS8k3tytIlbQIBcsMK7pYZmECdlJ1YESCL0RwFuotSuOX++fdEntnYBcR5v8K6Oks9GpedzcoXfuKW8Vy8+b77zDEXDJAmGABI/NtWT7b73AzsqhgW2UCkL03n4/LTcupVhPAbm0x92vLEgZj5lKmVLxBGAr1cn/lp1iNHAJCtx77fFA3mS/p00w/HNfp2p8SCzNAfhxjkkzaVrNvYh+UkfMi0Vv37huYO891yQf6gv3mb7kh/Nss2rI0jbD1vW83g30zrnqq6uTDwJYlLrqF8H5zdaevYXKcnbTUqB1regGiEQqvYRDalk+wzzD5cZAuW8Da4tAIlEyBG63xXGbA/cHrFdUi2chTuGYq4YkxN/9WpvRrpuERG8dZFMcGWp9KQuCRU9KrhSBdfuczy011b+El+TSPjAc11X/KAc+MwHCIEDQ698TzLb8msya8pQE89Lvr8AaeZ8zmtTU8RG1wi3CLh8sDcVV2ZX5W6V8pEuerHaLrHZ0r7dEku6QO5ylUPtbz26C35rKsGSi1aXQObikIZQQbfzAqXSmDm+ubBmRyNt/KuyK7zSpbwl6gn618DALP4rNSpTGOMQ6e1BHoYvGf33A53KsErll5weBlroVqtavmed+M0bHkH6FhoV6fyaX0Hjz/4yb6UdXHI5uwZUfCl7UmmiNlI1qYUYuQ7Q6aG8kXzlUDWS+tTIhQjYW1WqO9jGdW5+630B7/yi4XAaswlq3E4ng/k++jmsySNh/xx02kWrrsi/0LODa1Y3WgdMbpsTFGhB/4xJfgv0NEqicRzFpttZw7lugEeXE4GTMHMYbaoXtWSxzdwZYKd/lgiOJhpiQTOBf/GNYNR3Bn6kyTmQHwzo8LgJqbSGgtCHA8/+30GEgRXHuK141o0DudFkQ+VSfDYYPhNhh5wLzrnMgJ9UIYmzeTzj/5n6Cl7gPV2BAc33EOH+Tr10HDGKpTPTbWOMAJqawEBcj2j+OV/tiuyqSQ5KpO6PHTe0Bay+Jz9RpgN62xDpaLfcILTkWZ27kSybXveIW1hK8gs5pwNl5scpecO4kQFBOwDZoyUTZqouKgpSPZKdpJghQzo9lyU+vYWwtxF4kZFJ118LSRUhJGGhLTR9WCf3YWSrTA26sPQaNObpYPKnQfuTVXyiI41LpATYwiC0wqL9d5I7ZY/cyMoMOHmI6EmPpCYEui1f80cxt+g/YvobRDMAAAGz517wKcFjziTA5nfjZ1pS0QI3hiSPzQjYydL4Cjd4TaDFgQspoq/CJPNHz3j6UvD5TTu7rZHIzhOp+EtRvCARnYPvk+ZGRnO6T8ZeFsmO0ZgQ3XRL2YIRs2EbwKSXGIVrg0ICLiHQABNhrXxA9+75nyP3mfFPtHPGpWi5ZjpxMoYU/J6GjrQMmsqkVOVAO1ohYGAahfPeBCXL6ofMExx39nabMRg33Xe4SUF7bR/E2LXl4OVj3S14PcFEvj2QGrm0IZLTZx+VlvsXSqItlil7l+4cYi8NFvfNs99c4vaVA8c4XMtbxM6rnHCnGW96bA8fv/5lAZT+TegVrdwU/ytHKlRjHGpIKIZRMw30MUDnFYRfrHe6MoOqDaDUD2xp1X9NkkDkFU5KMrt6/cWe+kOivYQGn1No/4wjFm2PlezCGsknUCieKKbJRpQa8styD+WtOlVucmAFRYnbnaiSKs5o6GYb8vWYJJYIZrDR+X7B+5WyeBO5/qUYca+QVgD/dPiEHHqvt9p+oXcwU9dld/BgHKytHw9PEBxZjLCBHR8mJnsCeMiUyt6ypDCFcEbdEfzXSWOieuZojZJat8Byv9cLl0gooYIFl7U5NmsuygLhrLDxZxcNJkhF6V1RLwnMEjXkDnDjiOx0jNI//exDFdy6mTX/CWLp/R9ulQfzXnWAt1jT229lMc6Tpq8V0aJRrG4QFLzxEzgD4csgD33rtYjbF/OE52lptDaFC0fLlKff/fTnK4fYILtOrTJpSJNYkp0GTalTupZMT48qSy9S/HNxos8T+84ag+7DcJD9iKFqnE0ZaTbkUjRhWe/tYGTIbiJO29Pn2p1b551m1TT8c1BIEzbTjhdyzUwr+1sr7tBprsEi4GWS7zF1WIfd0Vh6m0HJUItHbYZYZjs/1aWt4cdQ7cQF+bl0W9/vXilA2ZeOVlonXBo7xm/r/ulzSx/aycI7ZgrsRbUmdVVU7aBjnG1OtuLZvGo/omzCBNBpkGB4if066P/aDkV5AQ6CTo+RnamIiDVhm//KDqdMygU6jB9EcnFCi9sjXJKlJhcXpo+7jWcBJFWeCCGEKXdZw1RB+GXXxD1Rmn2hl0B527kADgRHXf1bTCEKggAQo2WBrl1nUYEwE+s99Ec7wgPMJLW+ZoqeN5oAAAA==" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>Cultris II</h3><p>အလွန်မြန်တဲ့ online block puzzle တိုက်ပွဲများ</p>
+<p class="gmeta">အခမဲ့ · Windows · 14.6 MB · EXE · Version 1.4c</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Cultris II က ပြိုင်ဆိုင်မှုပြင်းတဲ့ online တိုက်ပွဲတွေအတွက် တည်ဆောက်ထားတဲ့ အခမဲ့ အလွန်မြန်တဲ့ falling-block puzzle game ဖြစ်ပါတယ်။ Line ရှင်းပြီး ပြိုင်ဘက်ဆီ garbage ပို့၊ combo နဲ့ T-spin ကျွမ်းကျင်အောင် လုပ်ပြီး ကမ္ဘာ့အမြန်ဆုံး ကစားသမားတွေနဲ့ အဆင့်တက်ပါ။ Bot တွေနဲ့ offline လေ့ကျင့်လို့လည်း ရပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Cultris II installer (14.6 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Download ပြီးရင် Downloads folder က installer file ကို double-click နှိပ်ပါ။ Windows က ခွင့်ပြုချက် မေးလာရင် Yes နှိပ်ပါ။ SmartScreen ပေါ်ရင် More info → Run anyway နှိပ်ပါ။</li><li>Installer မှာ Next / Install နှိပ်ပြီး ပြီးအောင် စောင့်ပါ။ မလိုတဲ့ အပိုပစ္စည်း ရွေးချယ်စရာ ပေါ်လာရင် အမှန်ခြစ် ဖြုတ်ပါ။</li><li>၁။ cultris2-1.4c-setup.exe ကို download ဆွဲပါ။ ၂။ ဖွင့်ပြီး setup wizard အတိုင်း ဆက်လုပ်ပါ။ ၃။ Cultris II ကို ဖွင့်၊ နာမည်ရွေးပြီး bot တွေနဲ့ offline သို့မဟုတ် online တိုက်ပွဲတွေ ဝင်ကစားပါ။</li><li>မသုံးတော့ရင် Settings &gt; Apps မှာ Cultris II ကို uninstall လုပ်နိုင်ပါတယ်။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 2 GB၊ integrated graphics၊ disk လွတ် 200 MB။</p></details>
+</div>
+<a class="gdl" href="https://gewaltig.net/files/cultris2-1.4c-setup.exe">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="platform" data-search="celeste classic the original tiny celeste mountain climb"><span class="gc-cover" data-vid="PNpI4JoTh2M"><img src="https://i.ytimg.com/vi/PNpI4JoTh2M/hqdefault.jpg" alt="Celeste Classic screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🏃 Platform</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="Celeste Classic Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,UklGRioHAABXRUJQVlA4WAoAAAAQAAAAnwAAnwAAQUxQSKQBAAABGUVt20Dyu+VPeAeGiP5PQGeI4AXotbanbfRJYYYpvEFxet4gU5TRIL1/9CmfZSXlOmICGLltG0lt5yzNPvMEVfEH6TAg5xlkDpw6kPEMctBhEGXbAKtC+jyDjWtnrm14Bn2kYsFWP2J0NNphVUD5L3UQEdCos5JchyHLgEgVRDiT6+gI7Vym5SgASrQQjSkHi5LrgIAVdyAQ8XwhwJVD5cl15CRBGtHilIADjuiAJNsBFYvxSjMMLQqOZTls34pywKo02yEbHMPQ+PlHhJcZ8XEsS2FjtzpKRCORzgNwYDc7esCK5EeIQQq70CH4r7JWKpWYiyILIvyO2NXVdaPef5VGO6wKMDKB048b5t68eRMwhhoZSt/Q0FBfQDlwmiTXcSCQAeyu/ObZo2c+mgIiCGNoYmZiiN35SWgm13GK6zlAiM+jB4+4skMEGaABY2ZuxgdAIyDwcxrtIBrU2+QC+1lpYJNcR6belZzgO9pP0tif750QvOlASCUSDji+ctg1uY4O2Z06FiD8nkmuw0jvezW5DqLsvdH6T+s/rf+0/vMfEgpWUDggYAUAADAjAJ0BKqAAoAA+PRiKQ6IhoRV/DNggA8SgDRQQg/G7wrwndX/Hz+Z/8D/QdkrvB3t/b37UccbnLgz+tf0L9mf8B///q1/nP9B0hf+h8kf/Ff273w/tN+M3wI/UD/c/533d/67/qP7f7oPN3/gHrAf5v2svQf/iX9Y9Ij/X/3D9//pq/cP0Z9UuFdyUW/62YeNKxGBEyqXvUWjVW4UaiusYeV5XKuymhviC913+Wa2cwYpsHUmIek10u+RESdQ9btgrpGi+s9t/bY9M0t80IYtxTh4194R9fbzMTic0eGyTpsT0OKtvX5FRQ1s2QX91PcfkzOPT5W8KHZLAwWvfbGaohNjamgOS92eDd0iWmM8aaQkLcBHu6DlF+4BqdI7668QAAP764n//rt+PyxbdwWLbqbWA/wg2kGryh1FuV4qIS/IJK9jmweLlg+XxFIbJxsoLeG02o8JOYtiOuqRvv/B12jHNrlnvavUh+AFd/6S8Pyr1OAA9sPE6M1qBL/6g9PAd/LuwabzllQAyUNdG2v2YHkIVexi0uU1+3zauejjDU9CZekvo/kcxBrlg+X2o7j5anwhyRsXi1Z4bVlgRG40brTRUdG1aCnaRlJlREgnLZSavtiqIdMPkmxnqz3eH/1B6b8WkYGIP1eEaj9nWWg+NP+0YI2YUYQjfzKc0CED9DtWa9zqWKNf1Qp+XQDJmhbCoqXLR9BO0mkKfm3e8oAA9MCR2P6H/ZfVzb/m3AlQU9nzkOqNEiDpY6fZXmYq31zLGh+Y6uxZOZYO1dnFJNZZfGeiu33QsNxMdHyAKznhEFh7qS90OsL8WTAyUr7LmwyewrnAA3mjvR0bCgDkul3AEoKNR8in0jqURazoJB0ebEMZbvhYt80qxDa5Y75jNnCHKGbcEAnCHAznjR2uiIcHwEv5a3Z/1kr45+2gU3EWi5dvV5gQYWWWjTd+7gGVoUr+Njc4iwVvlqb0iGgGMh6CW72mYNMLA+58AihkHbiS8jfylpYjRfWHp3NE/hER2RPWJ/eZsygJeeXrKfFkwMnAswz6KFFi9zEiRQ3wOjYUAcl0u4AlBRqPkUmzX/enyYPBsfbKaYlSSznnFiBw2HHfRgXR7Ed9Cy5/qvNkDDLGTDPsWoqqUpLHW5PEqbr4/85kep267i4sLK86kT2VvzLzGGIRk8ILaEuHis0osWbq0IfAXRwEXgAAAAStlbNqjUicAX9dcVwqiYwThj3hR9N0wrDSuCK10Y5op9vXyu4RJL96c34Wd+AMaYt3uswySHJPE1lBPoJ0a496oLyNNv0XqQx5WVEZU47mDYD9aMREOmZ6A8GJ9/t/LLgBWPGBfCsKXXdLLvtorDAtMCPPsYsPpOtySqJfMK5qaPC5kycV/8TSJygxrjio7iAenV21whUqY5ZTjAXAj2BN0crJQMUcesgPkuzYsM9gKnmuJJvDK7ffDr46uVf6cb+nIk2UBXvtEiZMlqDM01QfqTkIR41zY+M1pToa8GZlo7fo/LvWj9Fu5X6Lh1EGzAKgBcb8+1Ik0quF1OtkzxY2VUj25oO1iNcknBfWi/jlv/3TDpEca3FBcvH5+v4QAfCNLS2xiWOgp8XR87HPqI8jHXYvbDZPo8lpPOsY5GYHA+eCzkquTp6vcOHXRbCcQgtnXmKWh58OOzVIbQDZvDVbbNdNLBKTvE5x5Bi+8ayDyvmozBg/qm0cOLJxJQ97OTtntvofYg+/r8C2c/NH4yEumsZqaugHsRtu8lhgZc0urQ1maOOFCgcYCwFFtG6HMhJborbimn185AcpFdREOuQS+JJ3UvEGXfx0Fx2xkjJ7KBAAAAAAA" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>Celeste Classic</h3><p>မူရင်း Celeste တောင်တက် အသေးစား</p>
+<p class="gmeta">အခမဲ့ · Windows · 1.0 MB · ZIP · Classic (PICO-8 original)</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>Celeste Classic က Matt Thorson နဲ့ Noel Berry တို့ ဆောက်ခဲ့တဲ့ Celeste ရဲ့ အခမဲ့ မူရင်း PICO-8 version ဖြစ်ပါတယ်။ Madeline အဖြစ် ပြေး၊ ခုန်၊ dash သုံးခုတည်းနဲ့ တောင်တက်ရတဲ့ တိုတောင်းပြီး ခက်ခဲချစ်စရာကောင်းတဲ့ platformer ဖြစ်ပြီး နောက်ပိုင်းမှာ နာမည်ကြီး game အပြည့်အစုံ ဖြစ်လာခဲ့ပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — Celeste Classic ZIP file (1.0 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ CelesteClassicWin.zip ကို download ဆွဲပါ။ ၂။ Folder တစ်ခုထဲ extract လုပ်ပါ။ ၃။ Folder ထဲက executable ကို ဖွင့်ကစားပါ။ Install လုပ်စရာ မလိုပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 1 GB၊ integrated graphics၊ disk လွတ် 50 MB။</p></details>
+</div>
+<a class="gdl" href="https://www.mattmakesgames.com/games/CelesteClassicWin.zip">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="platform" data-search="an untitled story huge free exploration platformer"><span class="gc-cover" data-vid="Vl5h9DgmQCc"><img src="https://i.ytimg.com/vi/Vl5h9DgmQCc/hqdefault.jpg" alt="An Untitled Story screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🏃 Platform</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="An Untitled Story Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>An Untitled Story</h3><p>ကြီးမားတဲ့ အခမဲ့ စူးစမ်းမှု platformer</p>
+<p class="gmeta">အခမဲ့ · Windows · 19.4 MB · ZIP · Freeware version</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>An Untitled Story က Celeste ဆောက်သူ Matt Thorson ရဲ့ အခမဲ့ စူးစမ်းမှု platformer ဖြစ်ပါတယ်။ ဥကနေ ပေါက်၊ ဆက်စပ်နေတဲ့ ကမ္ဘာကျယ်ကြီးကို စူးစမ်း၊ စွမ်းရည်အသစ်တွေ ရပြီး ခက်ခဲတဲ့ boss တွေနဲ့ ရင်ဆိုင်ရတဲ့ နာမည်ကြီး indie classic ဖြစ်ကာ လျှို့ဝှက်ချက် ရှာစရာ နာရီများစွာ ရှိပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — An Untitled Story ZIP file (19.4 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ AnUntitledStory.zip ကို download ဆွဲပါ။ ၂။ Folder တစ်ခုထဲ extract လုပ်ပါ။ ၃။ Folder ထဲက executable ကို ဖွင့်ကစားပါ။ Install လုပ်စရာ မလိုပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 1 GB၊ integrated graphics၊ disk လွတ် 100 MB။</p></details>
+</div>
+<a class="gdl" href="https://www.mattmakesgames.com/games/AnUntitledStory.zip">⬇ Download</a>
+</article>
+<article class="gcard" data-genre="platform" data-search="vvvvvv (make and play edition) flip gravity, save your crew"><span class="gc-cover" data-vid="wvrGQQY7VNI"><img src="https://i.ytimg.com/vi/wvrGQQY7VNI/hqdefault.jpg" alt="VVVVVV (Make and Play Edition) screenshot" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="gc-genre">🏃 Platform</span><span class="gc-badge">🎬 Video</span><button type="button" class="gc-play" aria-label="VVVVVV (Make and Play Edition) Gameplay Video ကြည့်ရန်" onclick="return ntCardVideo(event,this)">▶</button></span>
+<img src="data:image/webp;base64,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" alt="" width="72" height="72" loading="lazy">
+<div class="ginfo"><h3>VVVVVV (Make and Play Edition)</h3><p>Gravity ပြောင်းပြီး အဖွဲ့ကို ကယ်ပါ</p>
+<p class="gmeta">အခမဲ့ · Windows · 10.5 MB · ZIP · Version 2.4.4 (Make and Play)</p>
+<details><summary>Install လုပ်နည်း (မြန်မာလို)</summary><p>VVVVVV: Make and Play Edition က Terry Cavanagh ရဲ့ gravity ပြောင်းတဲ့ platformer အခမဲ့ edition ဖြစ်ပါတယ်။ ခုန်လို့ မရဘဲ gravity ပြောင်းပြီး အပေါ် သို့မဟုတ် အောက် ကျရင်း အာကာသစခန်းထဲက အဖွဲ့ကို ကယ်ရပါတယ်။ ဒီ အခမဲ့ edition မှာ level editor နဲ့ ကစားသူတွေ ဆောက်ထားတဲ့ level တွေ ပါပါတယ်။</p><ol><li>အပေါ်က Download button အကြီးကို နှိပ်ပါ — VVVVVV (Make and Play Edition) ZIP file (10.5 MB) တိုက်ရိုက် download ကျလာပါမယ်။</li><li>Downloads folder ဖွင့်ပြီး ZIP file ကို right-click နှိပ်ကာ Extract All (သို့မဟုတ် 7-Zip &gt; Extract) ရွေးပါ။</li><li>၁။ VVVVVV-2.4.4.zip ကို download ဆွဲပါ။ ၂။ Folder တစ်ခုထဲ extract လုပ်ပါ။ ၃။ Folder ထဲက VVVVVV.exe ကို ဖွင့်ကစားပါ။ Install လုပ်စရာ မလိုပါ။</li><li>Desktop shortcut လိုချင်ရင် program file ကို right-click နှိပ်ပြီး Send to &gt; Desktop (create shortcut) ရွေးပါ။</li><li>မသုံးတော့ရင် folder ကို ဖျက်ရုံပါ — install လုပ်ထားတာ မရှိလို့ uninstall မလိုပါ။</li></ol><p>💻 System Requirements: Windows 10/11၊ dual-core CPU၊ RAM 1 GB၊ integrated graphics၊ disk လွတ် 100 MB။</p></details>
+</div>
+<a class="gdl" href="https://github.com/TerryCavanagh/VVVVVV/releases/download/2.4.4/VVVVVV-2.4.4.zip">⬇ Download</a>
 </article></div>
 <p id="gEmpty" hidden>Game မတွေ့ပါ — တခြားစာလုံးနဲ့ ရှာကြည့်ပါ။</p>
 
