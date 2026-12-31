@@ -1690,6 +1690,10 @@ html[data-theme]:not([data-theme="navy"]) ::selection{background:var(--cyan-brig
 .pos-contact{color:var(--muted);font-weight:700}
 .pos-contact a{color:var(--cyan-bright);text-decoration:none}
 @media (max-width:640px){.pos-band{padding:24px 20px}}
+.new-year-poster{padding:28px 0 8px;background:linear-gradient(180deg,#061b3a,#0a2f66)}
+.new-year-poster figure{margin:0 auto;max-width:680px}
+.new-year-poster img{display:block;width:100%;height:auto;border-radius:24px;border:1px solid rgba(103,199,255,.65);box-shadow:0 24px 64px rgba(0,8,32,.5)}
+@media(max-width:640px){.new-year-poster{padding:16px 0 4px}.new-year-poster img{border-radius:18px}}
 </style>
 <script>
 /* NeoTech Android app bridge: defined early so the native Google sign-in
@@ -1871,6 +1875,10 @@ window.__neotechPendingGoogleLogin = [idToken || "", errorMessage || ""];
 <main id="top">
 <!-- ================= HOME ================= -->
 <div class="view" id="view-home">
+<!-- NeoTech New Year 2027 poster (temporary Home banner) -->
+<section class="new-year-poster" aria-label="NeoTech Computer New Year 2027 greeting">
+<div class="wrap"><figure><img src="assets/neotech-new-year-2027-poster.png" alt="NeoTech Computer နှစ်သစ်ဆုတောင်း 2027 — ဖုန်း 09692887691" width="1200" height="1200" fetchpriority="high"></figure></div>
+</section>
 <div class="hero">
 <div class="wrap hero-grid">
 <div>
